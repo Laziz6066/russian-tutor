@@ -3,7 +3,7 @@
   "titleUz": "Vaqt",
   "titleRu": "Время",
   "approved": false,
-  "goalUz": "Soat necha ekanini so'rab va ayta olasiz, hafta kunlarini bilasiz va uchrashuvni kelishib olasiz.",
+  "goalUz": "Soat necha ekanini so'rab va ayta olasiz, hafta kunlari va oylarni bilasiz hamda uchrashuvni kelishib olasiz.",
   "lessons": [
     {
       "id": "6-1",
@@ -70,7 +70,7 @@
     },
     {
       "id": "6-2",
-      "titleUz": "Soat necha?",
+      "titleUz": "Soat va bugun, ertaga",
       "tipUz": "Soat so'zi songa qarab o'zgaradi: 1 — час, 2–4 — часа, 5 va undan ko'p — часов.",
       "items": [
         {
@@ -97,24 +97,6 @@
           "tr": "v DEsit chiSOF",
           "noteUz": "«В» + son + «часов» — «soat … da»: «в пять часов» — soat beshda."
         },
-        {
-          "id": "6-uzhe",
-          "kind": "word",
-          "ru": "Уже",
-          "uz": "allaqachon",
-          "tr": "uJE",
-          "noteUz": "«Уже десять часов» — «Soat allaqachon o'n bo'ldi». «Ж» — «j» kabi."
-        }
-      ],
-      "sentences": [
-        { "ru": "Сейчас пять часов.", "uz": "Hozir soat besh.", "words": ["Сейчас", "пять", "часов"] },
-        { "ru": "Уже одиннадцать часов.", "uz": "Soat allaqachon o'n bir bo'ldi.", "words": ["Уже", "одиннадцать", "часов"] }
-      ]
-    },
-    {
-      "id": "6-3",
-      "titleUz": "Bugun, ertaga",
-      "items": [
         {
           "id": "6-segodnya",
           "kind": "word",
@@ -157,12 +139,12 @@
         }
       ],
       "sentences": [
-        { "ru": "Завтра в десять часов.", "uz": "Ertaga soat o'nda.", "words": ["Завтра", "в", "десять", "часов"] },
-        { "ru": "Сегодня в пять часов.", "uz": "Bugun soat beshda.", "words": ["Сегодня", "в", "пять", "часов"] }
+        { "ru": "Сейчас пять часов.", "uz": "Hozir soat besh.", "words": ["Сейчас", "пять", "часов"] },
+        { "ru": "Завтра в десять часов.", "uz": "Ertaga soat o'nda.", "words": ["Завтра", "в", "десять", "часов"] }
       ]
     },
     {
-      "id": "6-4",
+      "id": "6-3",
       "titleUz": "Hafta kunlari",
       "tipUz": "«В» + kun = «… kuni»: «в понедельник». Ayrim kunlarning oxiri o'zgaradi: «среда» — «в среду».",
       "items": [
@@ -221,15 +203,130 @@
           "uz": "yakshanba",
           "tr": "vaskriSEnye",
           "noteUz": "Oxiridagi «-нье» yumshoq o'qiladi."
+        },
+        {
+          "id": "6-uzhe",
+          "kind": "word",
+          "ru": "Уже",
+          "uz": "allaqachon",
+          "tr": "uJE",
+          "noteUz": "«Сегодня уже пятница» — «Bugun allaqachon juma». «Ж» — «j» kabi."
         }
       ],
       "sentences": [
         { "ru": "Сегодня среда.", "uz": "Bugun chorshanba.", "words": ["Сегодня", "среда"] },
-        { "ru": "Завтра четверг.", "uz": "Ertaga payshanba.", "words": ["Завтра", "четверг"] }
+        { "ru": "Сегодня уже пятница.", "uz": "Bugun allaqachon juma.", "words": ["Сегодня", "уже", "пятница"] }
       ]
     },
     {
+      "id": "6-4",
+      "titleUz": "Oylar (1)",
+      "tipUz": "Rus tilida oy nomlari gap ichida kichik harf bilan yoziladi: «сейчас март». Bu yerda ular ro'yxat boshida bosh harf bilan berilgan.",
+      "items": [
+        {
+          "id": "6-yanvar",
+          "kind": "word",
+          "ru": "Январь",
+          "uz": "yanvar",
+          "tr": "yanVAR",
+          "noteUz": "«В январе» — yanvarda. «Ь» «р» ni yumshatadi."
+        },
+        {
+          "id": "6-fevral",
+          "kind": "word",
+          "ru": "Февраль",
+          "uz": "fevral",
+          "tr": "fivRAL",
+          "noteUz": "Urg'u oxirgi bo'g'inda."
+        },
+        {
+          "id": "6-mart",
+          "kind": "word",
+          "ru": "Март",
+          "uz": "mart",
+          "tr": "mart"
+        },
+        {
+          "id": "6-aprel",
+          "kind": "word",
+          "ru": "Апрель",
+          "uz": "aprel",
+          "tr": "apREL"
+        },
+        {
+          "id": "6-may",
+          "kind": "word",
+          "ru": "Май",
+          "uz": "may",
+          "tr": "may",
+          "noteUz": "«Й» — o'zbekcha «y». So'z bir bo'g'inli."
+        },
+        {
+          "id": "6-iyun",
+          "kind": "word",
+          "ru": "Июнь",
+          "uz": "iyun",
+          "tr": "iYUN",
+          "noteUz": "«Июнь» va «июль» o'xshash eshitiladi: oxirgi harfga (н / л) e'tibor bering."
+        }
+      ],
+      "sentences": [{ "ru": "Сейчас март.", "uz": "Hozir mart.", "words": ["Сейчас", "март"] }]
+    },
+    {
       "id": "6-5",
+      "titleUz": "Oylar (2)",
+      "tipUz": "Rus tilida oy nomlari gap ichida kichik harf bilan yoziladi: «сейчас декабрь». Bu yerda ular ro'yxat boshida bosh harf bilan berilgan.",
+      "items": [
+        {
+          "id": "6-iyul",
+          "kind": "word",
+          "ru": "Июль",
+          "uz": "iyul",
+          "tr": "iYUL",
+          "noteUz": "«Июнь» bilan adashtirmang: oxirida «л»."
+        },
+        {
+          "id": "6-avgust",
+          "kind": "word",
+          "ru": "Август",
+          "uz": "avgust",
+          "tr": "AVgust",
+          "noteUz": "Urg'u birinchi bo'g'inda."
+        },
+        {
+          "id": "6-sentyabr",
+          "kind": "word",
+          "ru": "Сентябрь",
+          "uz": "sentyabr",
+          "tr": "sinTYABR",
+          "noteUz": "«Сентябрь», «октябрь», «ноябрь», «декабрь» — oxiri «-брь»."
+        },
+        {
+          "id": "6-oktyabr",
+          "kind": "word",
+          "ru": "Октябрь",
+          "uz": "oktyabr",
+          "tr": "akTYABR"
+        },
+        {
+          "id": "6-noyabr",
+          "kind": "word",
+          "ru": "Ноябрь",
+          "uz": "noyabr",
+          "tr": "naYABR"
+        },
+        {
+          "id": "6-dekabr",
+          "kind": "word",
+          "ru": "Декабрь",
+          "uz": "dekabr",
+          "tr": "diKABR"
+        }
+      ],
+      "sentences": [{ "ru": "Сейчас декабрь.", "uz": "Hozir dekabr.", "words": ["Сейчас", "декабрь"] }]
+    },
+    {
+      "id": "6-6",
       "titleUz": "Uchrashuv",
       "tipUz": "«Давайте» + fe'l = «keling, … aylik»: «Давайте встретимся» — «Keling, uchrashaylik».",
       "items": [
