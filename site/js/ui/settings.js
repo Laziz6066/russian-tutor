@@ -34,7 +34,7 @@ export function render(app, params = {}) {
   return h(
     "div",
     { class: "screen settings" },
-    topBar("settings", "Sozlamalar", { label: "Orqaga", onClick: () => app.go("map") }),
+    topBar("settings", "Sozlamalar", { label: "Orqaga", onClick: () => app.back() }),
     h(
       "main",
       { class: "settings__body" },
@@ -126,6 +126,7 @@ function backupSection(app) {
 }
 
 function restoreSection(app) {
+  const feedback = h("div", { class: "feedback", "aria-live": "polite" });
   const input = h("textarea", {
     class: "field field--code",
     id: "restore-code",
@@ -135,8 +136,9 @@ function restoreSection(app) {
     autocapitalize: "off",
     autocorrect: "off",
     spellcheck: "false",
+    // A confirmation or an error belongs to the code that was on screen; editing makes it stale.
+    oninput: () => feedback.replaceChildren(),
   });
-  const feedback = h("div", { class: "feedback", "aria-live": "polite" });
   const restore = () => {
     let imported;
     try {
@@ -145,7 +147,7 @@ function restoreSection(app) {
       feedback.replaceChildren(h("p", { class: "msg msg--error", role: "alert" }, BAD_CODE_TEXT));
       return;
     }
-    feedback.replaceChildren(confirmCard(app, imported, feedback));
+    showConfirmation(app, imported, feedback);
   };
   return section(
     "Progressni tiklash",
@@ -157,16 +159,23 @@ function restoreSection(app) {
   );
 }
 
-/** "Replace the current progress?" with Yes / Cancel. Nothing changes until Yes. */
-function confirmCard(app, imported, feedback) {
+/**
+ * "Replace the current progress?" with Yes / Cancel. Nothing changes until Yes.
+ * Focus goes to the safe choice, so a stray Enter cancels instead of replacing.
+ */
+function showConfirmation(app, imported, feedback) {
   const replace = () => {
     app.setState(mergeImported(app.state, imported));
     app.go("settings", { restored: true }, { replace: true });
   };
-  return h(
-    "div",
-    { class: "card warn", role: "alertdialog", "aria-label": "Tasdiqlang" },
-    h("p", { class: "warn__text" }, "Hozirgi progress o'chib, koddagi progress qo'yiladi. Davom etasizmi?"),
-    h("div", { class: "ask__row" }, button("Ha, almashtirish", "danger", replace), button("Bekor qilish", "ghost", () => feedback.replaceChildren())),
+  const cancel = button("Bekor qilish", "ghost", () => feedback.replaceChildren());
+  feedback.replaceChildren(
+    h(
+      "div",
+      { class: "card warn", role: "group", "aria-label": "Tasdiqlang" },
+      h("p", { class: "warn__text" }, "Hozirgi progress o'chib, koddagi progress qo'yiladi. Davom etasizmi?"),
+      h("div", { class: "ask__row" }, button("Ha, almashtirish", "danger", replace), cancel),
+    ),
   );
+  cancel.focus();
 }
