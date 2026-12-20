@@ -97,6 +97,19 @@ describe("h(): URL attributes", () => {
     expect(() => h("iframe", { srcdoc: "<p>x</p>" })).toThrow(TypeError);
   });
 
+  test("the prop name is checked in any letter case (setAttribute lowercases it)", () => {
+    expect(() => h("a", { HREF: "javascript:alert(1)" })).toThrow(TypeError);
+    expect(() => h("a", { Href: "data:text/html,<p>x</p>" })).toThrow(TypeError);
+    expect(() => h("img", { SRC: "vbscript:msgbox(1)" })).toThrow(TypeError);
+    expect(() => h("iframe", { SrcDoc: "<p>x</p>" })).toThrow(TypeError);
+    expect(() => s("use", { "XLINK:HREF": "javascript:alert(1)" })).toThrow(TypeError);
+    expect(() => s("use", { "xlink:Href": "javascript:alert(1)" })).toThrow(TypeError);
+  });
+
+  test("safe values under an upper-case name still work", () => {
+    expect(h("a", { HREF: "https://example.com/" }).getAttribute("href")).toBe("https://example.com/");
+  });
+
   test("ordinary links and addresses are fine", () => {
     for (const value of ["https://example.com/a?b=c", "http://localhost:8080/", "#top", "/path/x", "page.html", "mailto:a@b.uz", "tel:+998901234567"]) {
       expect(h("a", { href: value }).getAttribute("href")).toBe(value);

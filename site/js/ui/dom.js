@@ -23,13 +23,18 @@ function isUnsafeUrl(value) {
   return UNSAFE_SCHEME.test(String(value).replace(IGNORED_BY_URL_PARSER, "").toLowerCase());
 }
 
-/** Throws for the props that must never be set from data. */
+/**
+ * Throws for the props that must never be set from data. The name is compared
+ * in lower case: setAttribute lowercases it, so `HREF` and `SrcDoc` are the
+ * same attributes as `href` and `srcdoc`.
+ */
 function assertSafeProp(name, value) {
   if (EVENT_PROP.test(name) && typeof value !== "function") {
     throw new TypeError(`h(): "${name}" must be a function, not a string (inline handlers are not allowed)`);
   }
-  if (NEVER_ALLOWED.has(name)) throw new TypeError(`h(): "${name}" is not allowed`);
-  if (URL_ATTRIBUTES.has(name) && isUnsafeUrl(value)) {
+  const attribute = name.toLowerCase();
+  if (NEVER_ALLOWED.has(attribute)) throw new TypeError(`h(): "${name}" is not allowed`);
+  if (URL_ATTRIBUTES.has(attribute) && isUnsafeUrl(value)) {
     throw new TypeError(`h(): unsafe URL in "${name}" (javascript:, data: and vbscript: are not allowed)`);
   }
 }
