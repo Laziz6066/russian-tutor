@@ -1,0 +1,334 @@
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { describe, expect, test, vi } from "vitest";
+import {
+  itemIndex,
+  loadLevel,
+  loadLevelIndex,
+  toLevelMeta,
+  validateLevel,
+} from "../site/js/content.js";
+
+const FIXTURE_URL = new URL("./fixtures/level-test.json", import.meta.url);
+const CONTENT_DIR = new URL("../site/content/", import.meta.url);
+
+const readFixture = () => JSON.parse(readFileSync(FIXTURE_URL, "utf8"));
+
+/** Deep copy of the fixture, changed by `edit`. */
+function broken(edit) {
+  const level = readFixture();
+  edit(level);
+  return level;
+}
+
+const word = (level) => level.lessons[1].items[0];
+
+describe("validateLevel", () => {
+  test("the fixture level is valid", () => {
+    expect(validateLevel(readFixture())).toEqual([]);
+  });
+
+  test("a duplicate item id is an error that names the id", () => {
+    const errors = validateLevel(
+      broken((level) => {
+        level.lessons[2].items[0].id = "1-privet";
+      }),
+    );
+    expect(errors.some((e) => e.includes("1-privet") && /duplicate/i.test(e))).toBe(true);
+  });
+
+  test("sentence words that do not add up to ru are an error", () => {
+    const errors = validateLevel(
+      broken((level) => {
+        level.lessons[1].sentences[0].words = ["Привет", "дела"];
+      }),
+    );
+    expect(errors.some((e) => e.includes("1-2") && /words/i.test(e))).toBe(true);
+  });
+
+  test("sentence words may differ from ru only by final punctuation", () => {
+    const level = broken((l) => {
+      l.lessons[2].sentences[0].words = ["Это", "моя", "мама."];
+    });
+    expect(validateLevel(level)).toEqual([]);
+  });
+
+  test("sound on a word is an error", () => {
+    const errors = validateLevel(
+      broken((level) => {
+        word(level).sound = "privet";
+      }),
+    );
+    expect(errors.some((e) => e.includes("1-privet") && /sound/i.test(e))).toBe(true);
+  });
+
+  test("example on a word is an error", () => {
+    const errors = validateLevel(
+      broken((level) => {
+        word(level).example = { ru: "да", uz: "ha", tr: "da" };
+      }),
+    );
+    expect(errors.some((e) => e.includes("1-privet") && /example/i.test(e))).toBe(true);
+  });
+
+  test("an item id without the level prefix is an error", () => {
+    const errors = validateLevel(
+      broken((level) => {
+        word(level).id = "2-privet";
+      }),
+    );
+    expect(errors.some((e) => e.includes("2-privet") && /prefix/i.test(e))).toBe(true);
+  });
+
+  test("an item id that is not a latin slug is an error", () => {
+    const errors = validateLevel(
+      broken((level) => {
+        word(level).id = "1-Привет";
+      }),
+    );
+    expect(errors.some((e) => e.includes("1-Привет"))).toBe(true);
+  });
+
+  test("a lesson id without the level number is an error", () => {
+    const errors = validateLevel(
+      broken((level) => {
+        level.lessons[3].id = "2-4";
+      }),
+    );
+    expect(errors.some((e) => e.includes("2-4"))).toBe(true);
+  });
+
+  test("duplicate lesson ids are an error", () => {
+    const errors = validateLevel(
+      broken((level) => {
+        level.lessons[3].id = "1-3";
+      }),
+    );
+    expect(errors.some((e) => e.includes("1-3") && /duplicate/i.test(e))).toBe(true);
+  });
+
+  test("a level needs 4 to 6 lessons", () => {
+    const few = broken((level) => {
+      level.lessons = level.lessons.slice(0, 3);
+    });
+    expect(validateLevel(few).some((e) => /lessons/i.test(e))).toBe(true);
+    const many = broken((level) => {
+      const copy = level.lessons[3];
+      level.lessons.push(
+        { ...copy, id: "1-5", items: [{ ...copy.items[1], id: "1-voda-5" }], sentences: [] },
+        { ...copy, id: "1-6", items: [{ ...copy.items[1], id: "1-voda-6" }], sentences: [] },
+        { ...copy, id: "1-7", items: [{ ...copy.items[1], id: "1-voda-7" }], sentences: [] },
+      );
+    });
+    expect(validateLevel(many).some((e) => /lessons/i.test(e))).toBe(true);
+  });
+
+  test("the level id must be an integer from 1 to 10", () => {
+    for (const id of [0, 11, 1.5, "1", null]) {
+      const errors = validateLevel(broken((level) => (level.id = id)));
+      expect(errors.some((e) => /level id/i.test(e))).toBe(true);
+    }
+  });
+
+  test("required level fields are checked", () => {
+    const errors = validateLevel(
+      broken((level) => {
+        level.titleUz = "";
+        delete level.titleRu;
+        level.approved = "yes";
+        level.goalUz = 5;
+      }),
+    );
+    for (const field of ["titleUz", "titleRu", "approved", "goalUz"]) {
+      expect(errors.some((e) => e.includes(field))).toBe(true);
+    }
+  });
+
+  test("an unknown kind and missing item fields are errors", () => {
+    const errors = validateLevel(
+      broken((level) => {
+        level.lessons[2].items[1].kind = "verb";
+        delete level.lessons[2].items[2].tr;
+        level.lessons[2].items[0].uz = "  ";
+      }),
+    );
+    expect(errors.some((e) => e.includes("1-papa") && /kind/i.test(e))).toBe(true);
+    expect(errors.some((e) => e.includes("1-brat") && e.includes("tr"))).toBe(true);
+    expect(errors.some((e) => e.includes("1-mama") && e.includes("uz"))).toBe(true);
+  });
+
+  test("a lesson without items is an error", () => {
+    const errors = validateLevel(
+      broken((level) => {
+        level.lessons[0].items = [];
+      }),
+    );
+    expect(errors.some((e) => e.includes("1-1") && /items/i.test(e))).toBe(true);
+  });
+
+  test("sentence fields are checked", () => {
+    const errors = validateLevel(
+      broken((level) => {
+        level.lessons[1].sentences[0] = { ru: "Да.", uz: "", words: "Да" };
+      }),
+    );
+    expect(errors.some((e) => e.includes("1-2") && e.includes("uz"))).toBe(true);
+    expect(errors.some((e) => e.includes("1-2") && e.includes("words"))).toBe(true);
+  });
+
+  test("tr with Cyrillic and ru without Cyrillic are errors", () => {
+    const errors = validateLevel(
+      broken((level) => {
+        word(level).tr = "приВЕТ";
+        level.lessons[1].items[1].ru = "Spasibo";
+      }),
+    );
+    expect(errors.some((e) => e.includes("1-privet") && e.includes("tr"))).toBe(true);
+    expect(errors.some((e) => e.includes("1-spasibo") && e.includes("ru"))).toBe(true);
+  });
+
+  test("a typographic apostrophe in Uzbek text is an error", () => {
+    const errors = validateLevel(
+      broken((level) => {
+        level.lessons[1].items[3].uz = "yo\u02bbq";
+      }),
+    );
+    expect(errors.some((e) => e.includes("1-net") && /apostrophe/i.test(e))).toBe(true);
+  });
+
+  test("an item field containing '=' is an error (pairs use it as a separator)", () => {
+    const errors = validateLevel(
+      broken((level) => {
+        word(level).uz = "sa=lom";
+      }),
+    );
+    expect(errors.some((e) => e.includes("1-privet") && e.includes("="))).toBe(true);
+  });
+
+  test("an example needs ru, uz and tr", () => {
+    const errors = validateLevel(
+      broken((level) => {
+        level.lessons[0].items[0].example = { ru: "арбуз" };
+      }),
+    );
+    expect(errors.some((e) => e.includes("1-a") && /example/i.test(e))).toBe(true);
+  });
+
+  test("never throws and never mutates, whatever it is given", () => {
+    for (const garbage of [null, undefined, 5, "level", [], {}, { lessons: "x" }, { id: 1, lessons: [null, 3, {}] }]) {
+      const errors = validateLevel(garbage);
+      expect(Array.isArray(errors)).toBe(true);
+      expect(errors.length).toBeGreaterThan(0);
+    }
+    const level = readFixture();
+    Object.freeze(level);
+    expect(() => validateLevel(level)).not.toThrow();
+    expect(level).toEqual(readFixture());
+  });
+});
+
+describe("toLevelMeta / itemIndex", () => {
+  test("toLevelMeta returns exactly {id, approved, lessonIds}", () => {
+    expect(toLevelMeta(readFixture())).toEqual({
+      id: 1,
+      approved: true,
+      lessonIds: ["1-1", "1-2", "1-3", "1-4"],
+    });
+  });
+
+  test("an unapproved level stays unapproved", () => {
+    expect(toLevelMeta({ ...readFixture(), approved: false }).approved).toBe(false);
+  });
+
+  test("itemIndex maps every item id to its item", () => {
+    const level = readFixture();
+    const index = itemIndex([level]);
+    const ids = level.lessons.flatMap((lesson) => lesson.items.map((item) => item.id));
+    expect([...index.keys()].sort()).toEqual([...ids].sort());
+    expect(index.get("1-voda").ru).toBe("Вода");
+    expect(index.get("1-a").kind).toBe("letter");
+  });
+
+  test("itemIndex of no levels is empty", () => {
+    expect(itemIndex([]).size).toBe(0);
+  });
+});
+
+/** Fake fetch answering from a map of path -> response init. */
+function fakeFetch(routes) {
+  return vi.fn(async (path) => {
+    const route = routes[path];
+    if (!route) return { ok: false, status: 404, json: async () => ({}) };
+    return { ok: route.ok ?? true, status: route.status ?? 200, json: async () => route.body };
+  });
+}
+
+describe("loadLevelIndex / loadLevel", () => {
+  const entry = { id: 1, file: "level-01.json", titleUz: "Sinov", titleRu: "Тест" };
+
+  test("loadLevelIndex fetches the relative content/levels.json", async () => {
+    const fetchFn = fakeFetch({ "content/levels.json": { body: [entry] } });
+    await expect(loadLevelIndex(fetchFn)).resolves.toEqual([entry]);
+    expect(fetchFn).toHaveBeenCalledWith("content/levels.json");
+  });
+
+  test("loadLevel fetches content/<file>", async () => {
+    const level = readFixture();
+    const fetchFn = fakeFetch({ "content/level-01.json": { body: level } });
+    await expect(loadLevel(entry, fetchFn)).resolves.toEqual(level);
+    expect(fetchFn).toHaveBeenCalledWith("content/level-01.json");
+  });
+
+  test("a non-OK response throws a clear Error", async () => {
+    const fetchFn = fakeFetch({});
+    await expect(loadLevelIndex(fetchFn)).rejects.toThrow(/content\/levels\.json.*404/);
+    await expect(loadLevel(entry, fetchFn)).rejects.toThrow(/content\/level-01\.json.*404/);
+  });
+
+  test("a body that is not valid JSON throws a clear Error", async () => {
+    const fetchFn = vi.fn(async () => ({
+      ok: true,
+      status: 200,
+      json: async () => {
+        throw new SyntaxError("Unexpected token");
+      },
+    }));
+    await expect(loadLevelIndex(fetchFn)).rejects.toThrow(/content\/levels\.json/);
+  });
+
+  test("an index that is not an array throws", async () => {
+    const fetchFn = fakeFetch({ "content/levels.json": { body: { id: 1 } } });
+    await expect(loadLevelIndex(fetchFn)).rejects.toThrow(/content\/levels\.json/);
+  });
+
+  test("a network failure propagates as an Error", async () => {
+    const fetchFn = vi.fn(async () => {
+      throw new TypeError("Failed to fetch");
+    });
+    await expect(loadLevelIndex(fetchFn)).rejects.toThrow();
+  });
+});
+
+describe("shipped content", () => {
+  const files = existsSync(CONTENT_DIR)
+    ? readdirSync(CONTENT_DIR).filter((name) => /^level-.*\.json$/.test(name))
+    : [];
+  const levels = files.map((name) => ({
+    name,
+    level: JSON.parse(readFileSync(new URL(name, CONTENT_DIR), "utf8")),
+  }));
+
+  test("every site/content/level-*.json passes validateLevel", () => {
+    for (const { name, level } of levels) {
+      expect({ name, errors: validateLevel(level) }).toEqual({ name, errors: [] });
+    }
+  });
+
+  test("level ids and item ids are unique across all level files", () => {
+    const levelIds = levels.map(({ level }) => level.id);
+    expect(new Set(levelIds).size).toBe(levelIds.length);
+    const itemIds = levels.flatMap(({ level }) =>
+      level.lessons.flatMap((lesson) => lesson.items.map((item) => item.id)),
+    );
+    expect(new Set(itemIds).size).toBe(itemIds.length);
+  });
+});

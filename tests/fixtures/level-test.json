@@ -1,0 +1,91 @@
+{
+  "id": 1,
+  "titleUz": "Sinov darajasi",
+  "titleRu": "Тестовый уровень",
+  "approved": true,
+  "goalUz": "Harflar, salomlashuv va oila so'zlari",
+  "lessons": [
+    {
+      "id": "1-1",
+      "titleUz": "Birinchi harflar",
+      "tipUz": "Rus tilida urg'usiz «o» ko'pincha «a» deb o'qiladi.",
+      "items": [
+        {
+          "id": "1-a",
+          "kind": "letter",
+          "ru": "А",
+          "uz": "A harfi",
+          "tr": "a",
+          "sound": "a",
+          "example": { "ru": "арбуз", "uz": "tarvuz", "tr": "arBUZ" }
+        },
+        {
+          "id": "1-o",
+          "kind": "letter",
+          "ru": "О",
+          "uz": "O harfi",
+          "tr": "o",
+          "sound": "o",
+          "example": { "ru": "окно", "uz": "deraza", "tr": "akNO" }
+        },
+        {
+          "id": "1-m",
+          "kind": "letter",
+          "ru": "М",
+          "uz": "M harfi",
+          "tr": "m",
+          "sound": "m",
+          "example": { "ru": "мама", "uz": "ona", "tr": "MAma" }
+        }
+      ],
+      "sentences": []
+    },
+    {
+      "id": "1-2",
+      "titleUz": "Salomlashuv",
+      "items": [
+        { "id": "1-privet", "kind": "word", "ru": "Привет", "uz": "salom", "tr": "priVET" },
+        { "id": "1-spasibo", "kind": "word", "ru": "Спасибо", "uz": "rahmat", "tr": "spaSIba" },
+        { "id": "1-da", "kind": "word", "ru": "Да", "uz": "ha", "tr": "da" },
+        { "id": "1-net", "kind": "word", "ru": "Нет", "uz": "yo'q", "tr": "net", "noteUz": "«Net» — rad javobi." },
+        { "id": "1-kak-dela", "kind": "phrase", "ru": "Как дела?", "uz": "Ishlaringiz qalay?", "tr": "kak diLA" }
+      ],
+      "sentences": [
+        { "ru": "Привет, как дела?", "uz": "Salom, ishlaringiz qalay?", "words": ["Привет,", "как", "дела"] }
+      ]
+    },
+    {
+      "id": "1-3",
+      "titleUz": "Oila",
+      "items": [
+        { "id": "1-mama", "kind": "word", "ru": "Мама", "uz": "ona", "tr": "MAma" },
+        { "id": "1-papa", "kind": "word", "ru": "Папа", "uz": "ota", "tr": "PApa" },
+        { "id": "1-brat", "kind": "word", "ru": "Брат", "uz": "aka", "tr": "brat" }
+      ],
+      "sentences": [
+        { "ru": "Это моя мама.", "uz": "Bu mening onam.", "words": ["Это", "моя", "мама"] }
+      ]
+    },
+    {
+      "id": "1-4",
+      "titleUz": "Aralash mashq",
+      "items": [
+        {
+          "id": "1-u",
+          "kind": "letter",
+          "ru": "У",
+          "uz": "U harfi",
+          "tr": "u",
+          "sound": "u",
+          "example": { "ru": "утро", "uz": "ertalab", "tr": "Utra" }
+        },
+        { "id": "1-voda", "kind": "word", "ru": "Вода", "uz": "suv", "tr": "voDA" },
+        { "id": "1-hleb", "kind": "word", "ru": "Хлеб", "uz": "non", "tr": "hleb" },
+        { "id": "1-ne-ponimayu", "kind": "phrase", "ru": "Я не понимаю", "uz": "Men tushunmayman", "tr": "ya ne paniMAyu" }
+      ],
+      "sentences": [
+        { "ru": "Я живу в Ташкенте.", "uz": "Men Toshkentda yashayman.", "words": ["Я", "живу", "в", "Ташкенте"] }
+      ]
+    }
+  ]
+}
