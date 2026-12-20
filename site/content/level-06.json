@@ -3,12 +3,12 @@
   "titleUz": "Vaqt",
   "titleRu": "Время",
   "approved": false,
-  "goalUz": "Soat necha ekanini so'rab va ayta olasiz, hafta kunlari va oylarni bilasiz hamda uchrashuvni kelishib olasiz.",
+  "goalUz": "Soat necha ekanini so'raysiz va aytasiz, hafta kunlari va oylarni bilasiz hamda uchrashuvni kelishib olasiz.",
   "lessons": [
     {
       "id": "6-1",
       "titleUz": "11 dan 19 gacha",
-      "tipUz": "11 dan 19 gacha bo'lgan sonlar «-надцать» bilan tugaydi: «три» — «тринадцать». «Двенадцать» va «пятнадцать» ni oldin bilasiz.",
+      "tipUz": "11 dan 19 gacha bo'lgan sonlar «-надцать» bilan tugaydi: «три» — «тринадцать». «Двенадцать» va «пятнадцать» ni oldin o'rgangansiz.",
       "items": [
         {
           "id": "6-odinnadcat",
@@ -70,8 +70,8 @@
     },
     {
       "id": "6-2",
-      "titleUz": "Soat va bugun, ertaga",
-      "tipUz": "Soat so'zi songa qarab o'zgaradi: 1 — час, 2–4 — часа, 5 va undan ko'p — часов.",
+      "titleUz": "Soat, bugun va ertaga",
+      "tipUz": "Soat so'zi songa qarab o'zgaradi: 1 — час, 2–4 — часа, 5–20 — часов.",
       "items": [
         {
           "id": "6-seychas",
@@ -127,7 +127,7 @@
           "ru": "Утром",
           "uz": "ertalab",
           "tr": "Utram",
-          "noteUz": "«Утро» dan: «утром» — ertalabki vaqtda."
+          "noteUz": "«Утро» — tong, «утром» — ertalab."
         },
         {
           "id": "6-vecherom",
@@ -135,7 +135,7 @@
           "ru": "Вечером",
           "uz": "kechqurun",
           "tr": "VEchiram",
-          "noteUz": "«Вечер» dan: «вечером» — kechqurunki vaqtda."
+          "noteUz": "«Вечер» — kech, «вечером» — kechqurun."
         }
       ],
       "sentences": [
@@ -162,7 +162,7 @@
           "ru": "Вторник",
           "uz": "seshanba",
           "tr": "FTORnik",
-          "noteUz": "«В» «f» deb o'qiladi."
+          "noteUz": "«В» «f» deb o'qiladi. Seshanba kuni — «во вторник»."
         },
         {
           "id": "6-sreda",
@@ -221,7 +221,7 @@
     {
       "id": "6-4",
       "titleUz": "Oylar (1)",
-      "tipUz": "Rus tilida oy nomlari gap ichida kichik harf bilan yoziladi: «сейчас март». Bu yerda ular ro'yxat boshida bosh harf bilan berilgan.",
+      "tipUz": "Oy nomlari gap ichida kichik harf bilan yoziladi: «Сейчас март». Darsda ular alohida so'z bo'lgani uchun bosh harf bilan berilgan.",
       "items": [
         {
           "id": "6-yanvar",
@@ -267,7 +267,7 @@
           "ru": "Июнь",
           "uz": "iyun",
           "tr": "iYUN",
-          "noteUz": "«Июнь» va «июль» o'xshash eshitiladi: oxirgi harfga (н / л) e'tibor bering."
+          "noteUz": "«Июнь» va «июль» o'xshash eshitiladi: «н» va «л» ga e'tibor bering."
         }
       ],
       "sentences": [{ "ru": "Сейчас март.", "uz": "Hozir mart.", "words": ["Сейчас", "март"] }]
@@ -275,7 +275,7 @@
     {
       "id": "6-5",
       "titleUz": "Oylar (2)",
-      "tipUz": "Rus tilida oy nomlari gap ichida kichik harf bilan yoziladi: «сейчас декабрь». Bu yerda ular ro'yxat boshida bosh harf bilan berilgan.",
+      "tipUz": "Oy nomlari gap ichida kichik harf bilan yoziladi: «Сейчас декабрь». Darsda ular alohida so'z bo'lgani uchun bosh harf bilan berilgan.",
       "items": [
         {
           "id": "6-iyul",
@@ -283,7 +283,7 @@
           "ru": "Июль",
           "uz": "iyul",
           "tr": "iYUL",
-          "noteUz": "«Июнь» bilan adashtirmang: oxirida «л»."
+          "noteUz": "«Июнь» bilan adashtirmang: bu so'zda «л» bor."
         },
         {
           "id": "6-avgust",
@@ -328,7 +328,7 @@
     {
       "id": "6-6",
       "titleUz": "Uchrashuv",
-      "tipUz": "«Давайте» + fe'l = «keling, … aylik»: «Давайте встретимся» — «Keling, uchrashaylik».",
+      "tipUz": "«Давайте» + fe'l = «Keling, …-aylik»: «Давайте встретимся» — «Keling, uchrashaylik».",
       "items": [
         {
           "id": "6-vstrecha",

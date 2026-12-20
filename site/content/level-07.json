@@ -95,7 +95,7 @@
           "ru": "Передайте, что я звонила",
           "uz": "Qo'ng'iroq qilganimni aytib qo'ying",
           "tr": "piriDAYte shto ya zvaNIla",
-          "noteUz": "Erkak kishi «звонил» deydi. «Что» bu yerda «shto» deb o'qiladi."
+          "noteUz": "Erkak kishi «звонил» deydi. «Что» doim «shto» deb o'qiladi."
         },
         {
           "id": "7-podozhdite",
@@ -173,7 +173,7 @@
           "ru": "Позже",
           "uz": "keyinroq",
           "tr": "POjje",
-          "noteUz": "«Жж» uzun «j» kabi o'qiladi."
+          "noteUz": "«Зж» uzun «j» kabi o'qiladi."
         }
       ],
       "sentences": [

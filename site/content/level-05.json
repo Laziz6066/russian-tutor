@@ -38,7 +38,7 @@
           "id": "5-ya-hochu-kupit",
           "kind": "phrase",
           "ru": "Я хочу купить…",
-          "uz": "Men sotib olmoqchiman…",
+          "uz": "Men … sotib olmoqchiman",
           "tr": "ya xaCHU kuPIT",
           "noteUz": "«Хочу» — «xohlayman», «купить» — «sotib olmoq»."
         },
@@ -148,7 +148,7 @@
           "kind": "word",
           "ru": "Счёт",
           "uz": "hisob (restoranda)",
-          "tr": "shyot",
+          "tr": "shot",
           "noteUz": "«Сч» — uzun yumshoq «sh» kabi o'qiladi."
         },
         {
@@ -165,7 +165,7 @@
           "ru": "Принесите, пожалуйста",
           "uz": "Iltimos, olib keling",
           "tr": "priniSIte paJAlusta",
-          "noteUz": "«Принесите чай, пожалуйста» — «Choy olib keling»."
+          "noteUz": "«Принесите чай, пожалуйста» — «Iltimos, choy olib keling»."
         },
         {
           "id": "5-bez-sahara",
@@ -181,7 +181,7 @@
           "ru": "Приятного аппетита",
           "uz": "Yoqimli ishtaha",
           "tr": "priYATnava apiTIta",
-          "noteUz": "Ovqatlanishdan oldin aytiladigan tilak. Javobga «Спасибо» deysiz."
+          "noteUz": "Ovqatlanishdan oldin aytiladigan tilak. Javob sifatida «Спасибо» deysiz."
         }
       ],
       "sentences": [

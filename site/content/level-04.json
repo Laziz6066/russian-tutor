@@ -74,7 +74,7 @@
           "ru": "Где?",
           "uz": "Qayerda?",
           "tr": "gde",
-          "noteUz": "Savol gapning boshida turadi."
+          "noteUz": "Savol so'zi odatda gap boshida turadi: «Где аптека?»."
         },
         {
           "id": "4-zdes",
@@ -169,7 +169,7 @@
           "kind": "phrase",
           "ru": "Как пройти к метро?",
           "uz": "Metroga qanday borsam bo'ladi? (piyoda)",
-          "tr": "kak praYTI k mitRO",
+          "tr": "kak prayTI k mitRO",
           "noteUz": "«Пройти» — piyoda borish. «К метро» — metroga."
         },
         {
@@ -177,7 +177,7 @@
           "kind": "phrase",
           "ru": "Как доехать до центра?",
           "uz": "Markazga qanday borsam bo'ladi? (transportda)",
-          "tr": "kak daYEhat da TSENtra",
+          "tr": "kak daYExat da TSENtra",
           "noteUz": "«Доехать» — transportda borish. «До центра» — markazgacha."
         }
       ],
@@ -221,7 +221,7 @@
           "ru": "Мне нужно",
           "uz": "Menga kerak",
           "tr": "mne NUJna",
-          "noteUz": "Keyin joy yoki narsa nomi aytiladi."
+          "noteUz": "Keyin boradigan joyni aytasiz: «Мне нужно в аэропорт»."
         },
         {
           "id": "4-ostanovites-zdes",
@@ -279,7 +279,7 @@
           "kind": "word",
           "ru": "Ориентир",
           "uz": "mo'ljal",
-          "tr": "arienTIR",
+          "tr": "ariyenTIR",
           "noteUz": "Manzilni topishga yordam beradigan joy, masalan: «ориентир — банк»."
         }
       ],
