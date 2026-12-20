@@ -1,0 +1,78 @@
+/* The end screen of a lesson or a review: stars, XP, streak, back button. */
+
+.end {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  padding-top: 12px;
+  text-align: center;
+}
+
+.end__title {
+  margin: 0;
+  font: 700 26px/1.2 var(--font-head);
+}
+
+.end__title:focus {
+  outline: none;
+}
+
+.end__stars {
+  display: flex;
+  gap: 8px;
+}
+
+.end__star {
+  display: inline-flex;
+  animation: pop 0.55s var(--ease-out) both;
+  animation-delay: calc(var(--i) * 0.18s + 0.15s);
+}
+
+.end__star .star--on {
+  filter: drop-shadow(0 3px 0 var(--saffron-edge));
+}
+
+.end__count {
+  margin: 0;
+  color: var(--ink-muted);
+  font-weight: 800;
+}
+
+.end__stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  width: 100%;
+}
+
+.stat {
+  display: grid;
+  gap: 2px;
+  padding: 14px 10px;
+  border: 2px solid var(--hairline);
+  border-radius: 18px;
+  background: var(--surface);
+}
+
+.stat--xp {
+  border-color: var(--saffron);
+}
+
+.stat__value {
+  font: 700 30px/1.1 var(--font-head);
+}
+
+.stat--streak .stat__value::before {
+  content: "🔥 ";
+  font-size: 0.8em;
+}
+
+.stat__unit {
+  color: var(--ink-muted);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.end__back {
+  margin-top: 8px;
+}

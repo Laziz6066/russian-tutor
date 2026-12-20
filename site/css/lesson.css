@@ -1,0 +1,381 @@
+/* Lesson and review: header with progress, intro cards, the exercises, the
+   on-screen Cyrillic keyboard, the answer panel and the end screen.
+   Right answers are turquoise, mistakes garnet (tokens in app.css). */
+
+.lesson {
+  --tint-right: rgba(23, 162, 168, 0.14);
+  --tint-wrong: rgba(210, 57, 74, 0.12);
+  --tint-pick: rgba(244, 179, 36, 0.22);
+}
+
+@media (prefers-color-scheme: dark) {
+  .lesson {
+    --tint-right: rgba(79, 209, 215, 0.18);
+    --tint-wrong: rgba(255, 143, 155, 0.16);
+  }
+}
+
+@keyframes shake {
+  20%,
+  60% {
+    transform: translateX(-5px);
+  }
+  40%,
+  80% {
+    transform: translateX(5px);
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.2) rotate(-24deg);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.18) rotate(4deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0);
+  }
+}
+
+/* ---------- header: close + progress ---------- */
+
+.lesson .band {
+  padding-bottom: 20px;
+}
+
+.lesson__row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.lprog {
+  flex: 1;
+  height: 16px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.22);
+  overflow: hidden;
+}
+
+.lprog__fill {
+  width: 100%;
+  height: 100%;
+  background: repeating-linear-gradient(-45deg, var(--saffron) 0 8px, #ffcd57 8px 16px);
+  clip-path: inset(0 calc((1 - var(--p, 0)) * 100%) 0 0 round 8px);
+  transition: clip-path 0.35s var(--ease-out);
+}
+
+/* ---------- body and footer ---------- */
+
+.lesson__body {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: 18px;
+  padding: 20px max(16px, env(safe-area-inset-right)) 24px max(16px, env(safe-area-inset-left));
+}
+
+.lesson__body > * {
+  min-width: 0;
+}
+
+.lesson__foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+}
+
+.lesson__foot:empty {
+  display: none;
+}
+
+.lesson__actions {
+  display: flex;
+  gap: 10px;
+  padding: 12px max(16px, env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  border-top: 1px solid var(--hairline);
+  background: var(--bg-glass);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.lesson__actions .btn {
+  flex: 1;
+}
+
+.lesson__prev {
+  flex: 0 0 38%;
+}
+
+/* ---------- intro cards ---------- */
+
+.intro {
+  display: grid;
+  gap: 14px;
+  container-type: inline-size;
+}
+
+.intro__count {
+  margin: 0;
+  text-align: center;
+  color: var(--ink-muted);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+.intro__tip {
+  padding: 12px 14px;
+  border-left: 5px solid var(--saffron);
+  border-radius: 0 14px 14px 0;
+  background: var(--warn-bg);
+}
+
+.intro__tip strong {
+  font: 700 13px/1 var(--font-head);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.intro__tip p {
+  margin: 6px 0 0;
+  font-weight: 600;
+}
+
+.intro__card {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 20px 16px 22px;
+  border-radius: 24px;
+  text-align: center;
+}
+
+.intro__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.intro__ru {
+  margin: 0;
+  color: var(--rail);
+  font: 700 64px/1.1 var(--font-head);
+}
+
+.intro--phrase .intro__ru {
+  line-height: 1.25;
+}
+
+/* The longest word (--len, see fit() in widget-parts.js) decides the size;
+   see the note at the end of exercises.css. */
+.intro--word .intro__ru {
+  font-size: clamp(16px, calc((100vw - 96px) / (var(--len, 6) * 0.95)), 40px);
+}
+
+.intro--phrase .intro__ru {
+  font-size: clamp(16px, calc((100vw - 96px) / (var(--len, 6) * 0.95)), 28px);
+}
+
+@supports (width: 1cqw) {
+  .intro--word .intro__ru {
+    font-size: clamp(16px, calc((100cqw - 56px) / (var(--len, 6) * 0.95)), 40px);
+  }
+
+  .intro--phrase .intro__ru {
+    font-size: clamp(16px, calc((100cqw - 56px) / (var(--len, 6) * 0.95)), 28px);
+  }
+}
+
+.intro__label {
+  margin: 8px 0 0;
+  color: var(--ink-muted);
+  font: 800 12px/1 var(--font-body);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.intro__tr {
+  margin: 0;
+  padding: 6px 18px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  font: 800 24px/1.2 var(--font-body);
+  letter-spacing: 0.02em;
+}
+
+.intro__uz {
+  margin: 8px 0 0;
+  font: 800 22px/1.3 var(--font-body);
+}
+
+.intro__note {
+  width: 100%;
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  font-size: 16px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.intro__example {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  width: 100%;
+  margin: 8px 0 0;
+  padding-top: 12px;
+  border-top: 2px dashed var(--hairline);
+}
+
+.intro__example .intro__label {
+  margin: 0 0 4px;
+}
+
+.intro__example-ru {
+  font: 700 26px/1.2 var(--font-head);
+}
+
+.intro__example-tr {
+  font-weight: 800;
+}
+
+.intro__example-uz {
+  color: var(--ink-muted);
+  font-weight: 700;
+}
+
+/* ---------- answer panel ---------- */
+
+.verdict {
+  padding: 16px max(16px, env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  border-top: 3px solid var(--turquoise);
+  background: linear-gradient(var(--tint-right), var(--tint-right)), var(--bg);
+}
+
+.verdict--wrong {
+  border-top-color: var(--garnet);
+  background: linear-gradient(var(--tint-wrong), var(--tint-wrong)), var(--bg);
+}
+
+.verdict__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--ok-ink);
+  font: 700 20px/1.2 var(--font-head);
+}
+
+.verdict--wrong .verdict__head {
+  color: var(--error-ink);
+}
+
+.verdict__head svg {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  padding: 7px;
+  border-radius: 50%;
+  background: var(--turquoise);
+  color: #fff;
+}
+
+.verdict--wrong .verdict__head svg {
+  background: var(--garnet);
+}
+
+.verdict__label {
+  margin: 12px 0 2px;
+  color: var(--ink-muted);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.verdict__answer {
+  margin: 0;
+  font: 800 22px/1.25 var(--font-body);
+}
+
+.verdict__pairs {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.verdict__note {
+  margin: 12px 0 0;
+  padding-left: 10px;
+  border-left: 4px solid var(--saffron);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.verdict__next {
+  margin-top: 14px;
+}
+
+/* ---------- short screens (iPhone SE and smaller) ----------
+   The selectors start with .lesson so they win over exercises.css and
+   keyboard.css, which load after this file. */
+
+@media (max-height: 700px) {
+  .lesson .band {
+    padding-bottom: 14px;
+  }
+
+  .lesson__body {
+    gap: 10px;
+    padding-top: 10px;
+    padding-bottom: 12px;
+  }
+
+  .lesson .ex {
+    gap: 10px;
+  }
+
+  .lesson .ex__stage {
+    min-height: 72px;
+    padding: 10px;
+  }
+
+  .lesson .ex > .ex__prompt {
+    padding: 8px 10px;
+  }
+
+  .lesson .opt {
+    min-height: 52px;
+  }
+
+  .lesson .typed {
+    min-height: 50px;
+    padding-block: 4px;
+  }
+
+  .lesson .kbd {
+    gap: 4px;
+    padding-block: 6px;
+  }
+
+  .lesson .kbd__key {
+    min-height: 44px;
+  }
+}

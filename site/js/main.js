@@ -1,7 +1,7 @@
 // App start and routing. Loads the course, creates `app`, and shows one
 // screen at a time. Every screen is a module exporting
 // render(app, params) -> Element, registered in ROUTES below. Later tasks
-// replace the `soon(...)` entries with the real lesson / review / tutor.
+// replace the remaining `soon(...)` entry (the tutor).
 //
 //   app = {state, store, levels, go(screen, params, {replace}), back(fallback), setState(next)}
 //
@@ -17,6 +17,7 @@ import { localDay } from "./progress.js";
 import { createStore, requestPersist } from "./storage.js";
 import { h } from "./ui/dom.js";
 import { failureCard } from "./ui/failure.js";
+import { renderLesson, renderReview } from "./ui/lesson.js";
 import * as map from "./ui/map.js";
 import * as onboarding from "./ui/onboarding.js";
 import { closeSheet } from "./ui/sheet.js";
@@ -27,8 +28,8 @@ const ROUTES = {
   map,
   onboarding,
   settings,
-  lesson: soon("Dars"),
-  review: soon("Takrorlash"),
+  lesson: { render: renderLesson },
+  review: { render: renderReview },
   tutor: soon("Ustoz"),
 };
 

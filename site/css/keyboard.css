@@ -1,0 +1,55 @@
+/* The on-screen Cyrillic keyboard of the typing exercise. */
+
+/* ---------- on-screen Cyrillic keyboard ---------- */
+
+.kbd {
+  display: grid;
+  gap: 6px;
+  margin-inline: -8px;
+  padding: 8px 4px;
+  border-radius: 18px;
+  background: var(--surface-2);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.kbd__row {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+}
+
+.kbd__key {
+  flex: 0 0 calc((100% - 32px) / 9);
+  min-width: 0;
+  min-height: 46px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: var(--surface);
+  box-shadow: 0 2px 0 var(--hairline);
+  font: 700 20px/1 var(--font-body);
+  cursor: pointer;
+}
+
+.kbd__key:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 0 0 var(--hairline);
+  background: var(--hairline);
+}
+
+.kbd__key--space {
+  flex: 1 1 auto;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.kbd__key--back {
+  flex: 0 0 24%;
+  font-size: 22px;
+}
+
+.kbd__key:disabled {
+  opacity: 0.45;
+}
+

@@ -1,0 +1,340 @@
+/* The exercises of a lesson: prompt, choice buttons, pairs, build a sentence.
+   Right answers are turquoise, mistakes garnet; the --tint-* tokens come from
+   the .lesson rule in lesson.css. */
+
+/* ---------- exercises ---------- */
+
+.ex {
+  display: grid;
+  align-content: start;
+  gap: 18px;
+  container-type: inline-size;
+}
+
+.ex > * {
+  min-width: 0;
+}
+
+.ex__ask {
+  margin: 0;
+  color: var(--ink-muted);
+  font: 800 17px/1.3 var(--font-body);
+}
+
+.ex__stage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 96px;
+  padding: 14px;
+  border-radius: 20px;
+  background: var(--surface-2);
+}
+
+.ex > .ex__prompt {
+  padding: 14px;
+  border-radius: 20px;
+  background: var(--surface-2);
+}
+
+.ex__prompt {
+  max-width: 100%;
+  margin: 0;
+  color: var(--ink);
+  font: 700 30px/1.2 var(--font-head);
+  text-align: center;
+}
+
+.ex__prompt--letter {
+  font-size: 56px;
+  line-height: 1.1;
+}
+
+.ex__prompt--sentence {
+  line-height: 1.3;
+}
+
+.speaker {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 2px solid var(--hairline);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--rail);
+  cursor: pointer;
+}
+
+.speaker:active {
+  transform: translateY(2px);
+}
+
+.speaker--big {
+  width: 76px;
+  height: 76px;
+  border-color: transparent;
+  background: var(--saffron);
+  box-shadow: 0 4px 0 var(--saffron-edge);
+  color: #14213d;
+}
+
+.speaker--big:active {
+  box-shadow: 0 1px 0 var(--saffron-edge);
+}
+
+/* ---------- choice buttons ---------- */
+
+.opts {
+  display: grid;
+  gap: 12px;
+}
+
+.opt {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 58px;
+  padding: 12px 16px;
+  border: 2px solid var(--hairline);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 3px 0 var(--hairline);
+  font: 800 18px/1.25 var(--font-body);
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition: transform 0.12s var(--ease-out), box-shadow 0.12s var(--ease-out);
+}
+
+.opt:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 var(--hairline);
+}
+
+/* ---------- pairs ---------- */
+
+.pairs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.pairs__col {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  min-width: 0;
+}
+
+.pair {
+  min-height: 58px;
+  padding: 10px 8px;
+  border: 2px solid var(--hairline);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: 0 3px 0 var(--hairline);
+  font: 800 17px/1.2 var(--font-body);
+  text-align: center;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition: transform 0.12s var(--ease-out), box-shadow 0.12s var(--ease-out);
+}
+
+.pair:active:not(:disabled) {
+  transform: translateY(3px);
+}
+
+.pair--sel {
+  border-color: var(--saffron);
+  background: linear-gradient(var(--tint-pick), var(--tint-pick)), var(--surface);
+  box-shadow: 0 3px 0 var(--saffron-edge);
+}
+
+.pair--done {
+  box-shadow: none;
+}
+
+.pair--bad {
+  box-shadow: 0 3px 0 var(--garnet);
+  animation: shake 0.35s;
+}
+
+/* ---------- build a sentence ---------- */
+
+.build__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 8px;
+  min-height: 68px;
+  padding: 10px;
+  border: 2px dashed var(--rail-dim);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.build__line--right,
+.build__line--wrong {
+  border-style: solid;
+}
+
+.build__bank {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 52px;
+}
+
+.tok {
+  min-height: 46px;
+  max-width: 100%;
+  padding: 8px 14px;
+  border: 2px solid var(--hairline);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 3px 0 var(--hairline);
+  font: 800 19px/1.2 var(--font-body);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.tok:active:not(:disabled) {
+  transform: translateY(3px);
+}
+
+.build__line .tok {
+  border-color: var(--rail);
+  box-shadow: 0 3px 0 var(--rail);
+}
+
+/* ---------- typing ---------- */
+
+.typed {
+  min-height: 62px;
+  padding: 10px 14px;
+  border: 2px solid var(--hairline);
+  border-radius: 16px;
+  background: var(--surface);
+  font: 700 30px/1.3 var(--font-body);
+  text-align: center;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.typed:empty::before {
+  content: attr(data-placeholder);
+  color: var(--ink-muted);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.typed:not(.typed--right):not(.typed--wrong)::after {
+  content: "";
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 2px;
+  background: var(--rail);
+  vertical-align: -0.15em;
+  animation: blink 1s steps(1) infinite;
+}
+
+.typed--hint {
+  border-color: var(--saffron);
+}
+
+.typed--wrong {
+  animation: shake 0.35s;
+}
+
+.typed__hint {
+  margin: -8px 0 0;
+  padding: 10px 14px;
+  border-left: 5px solid var(--saffron);
+  border-radius: 0 12px 12px 0;
+  background: var(--warn-bg);
+  font-weight: 800;
+}
+
+.typed__hint:empty {
+  display: none;
+}
+
+/* ---------- answer states (after every base rule above, so they win) ---------- */
+
+/* A disabled button keeps its colours: the answer must stay readable. */
+.opt:disabled,
+.pair:disabled,
+.tok:disabled,
+.kbd__key:disabled {
+  color: var(--ink);
+  -webkit-text-fill-color: currentColor;
+  cursor: default;
+}
+
+.opt--right,
+.pair--done,
+.build__line--right,
+.typed--right {
+  border-color: var(--turquoise);
+  background: linear-gradient(var(--tint-right), var(--tint-right)), var(--surface);
+}
+
+.opt--right {
+  box-shadow: 0 3px 0 var(--turquoise);
+}
+
+.opt--wrong,
+.pair--bad,
+.build__line--wrong,
+.typed--wrong {
+  border-color: var(--garnet);
+  background: linear-gradient(var(--tint-wrong), var(--tint-wrong)), var(--surface);
+}
+
+.opt--wrong {
+  box-shadow: 0 3px 0 var(--garnet);
+  animation: shake 0.35s;
+}
+
+.opt--dim {
+  opacity: 0.5;
+}
+
+/* ---------- big text that always fits ----------
+   `--len` (set by fit() in widget-parts.js) is the length of the longest word.
+   The font shrinks until that word fits its box on one line, so a word is not
+   cut in the middle on a narrow phone. The first rule of each pair measures
+   against the viewport (page padding 20px); where container query units
+   exist, the second measures against the real box. */
+
+.ex__prompt--word {
+  font-size: clamp(15px, calc((100vw - 76px) / (var(--len, 8) * 0.95)), 30px);
+}
+
+.ex__prompt--sentence {
+  font-size: clamp(15px, calc((100vw - 76px) / (var(--len, 8) * 0.95)), 22px);
+}
+
+.pair {
+  font-size: clamp(11px, calc((50vw - 46px) / (var(--len, 6) * 0.7)), 17px);
+}
+
+@supports (width: 1cqw) {
+  .ex__prompt--word {
+    font-size: clamp(15px, calc((100cqw - 36px) / (var(--len, 8) * 0.95)), 30px);
+  }
+
+  .ex__prompt--sentence {
+    font-size: clamp(15px, calc((100cqw - 36px) / (var(--len, 8) * 0.95)), 22px);
+  }
+
+  .pair {
+    font-size: clamp(11px, calc((50cqw - 26px) / (var(--len, 6) * 0.7)), 17px);
+  }
+}
