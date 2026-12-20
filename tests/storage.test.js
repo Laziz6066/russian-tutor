@@ -9,6 +9,8 @@ import {
   requestPersist,
 } from "../site/js/storage.js";
 
+const CORRUPT_KEY = `${STORAGE_KEY}.corrupt`;
+
 /** In-memory stand-in for localStorage. */
 function memoryBackend(initial = {}) {
   const data = new Map(Object.entries(initial));
@@ -128,6 +130,41 @@ describe("createStore", () => {
     expect(createStore(memoryBackend({ [STORAGE_KEY]: "null" })).load()).toEqual(emptyState());
   });
 
+  test("unreadable stored text is copied to the corrupt key before the empty state", () => {
+    const backend = memoryBackend({ [STORAGE_KEY]: "{not json" });
+    expect(createStore(backend).load()).toEqual(emptyState());
+    expect(backend.data.get(CORRUPT_KEY)).toBe("{not json");
+    expect(backend.data.get(STORAGE_KEY)).toBe("{not json");
+  });
+
+  test("a stored state with an unknown version is copied to the corrupt key", () => {
+    const raw = JSON.stringify({ ...sampleState(), version: 2 });
+    const backend = memoryBackend({ [STORAGE_KEY]: raw });
+    expect(createStore(backend).load()).toEqual(emptyState());
+    expect(backend.data.get(CORRUPT_KEY)).toBe(raw);
+  });
+
+  test("readable and missing progress leaves no corrupt copy", () => {
+    const readable = memoryBackend({ [STORAGE_KEY]: JSON.stringify(sampleState()) });
+    createStore(readable).load();
+    expect(readable.data.has(CORRUPT_KEY)).toBe(false);
+    const empty = memoryBackend();
+    createStore(empty).load();
+    expect(empty.data.has(CORRUPT_KEY)).toBe(false);
+  });
+
+  test("load still returns the empty state when the corrupt copy cannot be written", () => {
+    const backend = memoryBackend({ [STORAGE_KEY]: "{not json" });
+    const realSet = backend.setItem;
+    const store = createStore(backend);
+    backend.setItem = (key, value) => {
+      if (key === CORRUPT_KEY) throw new Error("QuotaExceededError");
+      realSet(key, value);
+    };
+    expect(() => store.load()).not.toThrow();
+    expect(store.load()).toEqual(emptyState());
+  });
+
   test("an old object without srs is migrated on load", () => {
     const old = { version: 1, xp: 50, lessons: { a: { stars: 1 } } };
     const store = createStore(memoryBackend({ [STORAGE_KEY]: JSON.stringify(old) }));
@@ -162,6 +199,10 @@ describe("migrate", () => {
 
   test("keeps a complete valid state unchanged", () => {
     expect(migrate(sampleState())).toEqual(sampleState());
+  });
+
+  test("migrating the empty state gives the empty state", () => {
+    expect(migrate(emptyState())).toEqual(emptyState());
   });
 
   test("fills missing nested fields from the empty state", () => {
@@ -327,6 +368,14 @@ describe("exportBackup / importBackup", () => {
   test("tolerates surrounding whitespace around a valid code", () => {
     const code = exportBackup(sampleState());
     expect(importBackup(`  ${code}\n`).xp).toBe(120);
+  });
+
+  test("whitespace and line breaks inside a pasted code are ignored", () => {
+    const code = exportBackup(sampleState());
+    const wrapped = code.replace(/(.{12})/g, "$1\n").replace(/(.{5})/g, "$1 ");
+    expect(wrapped).toMatch(/\s/);
+    expect(importBackup(wrapped)).toEqual(importBackup(code));
+    expect(importBackup(`RT\n1:  ${code.slice(4)}`).xp).toBe(120);
   });
 
   test("the thrown error is an Error with message bad_backup", () => {

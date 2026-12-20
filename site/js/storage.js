@@ -10,6 +10,8 @@ import { emptyState } from "./progress.js";
 const BACKUP_PREFIX = "RT1:";
 const BAD_BACKUP = "bad_backup";
 const PROBE_KEY = `${STORAGE_KEY}.probe`;
+/** Raw copy of progress that could not be read, so it can be recovered by hand. */
+const CORRUPT_KEY = `${STORAGE_KEY}.corrupt`;
 const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const MAX_BOX = 5;
 const BASE64_CHUNK = 0x8000;
@@ -105,6 +107,34 @@ function canWrite(backend) {
   }
 }
 
+/** Keeps the raw unreadable text under CORRUPT_KEY; a failure here is ignored. */
+function keepCorruptCopy(backend, text) {
+  try {
+    backend.setItem(CORRUPT_KEY, text);
+  } catch {
+    // Nothing more can be done: the learner starts from an empty state anyway.
+  }
+}
+
+/**
+ * Reads the stored progress. Text that is not valid JSON, or whose version is
+ * unknown, is copied aside first and then reported as the empty state.
+ * @param {any} backend
+ * @returns {import("./progress.js").ProgressState}
+ */
+function readState(backend) {
+  const text = backend.getItem(STORAGE_KEY);
+  if (text === null) return emptyState();
+  try {
+    const parsed = JSON.parse(text);
+    if (isObject(parsed) && parsed.version === 1) return migrate(parsed);
+  } catch {
+    // Bad JSON: handled below, like an unknown version.
+  }
+  keepCorruptCopy(backend, text);
+  return emptyState();
+}
+
 /**
  * Progress store over a localStorage-like backend (getItem/setItem/removeItem).
  * Without an argument it uses `globalThis.localStorage`. No method throws.
@@ -119,8 +149,7 @@ export function createStore(backend) {
     available: canWrite(target),
     load() {
       try {
-        const text = target.getItem(STORAGE_KEY);
-        return text === null ? emptyState() : migrate(JSON.parse(text));
+        return readState(target);
       } catch {
         return emptyState();
       }
@@ -173,9 +202,10 @@ export function exportBackup(state) {
  */
 export function importBackup(code) {
   try {
-    const trimmed = typeof code === "string" ? code.trim() : "";
-    if (!trimmed.startsWith(BACKUP_PREFIX)) throw new Error(BAD_BACKUP);
-    const parsed = JSON.parse(fromBase64(trimmed.slice(BACKUP_PREFIX.length)));
+    // Messengers wrap long codes, so every kind of whitespace is dropped.
+    const compact = typeof code === "string" ? code.replace(/\s+/g, "") : "";
+    if (!compact.startsWith(BACKUP_PREFIX)) throw new Error(BAD_BACKUP);
+    const parsed = JSON.parse(fromBase64(compact.slice(BACKUP_PREFIX.length)));
     if (!isObject(parsed) || parsed.version !== 1) throw new Error(BAD_BACKUP);
     const restored = migrate(parsed);
     return { ...restored, settings: { ...restored.settings, accessCode: "" } };
