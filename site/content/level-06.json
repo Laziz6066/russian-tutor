@@ -1,0 +1,299 @@
+{
+  "id": 6,
+  "titleUz": "Vaqt",
+  "titleRu": "Время",
+  "approved": false,
+  "goalUz": "Soat necha ekanini so'rab va ayta olasiz, hafta kunlarini bilasiz va uchrashuvni kelishib olasiz.",
+  "lessons": [
+    {
+      "id": "6-1",
+      "titleUz": "11 dan 19 gacha",
+      "tipUz": "11 dan 19 gacha bo'lgan sonlar «-надцать» bilan tugaydi: «три» — «тринадцать». «Двенадцать» va «пятнадцать» ni oldin bilasiz.",
+      "items": [
+        {
+          "id": "6-odinnadcat",
+          "kind": "word",
+          "ru": "Одиннадцать",
+          "uz": "o'n bir",
+          "tr": "aDInatsat",
+          "noteUz": "«Дц» — «ts» deb o'qiladi: -natsat."
+        },
+        {
+          "id": "6-trinadcat",
+          "kind": "word",
+          "ru": "Тринадцать",
+          "uz": "o'n uch",
+          "tr": "triNAtsat"
+        },
+        {
+          "id": "6-chetyrnadcat",
+          "kind": "word",
+          "ru": "Четырнадцать",
+          "uz": "o'n to'rt",
+          "tr": "chiTIrnatsat",
+          "noteUz": "«Четыре» dan. Urg'usiz «е» «i» kabi o'qiladi."
+        },
+        {
+          "id": "6-shestnadcat",
+          "kind": "word",
+          "ru": "Шестнадцать",
+          "uz": "o'n olti",
+          "tr": "shisNAtsat",
+          "noteUz": "«Шесть» dan, lekin «ь» tushib qoladi."
+        },
+        {
+          "id": "6-semnadcat",
+          "kind": "word",
+          "ru": "Семнадцать",
+          "uz": "o'n yetti",
+          "tr": "simNAtsat"
+        },
+        {
+          "id": "6-vosemnadcat",
+          "kind": "word",
+          "ru": "Восемнадцать",
+          "uz": "o'n sakkiz",
+          "tr": "vasimNAtsat"
+        },
+        {
+          "id": "6-devyatnadcat",
+          "kind": "word",
+          "ru": "Девятнадцать",
+          "uz": "o'n to'qqiz",
+          "tr": "divitNAtsat"
+        }
+      ],
+      "sentences": [
+        { "ru": "Номер четырнадцать.", "uz": "Raqam o'n to'rt.", "words": ["Номер", "четырнадцать"] },
+        { "ru": "Это номер семнадцать.", "uz": "Bu — o'n yettinchi raqam.", "words": ["Это", "номер", "семнадцать"] }
+      ]
+    },
+    {
+      "id": "6-2",
+      "titleUz": "Soat necha?",
+      "tipUz": "Soat so'zi songa qarab o'zgaradi: 1 — час, 2–4 — часа, 5 va undan ko'p — часов.",
+      "items": [
+        {
+          "id": "6-seychas",
+          "kind": "word",
+          "ru": "Сейчас",
+          "uz": "hozir",
+          "tr": "siyCHAS",
+          "noteUz": "Urg'u oxirgi bo'g'inda. «Й» — o'zbekcha «y»."
+        },
+        {
+          "id": "6-kotoryy-chas",
+          "kind": "phrase",
+          "ru": "Который час?",
+          "uz": "Hozir soat necha?",
+          "tr": "kaTOriy chas",
+          "noteUz": "«Сколько времени?» ham shu ma'noda: «Soat necha bo'ldi?»."
+        },
+        {
+          "id": "6-v-desyat-chasov",
+          "kind": "phrase",
+          "ru": "В десять часов",
+          "uz": "soat o'nda",
+          "tr": "v DEsit chiSOF",
+          "noteUz": "«В» + son + «часов» — «soat … da»: «в пять часов» — soat beshda."
+        },
+        {
+          "id": "6-uzhe",
+          "kind": "word",
+          "ru": "Уже",
+          "uz": "allaqachon",
+          "tr": "uJE",
+          "noteUz": "«Уже десять часов» — «Soat allaqachon o'n bo'ldi». «Ж» — «j» kabi."
+        }
+      ],
+      "sentences": [
+        { "ru": "Сейчас пять часов.", "uz": "Hozir soat besh.", "words": ["Сейчас", "пять", "часов"] },
+        { "ru": "Уже одиннадцать часов.", "uz": "Soat allaqachon o'n bir bo'ldi.", "words": ["Уже", "одиннадцать", "часов"] }
+      ]
+    },
+    {
+      "id": "6-3",
+      "titleUz": "Bugun, ertaga",
+      "items": [
+        {
+          "id": "6-segodnya",
+          "kind": "word",
+          "ru": "Сегодня",
+          "uz": "bugun",
+          "tr": "siVOdnya",
+          "noteUz": "Bu so'zda «г» «v» deb o'qiladi: siVOdnya."
+        },
+        {
+          "id": "6-zavtra",
+          "kind": "word",
+          "ru": "Завтра",
+          "uz": "ertaga",
+          "tr": "ZAftra",
+          "noteUz": "«В» «f» deb o'qiladi."
+        },
+        {
+          "id": "6-vchera",
+          "kind": "word",
+          "ru": "Вчера",
+          "uz": "kecha",
+          "tr": "fchiRA",
+          "noteUz": "«В» «f» deb o'qiladi."
+        },
+        {
+          "id": "6-utrom",
+          "kind": "word",
+          "ru": "Утром",
+          "uz": "ertalab",
+          "tr": "Utram",
+          "noteUz": "«Утро» dan: «утром» — ertalabki vaqtda."
+        },
+        {
+          "id": "6-vecherom",
+          "kind": "word",
+          "ru": "Вечером",
+          "uz": "kechqurun",
+          "tr": "VEchiram",
+          "noteUz": "«Вечер» dan: «вечером» — kechqurunki vaqtda."
+        }
+      ],
+      "sentences": [
+        { "ru": "Завтра в десять часов.", "uz": "Ertaga soat o'nda.", "words": ["Завтра", "в", "десять", "часов"] },
+        { "ru": "Сегодня в пять часов.", "uz": "Bugun soat beshda.", "words": ["Сегодня", "в", "пять", "часов"] }
+      ]
+    },
+    {
+      "id": "6-4",
+      "titleUz": "Hafta kunlari",
+      "tipUz": "«В» + kun = «… kuni»: «в понедельник». Ayrim kunlarning oxiri o'zgaradi: «среда» — «в среду».",
+      "items": [
+        {
+          "id": "6-ponedelnik",
+          "kind": "word",
+          "ru": "Понедельник",
+          "uz": "dushanba",
+          "tr": "paniDELnik",
+          "noteUz": "«Ь» «л» ni yumshatadi."
+        },
+        {
+          "id": "6-vtornik",
+          "kind": "word",
+          "ru": "Вторник",
+          "uz": "seshanba",
+          "tr": "FTORnik",
+          "noteUz": "«В» «f» deb o'qiladi."
+        },
+        {
+          "id": "6-sreda",
+          "kind": "word",
+          "ru": "Среда",
+          "uz": "chorshanba",
+          "tr": "sriDA",
+          "noteUz": "Urg'u oxirgi bo'g'inda."
+        },
+        {
+          "id": "6-chetverg",
+          "kind": "word",
+          "ru": "Четверг",
+          "uz": "payshanba",
+          "tr": "chitVERK",
+          "noteUz": "Oxiridagi «г» «k» deb o'qiladi."
+        },
+        {
+          "id": "6-pyatnica",
+          "kind": "word",
+          "ru": "Пятница",
+          "uz": "juma",
+          "tr": "PYATnitsa",
+          "noteUz": "«Пять» dan: haftaning beshinchi kuni."
+        },
+        {
+          "id": "6-subbota",
+          "kind": "word",
+          "ru": "Суббота",
+          "uz": "shanba",
+          "tr": "suBOta",
+          "noteUz": "«Бб» uzun «b» kabi o'qiladi."
+        },
+        {
+          "id": "6-voskresene",
+          "kind": "word",
+          "ru": "Воскресенье",
+          "uz": "yakshanba",
+          "tr": "vaskriSEnye",
+          "noteUz": "Oxiridagi «-нье» yumshoq o'qiladi."
+        }
+      ],
+      "sentences": [
+        { "ru": "Сегодня среда.", "uz": "Bugun chorshanba.", "words": ["Сегодня", "среда"] },
+        { "ru": "Завтра четверг.", "uz": "Ertaga payshanba.", "words": ["Завтра", "четверг"] }
+      ]
+    },
+    {
+      "id": "6-5",
+      "titleUz": "Uchrashuv",
+      "tipUz": "«Давайте» + fe'l = «keling, … aylik»: «Давайте встретимся» — «Keling, uchrashaylik».",
+      "items": [
+        {
+          "id": "6-vstrecha",
+          "kind": "word",
+          "ru": "Встреча",
+          "uz": "uchrashuv",
+          "tr": "FSTREcha",
+          "noteUz": "Ish uchrashuvi ham, do'stlar bilan uchrashuv ham."
+        },
+        {
+          "id": "6-davayte-vstretimsya",
+          "kind": "phrase",
+          "ru": "Давайте встретимся",
+          "uz": "Keling, uchrashaylik",
+          "tr": "daVAYte FSTREtimsa",
+          "noteUz": "Oxiridagi «-ся» «sa» deb o'qiladi."
+        },
+        {
+          "id": "6-vo-skolko",
+          "kind": "phrase",
+          "ru": "Во сколько?",
+          "uz": "Soat nechada?",
+          "tr": "va SKOLka",
+          "noteUz": "Uchrashuv vaqtini so'rash: «Во сколько встреча?»."
+        },
+        {
+          "id": "6-vam-udobno",
+          "kind": "phrase",
+          "ru": "Вам удобно?",
+          "uz": "Sizga qulaymi?",
+          "tr": "vam uDOBna",
+          "noteUz": "Muloyim savol: «Вам удобно в десять часов?»."
+        },
+        {
+          "id": "6-dogovorilis",
+          "kind": "word",
+          "ru": "Договорились",
+          "uz": "Kelishdik",
+          "tr": "dagavaRIlis",
+          "noteUz": "Kelishuvni tasdiqlash: «Хорошо, договорились»."
+        },
+        {
+          "id": "6-ya-zanyata",
+          "kind": "phrase",
+          "ru": "Я занята",
+          "uz": "Men bandman",
+          "tr": "ya zaniTA",
+          "noteUz": "Erkak kishi «Я занят» deydi."
+        },
+        {
+          "id": "6-ya-opazdyvayu",
+          "kind": "phrase",
+          "ru": "Я опаздываю",
+          "uz": "Men kechikyapman",
+          "tr": "ya aPAZdivayu",
+          "noteUz": "Yo'lda kechiksangiz, shunday deysiz."
+        }
+      ],
+      "sentences": [
+        { "ru": "Давайте встретимся завтра.", "uz": "Keling, ertaga uchrashaylik.", "words": ["Давайте", "встретимся", "завтра"] },
+        { "ru": "Во сколько встреча?", "uz": "Uchrashuv soat nechada?", "words": ["Во", "сколько", "встреча"] }
+      ]
+    }
+  ]
+}

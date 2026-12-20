@@ -1,0 +1,303 @@
+{
+  "id": 7,
+  "titleUz": "Telefon",
+  "titleRu": "Телефон",
+  "approved": false,
+  "goalUz": "Ish qo'ng'irog'iga javob berasiz, kerakli odamni so'raysiz, raqamni yozib olasiz va muloyim xayrlashasiz.",
+  "lessons": [
+    {
+      "id": "7-1",
+      "titleUz": "Qo'ng'iroqqa javob",
+      "tipUz": "Ish qo'ng'irog'ida doim «вы» deyiladi. «Слушаю вас» — rasmiy va muloyim javob.",
+      "items": [
+        {
+          "id": "7-allo",
+          "kind": "word",
+          "ru": "Алло",
+          "uz": "allo",
+          "tr": "aLO",
+          "noteUz": "Telefon ko'tarilganda aytiladi. Urg'u oxirgi bo'g'inda."
+        },
+        {
+          "id": "7-slushayu-vas",
+          "kind": "phrase",
+          "ru": "Слушаю вас",
+          "uz": "Eshitaman",
+          "tr": "SLUshayu vas",
+          "noteUz": "So'zma-so'z: «sizni tinglayman». Telefonda ham, ofisda ham aytiladi."
+        },
+        {
+          "id": "7-chem-mogu-pomoch",
+          "kind": "phrase",
+          "ru": "Чем могу помочь?",
+          "uz": "Sizga qanday yordam bera olaman?",
+          "tr": "chem maGU paMOCH",
+          "noteUz": "Mijoz qo'ng'iroq qilganda ishlatiladi."
+        },
+        {
+          "id": "7-kompaniya",
+          "kind": "word",
+          "ru": "Компания",
+          "uz": "kompaniya",
+          "tr": "kamPAniya",
+          "noteUz": "Telefonda kompaniya nomini aytib, salomlashasiz: «Компания…, добрый день»."
+        },
+        {
+          "id": "7-kto-govorit",
+          "kind": "phrase",
+          "ru": "Кто говорит?",
+          "uz": "Kim gapiryapti?",
+          "tr": "kto gavaRIT",
+          "noteUz": "Rasmiyroq: «Как вас представить?»."
+        }
+      ],
+      "sentences": [
+        { "ru": "Алло, слушаю вас.", "uz": "Allo, eshitaman.", "words": ["Алло,", "слушаю", "вас"] },
+        {
+          "ru": "Добрый день, чем могу помочь?",
+          "uz": "Xayrli kun, sizga qanday yordam bera olaman?",
+          "words": ["Добрый", "день,", "чем", "могу", "помочь"]
+        }
+      ]
+    },
+    {
+      "id": "7-2",
+      "titleUz": "Kerakli odamni so'rash",
+      "tipUz": "«С» + ism = «… bilan»: «с Мадиной» — Madina bilan. Ism oxiri o'zgaradi.",
+      "items": [
+        {
+          "id": "7-mozhno-pogovorit",
+          "kind": "phrase",
+          "ru": "Можно поговорить с…?",
+          "uz": "… bilan gaplashsam bo'ladimi?",
+          "tr": "MOJna pagavaRIT s",
+          "noteUz": "Kerakli odamni so'rashning asosiy usuli."
+        },
+        {
+          "id": "7-ya-zvonyu-po-povodu",
+          "kind": "phrase",
+          "ru": "Я звоню по поводу…",
+          "uz": "Men … yuzasidan qo'ng'iroq qilyapman",
+          "tr": "ya zvaNYU pa POvadu",
+          "noteUz": "Qo'ng'iroq sababini aytish uchun."
+        },
+        {
+          "id": "7-ego-net",
+          "kind": "phrase",
+          "ru": "Его нет на месте",
+          "uz": "U hozir joyida yo'q",
+          "tr": "yeVO net na MEste",
+          "noteUz": "Ayol haqida: «Её нет на месте»."
+        },
+        {
+          "id": "7-peredayte-chto-zvonila",
+          "kind": "phrase",
+          "ru": "Передайте, что я звонила",
+          "uz": "Qo'ng'iroq qilganimni aytib qo'ying",
+          "tr": "piriDAYte shto ya zvaNIla",
+          "noteUz": "Erkak kishi «звонил» deydi. «Что» bu yerda «shto» deb o'qiladi."
+        },
+        {
+          "id": "7-podozhdite",
+          "kind": "phrase",
+          "ru": "Подождите, пожалуйста",
+          "uz": "Iltimos, kutib turing",
+          "tr": "padaJDIte paJAlusta",
+          "noteUz": "«Подождите» — «kutib turing»."
+        },
+        {
+          "id": "7-odnu-minutu",
+          "kind": "phrase",
+          "ru": "Одну минуту",
+          "uz": "Bir daqiqa",
+          "tr": "adNU miNUtu",
+          "noteUz": "Qisqa kutishni so'rash. «Минута» — daqiqa."
+        }
+      ],
+      "sentences": [
+        {
+          "ru": "Можно поговорить с Мадиной?",
+          "uz": "Madina bilan gaplashsam bo'ladimi?",
+          "words": ["Можно", "поговорить", "с", "Мадиной"]
+        },
+        { "ru": "Одну минуту, пожалуйста.", "uz": "Bir daqiqa, iltimos.", "words": ["Одну", "минуту,", "пожалуйста"] }
+      ]
+    },
+    {
+      "id": "7-3",
+      "titleUz": "Eshitilmasa va qayta qo'ng'iroq",
+      "tipUz": "«Говорите» — «siz»ga aytiladigan buyruq. «Медленнее» — «sekinroq».",
+      "items": [
+        {
+          "id": "7-ploho-slyshno",
+          "kind": "phrase",
+          "ru": "Плохо слышно",
+          "uz": "Yaxshi eshitilmayapti",
+          "tr": "PLOxa SLIshna",
+          "noteUz": "Aloqa yomon bo'lganda aytiladi. «Ы» — o'zbek tilida yo'q tovush."
+        },
+        {
+          "id": "7-vy-menya-slyshite",
+          "kind": "phrase",
+          "ru": "Вы меня слышите?",
+          "uz": "Meni eshityapsizmi?",
+          "tr": "vi miNYA SLIshite",
+          "noteUz": "«Меня» — «meni», «слышите» — «eshityapsiz»."
+        },
+        {
+          "id": "7-govorite-medlennee",
+          "kind": "phrase",
+          "ru": "Говорите медленнее, пожалуйста",
+          "uz": "Iltimos, sekinroq gapiring",
+          "tr": "gavaRIte MEDlinniye paJAlusta",
+          "noteUz": "Rus tilini hali o'rganayotgan paytda juda foydali ibora."
+        },
+        {
+          "id": "7-perezvonite",
+          "kind": "phrase",
+          "ru": "Перезвоните, пожалуйста",
+          "uz": "Iltimos, qayta qo'ng'iroq qiling",
+          "tr": "pirizvaNIte paJAlusta",
+          "noteUz": "«Перезвонить» — qayta qo'ng'iroq qilmoq."
+        },
+        {
+          "id": "7-ya-perezvonyu",
+          "kind": "phrase",
+          "ru": "Я перезвоню",
+          "uz": "Men qayta qo'ng'iroq qilaman",
+          "tr": "ya pirizvaNYU"
+        },
+        {
+          "id": "7-pozzhe",
+          "kind": "word",
+          "ru": "Позже",
+          "uz": "keyinroq",
+          "tr": "POjje",
+          "noteUz": "«Жж» uzun «j» kabi o'qiladi."
+        }
+      ],
+      "sentences": [
+        { "ru": "Я перезвоню позже.", "uz": "Keyinroq qayta qo'ng'iroq qilaman.", "words": ["Я", "перезвоню", "позже"] },
+        {
+          "ru": "Плохо слышно, повторите, пожалуйста.",
+          "uz": "Yaxshi eshitilmayapti, iltimos, takrorlang.",
+          "words": ["Плохо", "слышно,", "повторите,", "пожалуйста"]
+        }
+      ]
+    },
+    {
+      "id": "7-4",
+      "titleUz": "Raqam va ma'lumot",
+      "tipUz": "Ism yoki elektron pochtani aniq yozib olish uchun «по буквам» — harflab aytishni so'rang.",
+      "items": [
+        {
+          "id": "7-prodiktuyte-nomer",
+          "kind": "phrase",
+          "ru": "Продиктуйте номер",
+          "uz": "Raqamni aytib turing",
+          "tr": "pradikTUYte NOmir",
+          "noteUz": "«Продиктовать» — yozib olish uchun sekin aytib turish."
+        },
+        {
+          "id": "7-po-bukvam",
+          "kind": "phrase",
+          "ru": "Продиктуйте по буквам",
+          "uz": "Harflab aytib bering",
+          "tr": "pradikTUYte pa BUKvam",
+          "noteUz": "Ism yoki elektron pochtani harflab aytish uchun."
+        },
+        {
+          "id": "7-kak-pishetsya",
+          "kind": "phrase",
+          "ru": "Как пишется?",
+          "uz": "Qanday yoziladi?",
+          "tr": "kak PIshitsa",
+          "noteUz": "Ism yoki so'z imlosini so'rash."
+        },
+        {
+          "id": "7-elektronnaya-pochta",
+          "kind": "phrase",
+          "ru": "Электронная почта",
+          "uz": "elektron pochta",
+          "tr": "ilikTROnnaya POchta",
+          "noteUz": "Qisqacha «почта» ham deyiladi."
+        },
+        {
+          "id": "7-ya-zapishu",
+          "kind": "phrase",
+          "ru": "Я запишу",
+          "uz": "Men yozib olaman",
+          "tr": "ya zapiSHU",
+          "noteUz": "«Запишите» — «yozib oling», «я запишу» — «men yozib olaman»."
+        }
+      ],
+      "sentences": [
+        {
+          "ru": "Продиктуйте номер телефона, пожалуйста.",
+          "uz": "Iltimos, telefon raqamini aytib turing.",
+          "words": ["Продиктуйте", "номер", "телефона,", "пожалуйста"]
+        },
+        { "ru": "Я запишу номер.", "uz": "Men raqamni yozib olaman.", "words": ["Я", "запишу", "номер"] }
+      ]
+    },
+    {
+      "id": "7-5",
+      "titleUz": "Xayrlashuv",
+      "tipUz": "Qo'ng'iroqni muloyim yakunlash — yaxshi ish odobi: avval minnatdorchilik, keyin xayrlashuv.",
+      "items": [
+        {
+          "id": "7-spasibo-za-zvonok",
+          "kind": "phrase",
+          "ru": "Спасибо за звонок",
+          "uz": "Qo'ng'iroq uchun rahmat",
+          "tr": "spaSIba za zvaNOK",
+          "noteUz": "Qo'ng'iroq oxirida aytiladi."
+        },
+        {
+          "id": "7-vsego-dobrogo",
+          "kind": "phrase",
+          "ru": "Всего доброго",
+          "uz": "Hammasi yaxshi bo'lsin (xayrlashuv)",
+          "tr": "fsiVO DOBrava",
+          "noteUz": "Rasmiy xayrlashuv. «До свидания» o'rniga ham aytish mumkin."
+        },
+        {
+          "id": "7-horoshego-dnya",
+          "kind": "phrase",
+          "ru": "Хорошего дня",
+          "uz": "Kuningiz yaxshi o'tsin",
+          "tr": "xaROshiva dnya",
+          "noteUz": "Xayrlashayotganda aytiladigan tilak."
+        },
+        {
+          "id": "7-vy-oshiblis-nomerom",
+          "kind": "phrase",
+          "ru": "Вы ошиблись номером",
+          "uz": "Siz noto'g'ri raqamga qo'ng'iroq qildingiz",
+          "tr": "vi aSHIblis NOmiram",
+          "noteUz": "Adashib qo'ng'iroq qilganga aytiladi."
+        },
+        {
+          "id": "7-izvinite-za-bespokoystvo",
+          "kind": "phrase",
+          "ru": "Извините за беспокойство",
+          "uz": "Bezovta qilganim uchun kechirasiz",
+          "tr": "izviNIte za bispaKOYstva",
+          "noteUz": "Kutilmagan qo'ng'iroq uchun muloyim uzr."
+        }
+      ],
+      "sentences": [
+        {
+          "ru": "Спасибо за звонок, до свидания.",
+          "uz": "Qo'ng'iroq uchun rahmat, xayr.",
+          "words": ["Спасибо", "за", "звонок,", "до", "свидания"]
+        },
+        {
+          "ru": "Извините, вы ошиблись номером.",
+          "uz": "Kechirasiz, siz noto'g'ri raqamga qo'ng'iroq qildingiz.",
+          "words": ["Извините,", "вы", "ошиблись", "номером"]
+        }
+      ]
+    }
+  ]
+}

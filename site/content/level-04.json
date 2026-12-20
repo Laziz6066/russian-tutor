@@ -1,0 +1,292 @@
+{
+  "id": 4,
+  "titleUz": "Shahar",
+  "titleRu": "Город",
+  "approved": false,
+  "goalUz": "Shaharda yo'l so'raysiz, taksi chaqirib manzilni aytasiz va yo'l ko'rsatilganda tushunasiz.",
+  "lessons": [
+    {
+      "id": "4-1",
+      "titleUz": "Shahardagi joylar",
+      "tipUz": "«Метро» so'zi hech qachon o'zgarmaydi: «в метро» — metroda, «к метро» — metroga.",
+      "items": [
+        {
+          "id": "4-gorod",
+          "kind": "word",
+          "ru": "Город",
+          "uz": "shahar",
+          "tr": "GOrat",
+          "noteUz": "Oxiridagi «д» «t» deb o'qiladi: GOrat."
+        },
+        {
+          "id": "4-ulitsa",
+          "kind": "word",
+          "ru": "Улица",
+          "uz": "ko'cha",
+          "tr": "Ulitsa",
+          "noteUz": "«На улице» — ko'chada."
+        },
+        {
+          "id": "4-metro",
+          "kind": "word",
+          "ru": "Метро",
+          "uz": "metro",
+          "tr": "mitRO",
+          "noteUz": "Urg'u oxirgi bo'g'inda. Urg'usiz «е» «i» kabi o'qiladi: mitRO."
+        },
+        {
+          "id": "4-stanciya",
+          "kind": "word",
+          "ru": "Станция",
+          "uz": "bekat (metro)",
+          "tr": "STANtsiya",
+          "noteUz": "«Станция метро» — metro bekati."
+        },
+        {
+          "id": "4-ostanovka",
+          "kind": "word",
+          "ru": "Остановка",
+          "uz": "bekat (avtobus)",
+          "tr": "astaNOFka",
+          "noteUz": "Avtobus to'xtaydigan joy. Birinchi «о» urg'usiz — «a»."
+        },
+        {
+          "id": "4-apteka",
+          "kind": "word",
+          "ru": "Аптека",
+          "uz": "dorixona",
+          "tr": "apTEka"
+        }
+      ],
+      "sentences": [
+        { "ru": "Это станция метро.", "uz": "Bu metro bekati.", "words": ["Это", "станция", "метро"] },
+        { "ru": "Это аптека.", "uz": "Bu dorixona.", "words": ["Это", "аптека"] }
+      ]
+    },
+    {
+      "id": "4-2",
+      "titleUz": "Qayerda?",
+      "tipUz": "Yo'l so'rashning eng oddiy usuli: «Где здесь…?» — «Bu yerda … qayerda?».",
+      "items": [
+        {
+          "id": "4-gde",
+          "kind": "word",
+          "ru": "Где?",
+          "uz": "Qayerda?",
+          "tr": "gde",
+          "noteUz": "Savol gapning boshida turadi."
+        },
+        {
+          "id": "4-zdes",
+          "kind": "word",
+          "ru": "Здесь",
+          "uz": "bu yerda",
+          "tr": "zdes",
+          "noteUz": "«Здесь» — yaqin, «там» — uzoqroq."
+        },
+        {
+          "id": "4-tam",
+          "kind": "word",
+          "ru": "Там",
+          "uz": "u yerda",
+          "tr": "tam"
+        },
+        {
+          "id": "4-daleko",
+          "kind": "word",
+          "ru": "Далеко",
+          "uz": "uzoq",
+          "tr": "daliKO",
+          "noteUz": "Urg'usiz «е» «i» kabi o'qiladi: daliKO."
+        },
+        {
+          "id": "4-blizko",
+          "kind": "word",
+          "ru": "Близко",
+          "uz": "yaqin",
+          "tr": "BLIska",
+          "noteUz": "Bu yerda «з» «s» deb o'qiladi: BLIska."
+        },
+        {
+          "id": "4-naprotiv",
+          "kind": "word",
+          "ru": "Напротив",
+          "uz": "qarshisida",
+          "tr": "naPROtif",
+          "noteUz": "Oxiridagi «в» «f» deb o'qiladi."
+        }
+      ],
+      "sentences": [
+        { "ru": "Где здесь аптека?", "uz": "Bu yerda dorixona qayerda?", "words": ["Где", "здесь", "аптека"] },
+        { "ru": "Метро близко.", "uz": "Metro yaqin.", "words": ["Метро", "близко"] }
+      ]
+    },
+    {
+      "id": "4-3",
+      "titleUz": "Yo'l so'rash",
+      "tipUz": "«Идите» va «поверните» — «siz»ga aytiladigan buyruq. Do'stingizga: «иди», «поверни».",
+      "items": [
+        {
+          "id": "4-nalevo",
+          "kind": "word",
+          "ru": "Налево",
+          "uz": "chapga",
+          "tr": "naLEva"
+        },
+        {
+          "id": "4-napravo",
+          "kind": "word",
+          "ru": "Направо",
+          "uz": "o'ngga",
+          "tr": "naPRAva"
+        },
+        {
+          "id": "4-pryamo",
+          "kind": "word",
+          "ru": "Прямо",
+          "uz": "to'g'ri",
+          "tr": "PRYAma",
+          "noteUz": "«Я» urg'uli — «ya»: PRYAma."
+        },
+        {
+          "id": "4-idite",
+          "kind": "word",
+          "ru": "Идите",
+          "uz": "yuring",
+          "tr": "iDIte",
+          "noteUz": "Piyoda yurishni bildiradi."
+        },
+        {
+          "id": "4-povernite",
+          "kind": "word",
+          "ru": "Поверните",
+          "uz": "buriling",
+          "tr": "pavirNIte",
+          "noteUz": "«Поверните налево» — chapga buriling."
+        },
+        {
+          "id": "4-kak-projti",
+          "kind": "phrase",
+          "ru": "Как пройти к метро?",
+          "uz": "Metroga qanday borsam bo'ladi? (piyoda)",
+          "tr": "kak praYTI k mitRO",
+          "noteUz": "«Пройти» — piyoda borish. «К метро» — metroga."
+        },
+        {
+          "id": "4-kak-doehat",
+          "kind": "phrase",
+          "ru": "Как доехать до центра?",
+          "uz": "Markazga qanday borsam bo'ladi? (transportda)",
+          "tr": "kak daYEhat da TSENtra",
+          "noteUz": "«Доехать» — transportda borish. «До центра» — markazgacha."
+        }
+      ],
+      "sentences": [
+        { "ru": "Идите прямо.", "uz": "To'g'ri yuring.", "words": ["Идите", "прямо"] },
+        { "ru": "Поверните налево.", "uz": "Chapga buriling.", "words": ["Поверните", "налево"] }
+      ]
+    },
+    {
+      "id": "4-4",
+      "titleUz": "Taksida",
+      "tipUz": "«Мне нужно» — «menga kerak». Keyin joy aytiladi: «Мне нужно в центр» — «Menga markazga borish kerak».",
+      "items": [
+        {
+          "id": "4-taksi",
+          "kind": "word",
+          "ru": "Такси",
+          "uz": "taksi",
+          "tr": "takSI",
+          "noteUz": "Urg'u oxirgi bo'g'inda. So'z o'zgarmaydi: «в такси»."
+        },
+        {
+          "id": "4-voditel",
+          "kind": "word",
+          "ru": "Водитель",
+          "uz": "haydovchi",
+          "tr": "vaDItil",
+          "noteUz": "Birinchi «о» urg'usiz — «a». «Ь» «л» ni yumshatadi."
+        },
+        {
+          "id": "4-kuda-edem",
+          "kind": "phrase",
+          "ru": "Куда едем?",
+          "uz": "Qayerga boramiz?",
+          "tr": "kuDA YEdim",
+          "noteUz": "Haydovchi shunday so'raydi. «Куда» — «qayerga»."
+        },
+        {
+          "id": "4-mne-nuzhno",
+          "kind": "phrase",
+          "ru": "Мне нужно",
+          "uz": "Menga kerak",
+          "tr": "mne NUJna",
+          "noteUz": "Keyin joy yoki narsa nomi aytiladi."
+        },
+        {
+          "id": "4-ostanovites-zdes",
+          "kind": "phrase",
+          "ru": "Остановитесь здесь, пожалуйста",
+          "uz": "Iltimos, shu yerda to'xtang",
+          "tr": "astanaVItis zdes paJAlusta",
+          "noteUz": "Taksida yoki marshrutkada to'xtashni so'rash uchun."
+        }
+      ],
+      "sentences": [
+        { "ru": "Мне нужно в центр.", "uz": "Menga markazga borish kerak.", "words": ["Мне", "нужно", "в", "центр"] },
+        { "ru": "Сколько стоит такси?", "uz": "Taksi qancha turadi?", "words": ["Сколько", "стоит", "такси"] }
+      ]
+    },
+    {
+      "id": "4-5",
+      "titleUz": "Manzil",
+      "tipUz": "Haydovchiga manzil bilan birga mo'ljalni ham ayting — uyni topish osonroq bo'ladi.",
+      "items": [
+        {
+          "id": "4-adres",
+          "kind": "word",
+          "ru": "Адрес",
+          "uz": "manzil",
+          "tr": "Adris",
+          "noteUz": "Urg'usiz «е» «i» kabi o'qiladi: Adris."
+        },
+        {
+          "id": "4-rayon",
+          "kind": "word",
+          "ru": "Район",
+          "uz": "tuman",
+          "tr": "rayON",
+          "noteUz": "Toshkent tumanlari (masalan, Chilonzor) «район» deyiladi."
+        },
+        {
+          "id": "4-kvartira",
+          "kind": "word",
+          "ru": "Квартира",
+          "uz": "kvartira",
+          "tr": "kvarTIra",
+          "noteUz": "Ko'p qavatli uydagi xonadon."
+        },
+        {
+          "id": "4-podezd",
+          "kind": "word",
+          "ru": "Подъезд",
+          "uz": "podyezd",
+          "tr": "padYEST",
+          "noteUz": "«Ъ» ajratish belgisi, tovush emas: pad-yest. Ko'p qavatli uyning kirish qismi."
+        },
+        {
+          "id": "4-orientir",
+          "kind": "word",
+          "ru": "Ориентир",
+          "uz": "mo'ljal",
+          "tr": "arienTIR",
+          "noteUz": "Manzilni topishga yordam beradigan joy, masalan: «ориентир — банк»."
+        }
+      ],
+      "sentences": [
+        { "ru": "Какой у вас адрес?", "uz": "Manzilingiz qanday?", "words": ["Какой", "у", "вас", "адрес"] },
+        { "ru": "Это мой адрес.", "uz": "Bu mening manzilim.", "words": ["Это", "мой", "адрес"] }
+      ]
+    }
+  ]
+}

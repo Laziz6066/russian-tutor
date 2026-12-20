@@ -1,0 +1,309 @@
+{
+  "id": 5,
+  "titleUz": "Do'kon va kafe",
+  "titleRu": "Магазин и кафе",
+  "approved": false,
+  "goalUz": "Do'kon va bozorda narx so'raysiz, kafede buyurtma berasiz va to'lov usulini aytasiz.",
+  "lessons": [
+    {
+      "id": "5-1",
+      "titleUz": "Do'konda",
+      "tipUz": "«У вас есть…?» — «Sizda … bormi?». «Есть» — «bor». Do'konda eng ko'p ishlatiladigan savol.",
+      "items": [
+        {
+          "id": "5-magazin",
+          "kind": "word",
+          "ru": "Магазин",
+          "uz": "do'kon",
+          "tr": "magaZIN",
+          "noteUz": "Urg'u oxirgi bo'g'inda."
+        },
+        {
+          "id": "5-rynok",
+          "kind": "word",
+          "ru": "Рынок",
+          "uz": "bozor",
+          "tr": "RInak",
+          "noteUz": "Toshkentda «базар» ham deyiladi: bozorni shunday ham ayta olasiz."
+        },
+        {
+          "id": "5-prodavec",
+          "kind": "word",
+          "ru": "Продавец",
+          "uz": "sotuvchi",
+          "tr": "pradaVETS",
+          "noteUz": "Ayol sotuvchi — «продавщица»."
+        },
+        {
+          "id": "5-ya-hochu-kupit",
+          "kind": "phrase",
+          "ru": "Я хочу купить…",
+          "uz": "Men sotib olmoqchiman…",
+          "tr": "ya xaCHU kuPIT",
+          "noteUz": "«Хочу» — «xohlayman», «купить» — «sotib olmoq»."
+        },
+        {
+          "id": "5-u-vas-est",
+          "kind": "phrase",
+          "ru": "У вас есть…?",
+          "uz": "Sizda … bormi?",
+          "tr": "u vas yest",
+          "noteUz": "Sotuvchidan biror narsa borligini so'rash."
+        },
+        {
+          "id": "5-pokazhite",
+          "kind": "phrase",
+          "ru": "Покажите, пожалуйста",
+          "uz": "Iltimos, ko'rsating",
+          "tr": "pakaJIte paJAlusta",
+          "noteUz": "Biror narsani ko'rmoqchi bo'lsangiz aytiladi."
+        },
+        {
+          "id": "5-mozhno",
+          "kind": "word",
+          "ru": "Можно?",
+          "uz": "Mumkinmi?",
+          "tr": "MOJna",
+          "noteUz": "Ruxsat so'rash: «Можно меню?»."
+        }
+      ],
+      "sentences": [
+        { "ru": "У вас есть чай?", "uz": "Sizda choy bormi?", "words": ["У", "вас", "есть", "чай"] },
+        { "ru": "Я хочу купить сок.", "uz": "Men sharbat sotib olmoqchiman.", "words": ["Я", "хочу", "купить", "сок"] }
+      ]
+    },
+    {
+      "id": "5-2",
+      "titleUz": "Taom va ichimliklar",
+      "tipUz": "«Я хочу» dan keyin «плов», «суп», «чай», «сок» o'zgarmaydi. «Вода» va «лепёшка» esa «воду», «лепёшку» bo'ladi.",
+      "items": [
+        {
+          "id": "5-plov",
+          "kind": "word",
+          "ru": "Плов",
+          "uz": "osh (palov)",
+          "tr": "plof",
+          "noteUz": "Oxiridagi «в» «f» deb o'qiladi."
+        },
+        {
+          "id": "5-lepyoshka",
+          "kind": "word",
+          "ru": "Лепёшка",
+          "uz": "non",
+          "tr": "liPYOshka",
+          "noteUz": "Tandir noni. Do'kondagi qolipli non — «хлеб»."
+        },
+        {
+          "id": "5-sup",
+          "kind": "word",
+          "ru": "Суп",
+          "uz": "sho'rva",
+          "tr": "sup"
+        },
+        {
+          "id": "5-salat",
+          "kind": "word",
+          "ru": "Салат",
+          "uz": "salat",
+          "tr": "saLAT",
+          "noteUz": "Urg'u oxirgi bo'g'inda."
+        },
+        {
+          "id": "5-kofe",
+          "kind": "word",
+          "ru": "Кофе",
+          "uz": "qahva",
+          "tr": "KOfe",
+          "noteUz": "So'z o'zgarmaydi. O'zbekcha «kofe» deb ham aytiladi."
+        }
+      ],
+      "sentences": [
+        { "ru": "Я хочу плов.", "uz": "Men palov xohlayman.", "words": ["Я", "хочу", "плов"] },
+        { "ru": "Можно кофе?", "uz": "Qahva bo'ladimi?", "words": ["Можно", "кофе"] }
+      ]
+    },
+    {
+      "id": "5-3",
+      "titleUz": "Kafe va restoran",
+      "tipUz": "Buyurtma berayotganda «пожалуйста» deyishni unutmang: u iltimosni muloyim qiladi.",
+      "items": [
+        {
+          "id": "5-kafe",
+          "kind": "word",
+          "ru": "Кафе",
+          "uz": "kafe",
+          "tr": "kaFE",
+          "noteUz": "So'z o'zgarmaydi. Urg'u oxirgi bo'g'inda."
+        },
+        {
+          "id": "5-oficiant",
+          "kind": "word",
+          "ru": "Официант",
+          "uz": "ofitsiant",
+          "tr": "afitsiANT",
+          "noteUz": "Ofitsiantni chaqirish uchun: «Извините, пожалуйста!»."
+        },
+        {
+          "id": "5-schet",
+          "kind": "word",
+          "ru": "Счёт",
+          "uz": "hisob (restoranda)",
+          "tr": "shyot",
+          "noteUz": "«Сч» — uzun yumshoq «sh» kabi o'qiladi."
+        },
+        {
+          "id": "5-ya-hochu-zakazat",
+          "kind": "phrase",
+          "ru": "Я хочу заказать…",
+          "uz": "Men … buyurtma bermoqchiman",
+          "tr": "ya xaCHU zakaZAT",
+          "noteUz": "«Заказать» — «buyurtma bermoq»."
+        },
+        {
+          "id": "5-prinesite",
+          "kind": "phrase",
+          "ru": "Принесите, пожалуйста",
+          "uz": "Iltimos, olib keling",
+          "tr": "priniSIte paJAlusta",
+          "noteUz": "«Принесите чай, пожалуйста» — «Choy olib keling»."
+        },
+        {
+          "id": "5-bez-sahara",
+          "kind": "phrase",
+          "ru": "Без сахара",
+          "uz": "shakarsiz",
+          "tr": "bes SAxara",
+          "noteUz": "«Без» — «-siz». Masalan: «чай без сахара»."
+        },
+        {
+          "id": "5-priyatnogo-appetita",
+          "kind": "phrase",
+          "ru": "Приятного аппетита",
+          "uz": "Yoqimli ishtaha",
+          "tr": "priYATnava apiTIta",
+          "noteUz": "Ovqatlanishdan oldin aytiladigan tilak. Javobga «Спасибо» deysiz."
+        }
+      ],
+      "sentences": [
+        { "ru": "Можно меню?", "uz": "Menyu bo'ladimi?", "words": ["Можно", "меню"] },
+        {
+          "ru": "Принесите счёт, пожалуйста.",
+          "uz": "Iltimos, hisobni olib keling.",
+          "words": ["Принесите", "счёт,", "пожалуйста"]
+        }
+      ]
+    },
+    {
+      "id": "5-4",
+      "titleUz": "To'lov",
+      "tipUz": "«Картой» va «наличными» — «… bilan» ma'nosida: so'z oxiri o'zgaradi.",
+      "items": [
+        {
+          "id": "5-nalichnymi",
+          "kind": "word",
+          "ru": "Наличными",
+          "uz": "naqd pul bilan",
+          "tr": "naLIchnimi",
+          "noteUz": "«Ы» — o'zbek tilida yo'q tovush: «i» ni til orqaga tortib ayting."
+        },
+        {
+          "id": "5-kartoy",
+          "kind": "word",
+          "ru": "Картой",
+          "uz": "karta bilan",
+          "tr": "KARtay",
+          "noteUz": "Terminal orqali to'lash."
+        },
+        {
+          "id": "5-skolko-s-menya",
+          "kind": "phrase",
+          "ru": "Сколько с меня?",
+          "uz": "Men qancha to'layman?",
+          "tr": "SKOLka s miNYA",
+          "noteUz": "Kassada yoki taksida to'lov summasini so'rash."
+        },
+        {
+          "id": "5-sdacha",
+          "kind": "word",
+          "ru": "Сдача",
+          "uz": "qaytim",
+          "tr": "ZDAcha",
+          "noteUz": "«Сд» — «zd» deb o'qiladi."
+        },
+        {
+          "id": "5-chek",
+          "kind": "word",
+          "ru": "Чек",
+          "uz": "chek (kvitansiya)",
+          "tr": "chek",
+          "noteUz": "Kassa cheki: «Чек, пожалуйста» — «Chekni bering»."
+        }
+      ],
+      "sentences": [
+        { "ru": "Можно картой?", "uz": "Karta bilan to'lasam bo'ladimi?", "words": ["Можно", "картой"] },
+        { "ru": "Чек, пожалуйста.", "uz": "Iltimos, chekni bering.", "words": ["Чек,", "пожалуйста"] }
+      ]
+    },
+    {
+      "id": "5-5",
+      "titleUz": "Narxlar",
+      "tipUz": "Avval sonni, keyin «тысяч сумов» deysiz: «сорок тысяч сумов», «пятьсот тысяч сумов».",
+      "items": [
+        {
+          "id": "5-sorok",
+          "kind": "word",
+          "ru": "Сорок",
+          "uz": "qirq",
+          "tr": "SOrak",
+          "noteUz": "40 uchun alohida so'z, boshqa onliklarga o'xshamaydi."
+        },
+        {
+          "id": "5-pyatsot",
+          "kind": "word",
+          "ru": "Пятьсот",
+          "uz": "besh yuz",
+          "tr": "pitSOT",
+          "noteUz": "«Пять» + «сот» = 500. «Ь» «т» ni yumshatadi."
+        },
+        {
+          "id": "5-sorok-tysyach-sumov",
+          "kind": "phrase",
+          "ru": "Сорок тысяч сумов",
+          "uz": "qirq ming so'm",
+          "tr": "SOrak TIsich SUmaf"
+        },
+        {
+          "id": "5-pyatsot-tysyach-sumov",
+          "kind": "phrase",
+          "ru": "Пятьсот тысяч сумов",
+          "uz": "besh yuz ming so'm",
+          "tr": "pitSOT TIsich SUmaf"
+        },
+        {
+          "id": "5-est-skidka",
+          "kind": "phrase",
+          "ru": "Есть скидка?",
+          "uz": "Chegirma bormi?",
+          "tr": "yest SKITka",
+          "noteUz": "«Скидка» — chegirma. «Д» bu yerda «t» deb o'qiladi."
+        },
+        {
+          "id": "5-mozhno-deshevle",
+          "kind": "phrase",
+          "ru": "Можно дешевле?",
+          "uz": "Arzonroq bo'ladimi?",
+          "tr": "MOJna diSHEvli",
+          "noteUz": "Bozorda savdolashish uchun. «Дёшево» — arzon, «дешевле» — arzonroq."
+        }
+      ],
+      "sentences": [
+        {
+          "ru": "Плов стоит сорок тысяч сумов.",
+          "uz": "Palov qirq ming so'm turadi.",
+          "words": ["Плов", "стоит", "сорок", "тысяч", "сумов"]
+        },
+        { "ru": "Сколько стоит лепёшка?", "uz": "Non qancha turadi?", "words": ["Сколько", "стоит", "лепёшка"] }
+      ]
+    }
+  ]
+}
