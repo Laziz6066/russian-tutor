@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { buildReviewDrill } from "../site/js/exercises.js";
 import { emptyState } from "../site/js/progress.js";
-import { reviewPool, reviewQueue } from "../site/js/review-queue.js";
+import { drillQueue, isDrillable, reviewPool, reviewQueue } from "../site/js/review-queue.js";
 
 const TODAY = "2026-12-20";
 const word = (id, ru, uz) => ({ id, kind: "word", ru, uz, tr: ru });
@@ -56,6 +56,48 @@ describe("reviewQueue", () => {
     const state = stateWith({ "2-voda": due(1) });
     const before = JSON.stringify(state);
     expect(reviewQueue(state, levels, TODAY, 0)).toEqual([]);
+    expect(JSON.stringify(state)).toBe(before);
+  });
+});
+
+describe("drillQueue: only what review mode can build an exercise for", () => {
+  // A level with one item has no second option for it, so review mode would drop it.
+  const solo = word("4-solo", "один", "bir");
+  const withSolo = [...levels, level(4, [solo])];
+  const soundless = letter("5-q", "Щ щ", "");
+  const withSoundless = [...withSolo, level(5, [soundless, letters[0]])];
+
+  test("isDrillable: a word needs a second option from its own level; a letter needs its sound", () => {
+    expect(isDrillable(words[0], withSolo)).toBe(true);
+    expect(isDrillable(letters[0], withSolo)).toBe(true);
+    expect(isDrillable(solo, withSolo)).toBe(false);
+    expect(isDrillable(soundless, withSoundless)).toBe(false);
+  });
+
+  test("an item the drill would drop is not in the queue, and does not use up a place of the limit", () => {
+    const state = stateWith({ "4-solo": due(1), "5-q": due(1), "2-voda": due(2), "2-dom": due(2), "2-kot": due(3) });
+    expect(reviewQueue(state, withSoundless, TODAY, 10).map((item) => item.id)).toContain("4-solo");
+    expect(drillQueue(state, withSoundless, TODAY, 10).map((item) => item.id)).toEqual(["2-dom", "2-voda", "2-kot"]);
+    expect(drillQueue(state, withSoundless, TODAY, 2).map((item) => item.id)).toEqual(["2-dom", "2-voda"]);
+  });
+
+  test("only unbuildable items due: the queue is empty (the dock must not offer a review)", () => {
+    expect(drillQueue(stateWith({ "4-solo": due(1) }), withSolo, TODAY, 99)).toEqual([]);
+  });
+
+  test("every item of the queue gets an exercise when the drill is built for the queue", () => {
+    const state = stateWith({ "4-solo": due(1), "1-a": due(1), "2-voda": due(2), "2-mama": due(2) });
+    const queue = drillQueue(state, withSolo, TODAY, 10);
+    const drill = buildReviewDrill(queue, { poolItems: reviewPool(queue, withSolo), rng: () => 0.3 });
+    expect(drill.map((exercise) => exercise.itemId)).toEqual(queue.map((item) => item.id));
+    expect(queue).toHaveLength(3);
+  });
+
+  test("a limit of 0 or an empty SRS gives nothing; the state is not changed", () => {
+    expect(drillQueue(emptyState(), levels, TODAY, 10)).toEqual([]);
+    const state = stateWith({ "2-voda": due(1) });
+    const before = JSON.stringify(state);
+    expect(drillQueue(state, levels, TODAY, 0)).toEqual([]);
     expect(JSON.stringify(state)).toBe(before);
   });
 });

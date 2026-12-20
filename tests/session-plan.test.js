@@ -108,6 +108,22 @@ describe("planSession: review", () => {
     expect(result.exercises).toHaveLength(10);
   });
 
+  test("a due item that cannot be drilled does not take one of the 10 places", () => {
+    const many = Array.from({ length: 11 }, (_, i) => word(`2-w${i}`, `слово${i}`, `soz${i}`));
+    const solo = word("4-solo", "один", "bir");
+    const course = [level(2, [lesson("2-1", many)]), level(4, [lesson("4-1", [solo])])];
+    const srs = { "4-solo": { box: 1, due: TODAY }, ...Object.fromEntries(many.map((item) => [item.id, { box: 2, due: TODAY }])) };
+    const result = planSession({ ...emptyState(), srs }, course, { review: true }, { today: TODAY, rng: seeded() });
+    expect(result.exercises).toHaveLength(10);
+    expect(result.exercises.some((exercise) => exercise.itemId === "4-solo")).toBe(false);
+  });
+
+  test("only an item that cannot be drilled is due: 'empty', never a review with nothing in it", () => {
+    const course = [level(4, [lesson("4-1", [word("4-solo", "один", "bir")])])];
+    const state = { ...emptyState(), srs: { "4-solo": { box: 1, due: TODAY } } };
+    expect(planSession(state, course, { review: true }, { today: TODAY, rng: seeded() }).mode).toBe("empty");
+  });
+
   test("nothing due, or only ids the course no longer has: 'empty'", () => {
     expect(plan(emptyState(), { review: true }).mode).toBe("empty");
     expect(plan(due("9-gone"), { review: true }).mode).toBe("empty");

@@ -5,7 +5,7 @@
 import { itemIndex, toLevelMeta } from "./content.js";
 import { buildExercises, buildReviewDrill } from "./exercises.js";
 import { applyLessonResult, applyReviewResult, isLevelUnlocked, localDay } from "./progress.js";
-import { reviewPool, reviewQueue } from "./review-queue.js";
+import { drillQueue, reviewPool, reviewQueue } from "./review-queue.js";
 import { recordAnswer } from "./srs.js";
 
 /** @typedef {import("./content.js").Item} Item */
@@ -48,7 +48,7 @@ function planLesson(state, levels, { level, lesson }, { today, rng }) {
 }
 
 function planReview(state, levels, { today, rng }) {
-  const items = reviewQueue(state, levels, today, REVIEW_SIZE);
+  const items = drillQueue(state, levels, today, REVIEW_SIZE);
   const exercises = buildReviewDrill(items, { hasVoice: hasConfirmedVoice(state), poolItems: reviewPool(items, levels), rng });
   if (exercises.length === 0) return { mode: "empty" };
   return { mode: "review", exercises, itemsById: itemIndex(levels) };

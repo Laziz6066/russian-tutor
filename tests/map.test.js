@@ -63,7 +63,9 @@ describe("render", () => {
     const today = new Date();
     const day = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
     const item = { id: "1-a", kind: "word", ru: "а", uz: "va", tr: "a" };
-    const withItem = [{ ...fakeLevel(1), lessons: [{ id: "1-1", titleUz: "Dars", items: [item], sentences: [] }] }, ...levels.slice(1)];
+    const other = { id: "1-b", kind: "word", ru: "б", uz: "lekin", tr: "b" };
+    const withItem = [{ ...fakeLevel(1), lessons: [{ id: "1-1", titleUz: "Dars", items: [item, other], sentences: [] }] }, ...levels.slice(1)];
+    const lonely = [{ ...fakeLevel(1), lessons: [{ id: "1-1", titleUz: "Dars", items: [item], sentences: [] }] }, ...levels.slice(1)];
     const srsOf = (srs) => ({ ...emptyState(), srs });
     const button = (screen) => screen.querySelector(".dock__btn--review");
 
@@ -78,6 +80,19 @@ describe("render", () => {
       const state = srsOf({ "1-a": { box: 1, due: day }, "9-gone": { box: 1, due: day }, "8-old": { box: 2, due: day } });
       const screen = mount(render(fakeApp({ levels: withItem, state })));
       expect(button(screen).textContent).toContain("1 ta so'z");
+    });
+
+    test("does not count an item that review cannot build an exercise for (a level with one item)", () => {
+      const state = srsOf({ "1-a": { box: 1, due: day } });
+      const screen = mount(render(fakeApp({ levels: lonely, state })));
+      expect(button(screen).disabled).toBe(true);
+      expect(button(screen).textContent).toContain("Hozircha yo'q");
+    });
+
+    test("counts the items that can be built and skips the ones that cannot", () => {
+      const state = srsOf({ "1-a": { box: 1, due: day }, "1-b": { box: 1, due: day } });
+      expect(button(mount(render(fakeApp({ levels: withItem, state })))).textContent).toContain("2 ta so'z");
+      expect(button(mount(render(fakeApp({ levels: lonely, state })))).disabled).toBe(true);
     });
 
     test("an SRS holding only unknown ids leaves the button disabled", () => {
