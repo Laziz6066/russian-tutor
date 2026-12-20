@@ -138,7 +138,7 @@
           "ru": "Пять тысяч сумов",
           "uz": "besh ming so'm",
           "tr": "pyat TIsich SUmaf",
-          "noteUz": "5 va undan ko'p so'mdan keyin «сумов» aytiladi."
+          "noteUz": "«тысяча», «тысячи», «тысяч» va «миллион» so'zlaridan keyin doim «сумов» deyiladi: «пять тысяч сумов»."
         },
         { "id": "3-dorogo", "kind": "word", "ru": "Дорого", "uz": "qimmat", "tr": "DOraga" },
         { "id": "3-deshevo", "kind": "word", "ru": "Дёшево", "uz": "arzon", "tr": "DYOshiva" }
