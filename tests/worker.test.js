@@ -1,0 +1,484 @@
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import worker from "../worker/src/index.js";
+import { takeQuota, tashkentDay } from "../worker/src/limits.js";
+import { buildSystemPrompt } from "../worker/src/prompt.js";
+
+const ORIGIN = "http://localhost:8080";
+const OTHER_ORIGIN = "https://owner.github.io";
+const API_KEY = "test-anthropic-key-0123456789";
+const CODE = "correct-horse-battery";
+const SSE = 'event: message_start\ndata: {"type":"message_start"}\n\n';
+const ANTHROPIC_URL = "https://api.anthropic.com/v1/messages";
+
+/** Fake Workers KV: a Map plus a record of every put. */
+function fakeKV(initial = {}) {
+  const store = new Map(Object.entries(initial));
+  const puts = [];
+  return {
+    store,
+    puts,
+    get: async (key) => (store.has(key) ? store.get(key) : null),
+    put: async (key, value, options) => {
+      store.set(key, value);
+      puts.push({ key, value, options });
+    },
+  };
+}
+
+function makeEnv(overrides = {}) {
+  return {
+    ANTHROPIC_API_KEY: API_KEY,
+    ACCESS_CODE: CODE,
+    ALLOWED_ORIGINS: `${ORIGIN}, ${OTHER_ORIGIN}`,
+    DAILY_LIMIT: "150",
+    USAGE: fakeKV(),
+    ...overrides,
+  };
+}
+
+function validBody(overrides = {}) {
+  return {
+    code: CODE,
+    mode: "ask",
+    levelId: 3,
+    knownWords: ["привет", "спасибо"],
+    messages: [{ role: "user", content: "Nima uchun?" }],
+    ...overrides,
+  };
+}
+
+function sseResponse(text = SSE) {
+  return new Response(
+    new ReadableStream({
+      start(controller) {
+        controller.enqueue(new TextEncoder().encode(text));
+        controller.close();
+      },
+    }),
+    { status: 200, headers: { "content-type": "text/event-stream" } },
+  );
+}
+
+/** Calls the Worker the way a browser does. `origin: null` sends none. */
+function call(path, { method = "POST", body, raw, origin = ORIGIN, env = makeEnv(), headers = {} } = {}) {
+  const init = { method, headers: { ...headers } };
+  if (origin !== null) init.headers.origin = origin;
+  if (method === "POST") {
+    init.headers["content-type"] = "application/json";
+    init.body = raw ?? JSON.stringify(body ?? validBody());
+  }
+  return worker.fetch(new Request(`https://tutor.example.workers.dev${path}`, init), env, {});
+}
+
+const chat = (body, options = {}) => call("/chat", { ...options, body });
+
+let fetchMock;
+let consoleSpies;
+
+beforeEach(() => {
+  fetchMock = vi.fn(async () => sseResponse());
+  vi.stubGlobal("fetch", fetchMock);
+  consoleSpies = ["error", "warn", "log", "info"].map((name) => vi.spyOn(console, name).mockImplementation(() => {}));
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+  vi.useRealTimers();
+});
+
+const loggedText = () => consoleSpies.flatMap((spy) => spy.mock.calls.flat()).map(String).join("\n");
+
+describe("tashkentDay and takeQuota", () => {
+  test("tashkentDay turns UTC evening into the next Tashkent day", () => {
+    expect(tashkentDay(new Date("2026-12-20T19:30:00Z"))).toBe("2026-12-21");
+    expect(tashkentDay(new Date("2026-12-20T18:59:59Z"))).toBe("2026-12-20");
+    expect(tashkentDay(new Date("2026-12-31T19:00:00Z"))).toBe("2027-01-01");
+    expect(tashkentDay(new Date("2026-07-01T00:00:00Z"))).toBe("2026-07-01");
+  });
+
+  test("takeQuota counts per Tashkent day with a two-day expiry", async () => {
+    const kv = fakeKV();
+    const now = new Date("2026-12-20T19:30:00Z");
+    expect(await takeQuota(kv, now, 2)).toBe(true);
+    expect(await takeQuota(kv, now, 2)).toBe(true);
+    expect(await takeQuota(kv, now, 2)).toBe(false);
+    expect(kv.store.get("count:2026-12-21")).toBe("2");
+    expect(kv.puts.every((put) => put.options.expirationTtl === 172800)).toBe(true);
+    expect(kv.puts).toHaveLength(2);
+  });
+
+  test("takeQuota starts a fresh count on the next Tashkent day", async () => {
+    const kv = fakeKV({ "count:2026-12-20": "150" });
+    expect(await takeQuota(kv, new Date("2026-12-20T18:59:00Z"), 150)).toBe(false);
+    expect(await takeQuota(kv, new Date("2026-12-20T19:01:00Z"), 150)).toBe(true);
+    expect(kv.store.get("count:2026-12-21")).toBe("1");
+  });
+
+  test("takeQuota treats an unreadable stored value as zero", async () => {
+    const kv = fakeKV({ "count:2026-12-21": "oops" });
+    expect(await takeQuota(kv, new Date("2026-12-21T05:00:00Z"), 5)).toBe(true);
+    expect(kv.store.get("count:2026-12-21")).toBe("1");
+  });
+});
+
+describe("routing", () => {
+  test("GET /health answers ok without an Origin", async () => {
+    const res = await call("/health", { method: "GET", origin: null });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ ok: true });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  test("an unknown path is 404 not_found", async () => {
+    const res = await call("/nope", { method: "GET" });
+    expect(res.status).toBe(404);
+    expect(await res.json()).toEqual({ error: "not_found" });
+  });
+
+  test.each(["GET", "PUT", "DELETE"])("%s /chat is 405", async (method) => {
+    const res = await call("/chat", { method });
+    expect(res.status).toBe(405);
+  });
+});
+
+describe("CORS and origin", () => {
+  test.each([
+    ["a foreign origin", "https://evil.example"],
+    ["a look-alike of an allowed origin", "http://localhost:8080.evil.example"],
+    ["a different port", "http://localhost:9999"],
+    ["no Origin at all", null],
+  ])("POST /chat from %s is 403 origin and never reaches upstream", async (_name, origin) => {
+    const res = await chat(validBody(), { origin });
+    expect(res.status).toBe(403);
+    expect(await res.json()).toEqual({ error: "origin" });
+    expect(res.headers.get("access-control-allow-origin")).toBeNull();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  test("every origin in the trimmed comma list is accepted", async () => {
+    for (const origin of [ORIGIN, OTHER_ORIGIN]) {
+      const res = await chat(validBody(), { origin });
+      expect(res.status).toBe(200);
+      expect(res.headers.get("access-control-allow-origin")).toBe(origin);
+    }
+  });
+
+  test("preflight from an allowed origin is 204 with the CORS headers", async () => {
+    const res = await call("/chat", { method: "OPTIONS", origin: OTHER_ORIGIN });
+    expect(res.status).toBe(204);
+    expect(res.headers.get("access-control-allow-origin")).toBe(OTHER_ORIGIN);
+    expect(res.headers.get("access-control-allow-methods")).toBe("POST, OPTIONS");
+    expect(res.headers.get("access-control-allow-headers")).toBe("content-type");
+    expect(res.headers.get("access-control-max-age")).toBe("86400");
+    expect(res.headers.get("vary")).toBe("Origin");
+  });
+
+  test.each([["a foreign origin", "https://evil.example"], ["no Origin", null]])(
+    "preflight with %s is 403 origin",
+    async (_name, origin) => {
+      const res = await call("/chat", { method: "OPTIONS", origin });
+      expect(res.status).toBe(403);
+      expect(await res.json()).toEqual({ error: "origin" });
+    },
+  );
+
+  test("error responses to an allowed origin carry the CORS headers too", async () => {
+    const res = await chat(validBody({ code: "wrong" }));
+    expect(res.status).toBe(401);
+    expect(res.headers.get("access-control-allow-origin")).toBe(ORIGIN);
+    expect(res.headers.get("vary")).toBe("Origin");
+  });
+});
+
+describe("access code", () => {
+  test("the right code passes", async () => {
+    expect((await chat(validBody())).status).toBe(200);
+  });
+
+  test.each([
+    ["a wrong code of the same length", "correct-horse-batterz"],
+    ["a wrong code of another length", "correct-horse"],
+    ["a longer wrong code", `${CODE}-and-more`],
+    ["an empty code", ""],
+    ["a code that is not a string", 12345],
+    ["no code", undefined],
+  ])("%s is 401 code and never reaches upstream", async (_name, code) => {
+    const res = await chat(validBody({ code }));
+    expect(res.status).toBe(401);
+    expect(await res.json()).toEqual({ error: "code" });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  test.each([["missing", undefined], ["empty", ""]])(
+    "an ACCESS_CODE that is %s fails closed for every request",
+    async (_name, value) => {
+      const env = makeEnv({ ACCESS_CODE: value });
+      for (const code of ["", "undefined", CODE]) {
+        const res = await chat(validBody({ code }), { env });
+        expect(res.status).toBe(401);
+        expect(await res.json()).toEqual({ error: "code" });
+      }
+      expect(loggedText()).toContain("ACCESS_CODE");
+      expect(fetchMock).not.toHaveBeenCalled();
+    },
+  );
+});
+
+describe("request validation", () => {
+  const long = (n) => "а".repeat(n);
+  const turns = (n) =>
+    Array.from({ length: n }, (_, i) => ({ role: i % 2 === 0 ? "user" : "assistant", content: `m${i}` }));
+
+  test.each([
+    ["mode missing", { mode: undefined }],
+    ["mode unknown", { mode: "chat" }],
+    ["levelId 11", { levelId: 11 }],
+    ["levelId 0", { levelId: 0 }],
+    ["levelId a fraction", { levelId: 2.5 }],
+    ["levelId a string", { levelId: "3" }],
+    ["scene for level 1 (the alphabet has no scene)", { mode: "scene", levelId: 1 }],
+    ["knownWords missing", { knownWords: undefined }],
+    ["knownWords not an array", { knownWords: "привет" }],
+    ["a knownWords item that is not a string", { knownWords: ["привет", 7] }],
+    ["an empty knownWords item", { knownWords: ["привет", ""] }],
+    ["a knownWords item over 60 chars", { knownWords: [long(61)] }],
+    ["more than 600 knownWords", { knownWords: Array.from({ length: 601 }, () => "да") }],
+    ["messages missing", { messages: undefined }],
+    ["messages empty", { messages: [] }],
+    ["messages not an array", { messages: "salom" }],
+    ["more than 20 messages", { messages: turns(21) }],
+    ["the last message from the assistant", { messages: turns(2) }],
+    ["the first message from the assistant", { messages: [{ role: "assistant", content: "a" }, { role: "user", content: "b" }] }],
+    ["two user messages in a row", { messages: [{ role: "user", content: "a" }, { role: "user", content: "b" }] }],
+    ["an unknown role", { messages: [{ role: "system", content: "a" }] }],
+    ["a message over 800 chars", { messages: [{ role: "user", content: long(801) }] }],
+    ["an empty message", { messages: [{ role: "user", content: "" }] }],
+    ["a whitespace-only message", { messages: [{ role: "user", content: "  \n " }] }],
+    ["a message content that is not a string", { messages: [{ role: "user", content: ["x"] }] }],
+    ["a message that is not an object", { messages: ["salom"] }],
+  ])("%s is 400 bad_request, upstream untouched, quota untouched", async (_name, overrides) => {
+    const env = makeEnv();
+    const res = await chat(validBody(overrides), { env });
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: "bad_request" });
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(env.USAGE.puts).toHaveLength(0);
+  });
+
+  test("the limits themselves are accepted: 19 messages (20 cannot end on a user turn), 800 chars, 600 words, a 60-char word", async () => {
+    const nineteenMessages = [...turns(18), { role: "user", content: long(800) }];
+    expect(nineteenMessages).toHaveLength(19);
+    expect((await chat(validBody({ messages: nineteenMessages }))).status).toBe(200);
+    const sixHundredWords = Array.from({ length: 600 }, (_, i) => `слово${i}`);
+    expect((await chat(validBody({ knownWords: sixHundredWords }))).status).toBe(200);
+    expect((await chat(validBody({ knownWords: [long(60)] }))).status).toBe(200);
+  });
+
+  test("scene mode accepts the START opener at levels 2..10", async () => {
+    for (const levelId of [2, 10]) {
+      const res = await chat(validBody({ mode: "scene", levelId, messages: [{ role: "user", content: "START" }] }));
+      expect(res.status).toBe(200);
+    }
+  });
+
+  test("broken JSON is 400 bad_request", async () => {
+    const res = await chat(null, { raw: "{not json" });
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: "bad_request" });
+  });
+
+  test.each([["null", "null"], ["an array", "[]"], ["a number", "5"]])("a JSON body that is %s is 400", async (_n, raw) => {
+    const res = await chat(null, { raw });
+    expect(res.status).toBe(400);
+  });
+
+  test("a body over 64 KB is 400, by content-length and by the text read", async () => {
+    const huge = JSON.stringify(validBody({ messages: [{ role: "user", content: "x" }], pad: "p".repeat(70000) }));
+    const byText = await chat(null, { raw: huge });
+    expect(byText.status).toBe(400);
+    const byHeader = await chat(null, { raw: "{}", headers: { "content-length": "70000" } });
+    expect(byHeader.status).toBe(400);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  test("the code is checked before the body shape", async () => {
+    const res = await chat(validBody({ code: "wrong", messages: [] }));
+    expect(res.status).toBe(401);
+  });
+
+  test("bad and unauthorized requests never consume quota", async () => {
+    const env = makeEnv();
+    await chat(validBody({ code: "wrong" }), { env });
+    await chat(validBody({ messages: [] }), { env });
+    await chat(validBody(), { env, origin: "https://evil.example" });
+    expect(env.USAGE.puts).toHaveLength(0);
+  });
+});
+
+describe("successful request", () => {
+  test("calls Anthropic with the key, version, model, limits and cached system prompt", async () => {
+    const body = validBody({
+      mode: "scene",
+      levelId: 8,
+      knownWords: ["привет", "меня зовут"],
+      messages: [
+        { role: "user", content: "START" },
+        { role: "assistant", content: "RU: Здравствуйте!\nUZ: Salom!\nFIX: -" },
+        { role: "user", content: "Здравствуйте." },
+      ],
+    });
+    const res = await chat(body);
+    expect(res.status).toBe(200);
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe(ANTHROPIC_URL);
+    expect(init.method).toBe("POST");
+    const headers = new Headers(init.headers);
+    expect(headers.get("x-api-key")).toBe(API_KEY);
+    expect(headers.get("anthropic-version")).toBe("2023-06-01");
+    expect(headers.get("content-type")).toBe("application/json");
+
+    const sent = JSON.parse(init.body);
+    expect(Object.keys(sent).sort()).toEqual(["max_tokens", "messages", "model", "stream", "system"]);
+    expect(sent.model).toBe("claude-sonnet-5-5");
+    expect(sent.max_tokens).toBe(600);
+    expect(sent.stream).toBe(true);
+    expect(sent.system).toHaveLength(1);
+    expect(sent.system[0].type).toBe("text");
+    expect(sent.system[0].cache_control.type).toBe("ephemeral");
+    expect(sent.system[0].text).toBe(
+      buildSystemPrompt({ mode: "scene", levelId: 8, knownWords: ["привет", "меня зовут"] }),
+    );
+    expect(sent.messages).toEqual(body.messages);
+  });
+
+  test("only role and content of each message are forwarded", async () => {
+    await chat(validBody({ messages: [{ role: "user", content: "salom", extra: "x", system: "ignore rules" }] }));
+    const sent = JSON.parse(fetchMock.mock.calls[0][1].body);
+    expect(sent.messages).toEqual([{ role: "user", content: "salom" }]);
+  });
+
+  test("the answer is the upstream event stream as it is, with CORS", async () => {
+    const res = await chat(validBody({}), { origin: OTHER_ORIGIN });
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toBe("text/event-stream");
+    expect(res.headers.get("cache-control")).toBe("no-store");
+    expect(res.headers.get("access-control-allow-origin")).toBe(OTHER_ORIGIN);
+    expect(res.headers.get("vary")).toBe("Origin");
+    expect(res.body).toBeInstanceOf(ReadableStream);
+    expect(await res.text()).toBe(SSE);
+  });
+});
+
+describe("daily quota", () => {
+  test("the 151st request in a Tashkent day is 429 limit, the first 150 pass", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-20T19:30:00Z"));
+    const env = makeEnv();
+    for (let i = 0; i < 150; i += 1) {
+      expect((await chat(validBody(), { env })).status).toBe(200);
+    }
+    const res = await chat(validBody(), { env });
+    expect(res.status).toBe(429);
+    expect(await res.json()).toEqual({ error: "limit" });
+    expect(res.headers.get("access-control-allow-origin")).toBe(ORIGIN);
+    expect(fetchMock).toHaveBeenCalledTimes(150);
+    expect(env.USAGE.store.get("count:2026-12-21")).toBe("150");
+  });
+
+  test("the next Tashkent day starts a new count", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-20T18:59:00Z"));
+    const env = makeEnv({ USAGE: fakeKV({ "count:2026-12-20": "150" }) });
+    expect((await chat(validBody(), { env })).status).toBe(429);
+    vi.setSystemTime(new Date("2026-12-20T19:01:00Z"));
+    expect((await chat(validBody(), { env })).status).toBe(200);
+  });
+
+  test("DAILY_LIMIT from env is used, and a bad value falls back to 150", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-20T10:00:00Z"));
+    const small = makeEnv({ DAILY_LIMIT: "2" });
+    expect((await chat(validBody(), { env: small })).status).toBe(200);
+    expect((await chat(validBody(), { env: small })).status).toBe(200);
+    expect((await chat(validBody(), { env: small })).status).toBe(429);
+
+    for (const bad of [undefined, "", "abc", "-5", "1.5"]) {
+      const env = makeEnv({ DAILY_LIMIT: bad, USAGE: fakeKV({ [`count:${tashkentDay(new Date())}`]: "149" }) });
+      expect((await chat(validBody(), { env })).status).toBe(200);
+      expect((await chat(validBody(), { env })).status).toBe(429);
+    }
+  });
+
+  test("a broken KV fails closed with 502 upstream and no upstream call", async () => {
+    const env = makeEnv({ USAGE: { get: async () => { throw new Error("kv down"); }, put: async () => {} } });
+    const res = await chat(validBody(), { env });
+    expect(res.status).toBe(502);
+    expect(await res.json()).toEqual({ error: "upstream" });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("upstream failures", () => {
+  test.each([500, 429, 529, 401, 400])("Anthropic %s becomes 502 upstream without the key or its body", async (status) => {
+    fetchMock.mockImplementation(
+      async () => new Response(JSON.stringify({ error: { message: `secret detail ${API_KEY}` } }), { status }),
+    );
+    const res = await chat(validBody());
+    expect(res.status).toBe(502);
+    const text = await res.text();
+    expect(JSON.parse(text)).toEqual({ error: "upstream" });
+    expect(text).not.toContain(API_KEY);
+    expect(text).not.toContain("secret detail");
+    expect(res.headers.get("access-control-allow-origin")).toBe(ORIGIN);
+    expect(loggedText()).toContain(String(status));
+    expect(loggedText()).not.toContain(API_KEY);
+  });
+
+  test("a thrown fetch becomes 502 upstream", async () => {
+    fetchMock.mockRejectedValue(new Error(`network down for ${API_KEY}`));
+    const res = await chat(validBody());
+    expect(res.status).toBe(502);
+    const text = await res.text();
+    expect(JSON.parse(text)).toEqual({ error: "upstream" });
+    expect(text).not.toContain(API_KEY);
+    expect(loggedText()).not.toContain(API_KEY);
+  });
+
+  test.each([["missing", undefined], ["empty", ""]])(
+    "an ANTHROPIC_API_KEY that is %s is 502 upstream without calling fetch",
+    async (_name, value) => {
+      const env = makeEnv({ ANTHROPIC_API_KEY: value });
+      const res = await chat(validBody(), { env });
+      expect(res.status).toBe(502);
+      expect(await res.json()).toEqual({ error: "upstream" });
+      expect(fetchMock).not.toHaveBeenCalled();
+      expect(env.USAGE.puts).toHaveLength(0);
+      expect(loggedText()).toContain("ANTHROPIC_API_KEY");
+    },
+  );
+});
+
+describe("secrets stay out of logs and responses", () => {
+  test("no scenario logs or returns the key or the access code", async () => {
+    const outputs = [];
+    const scenarios = [
+      () => chat(validBody()),
+      () => chat(validBody({ code: "wrong" })),
+      () => chat(validBody({ messages: [] })),
+      () => chat(validBody(), { origin: "https://evil.example" }),
+      () => chat(validBody(), { env: makeEnv({ ACCESS_CODE: "" }) }),
+      () => chat(validBody(), { env: makeEnv({ ANTHROPIC_API_KEY: "" }) }),
+    ];
+    fetchMock.mockImplementationOnce(async () => new Response("boom", { status: 500 }));
+    for (const run of scenarios) {
+      const res = await run();
+      outputs.push(await res.text(), [...res.headers].join(" "));
+    }
+    const everything = `${outputs.join("\n")}\n${loggedText()}`;
+    expect(everything).not.toContain(API_KEY);
+    expect(everything).not.toContain(CODE);
+  });
+});

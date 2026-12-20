@@ -1,0 +1,24 @@
+# Cloudflare Worker "russian-tutor": the proxy between the game and the Anthropic API.
+#
+# SECRETS are never written in this file or anywhere in the repository. The owner
+# sets them once, from this folder, after `wrangler login`:
+#   npx wrangler secret put ANTHROPIC_API_KEY   (the Anthropic API key)
+#   npx wrangler secret put ACCESS_CODE         (the code the learner types in the game)
+# For local `wrangler dev`, copy .dev.vars.example to .dev.vars (it is git-ignored).
+#
+# Before the first deploy (Task 12): create the KV namespace with
+#   npx wrangler kv namespace create USAGE
+# and put the returned id below, and add the GitHub Pages address of the game to
+# ALLOWED_ORIGINS (a comma-separated list, exact origins, no trailing slash).
+
+name = "russian-tutor"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+ALLOWED_ORIGINS = "http://localhost:8080"
+DAILY_LIMIT = "150"
+
+[[kv_namespaces]]
+binding = "USAGE"
+id = "REPLACE_IN_TASK_12"

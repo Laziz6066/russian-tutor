@@ -12,6 +12,7 @@
   },
   "devDependencies": {
     "happy-dom": "^21.0.4",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "wrangler": "^4.176.0"
   }
 }

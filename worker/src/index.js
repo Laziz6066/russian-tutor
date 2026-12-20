@@ -1,0 +1,244 @@
+// Cloudflare Worker: the only server of the game. It proxies the Anthropic
+// Messages API (streaming) for the in-game tutor, so the API key never
+// reaches the browser. Secrets come only from `env` (ANTHROPIC_API_KEY,
+// ACCESS_CODE) and are never logged or put into a response.
+//
+//   POST /chat    {code, mode, levelId, knownWords, messages} -> SSE stream
+//   OPTIONS /chat CORS preflight
+//   GET /health   {ok: true}
+//
+// Errors are JSON {error}: 403 origin, 401 code, 400 bad_request, 429 limit,
+// 502 upstream. Order of checks: origin, JSON, access code, body shape, key,
+// daily quota, upstream. A request that fails an earlier check never costs
+// quota.
+
+import { takeQuota } from "./limits.js";
+import { buildSystemPrompt } from "./prompt.js";
+
+const ANTHROPIC_URL = "https://api.anthropic.com/v1/messages";
+const ANTHROPIC_VERSION = "2023-06-01";
+const MODEL = "claude-sonnet-5-5";
+const MAX_TOKENS = 600;
+
+const DEFAULT_DAILY_LIMIT = 150;
+const MAX_BODY_SIZE = 64 * 1024;
+const MAX_MESSAGES = 20;
+const MAX_MESSAGE_CHARS = 800;
+const MAX_KNOWN_WORDS = 600;
+const MAX_WORD_CHARS = 60;
+const MIN_LEVEL = 1;
+const MAX_LEVEL = 10;
+const MIN_SCENE_LEVEL = 2; // level 1 is the alphabet: it has no scene
+
+const MODES = ["scene", "ask"];
+
+function jsonResponse(status, body, headers = {}) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...headers },
+  });
+}
+
+const corsHeaders = (origin) => ({ "access-control-allow-origin": origin, vary: "Origin" });
+
+/** The request's Origin if it is in the ALLOWED_ORIGINS list (exact match), else null. */
+function allowedOrigin(request, env) {
+  const origin = request.headers.get("origin");
+  if (!origin) return null;
+  const allowed = String(env.ALLOWED_ORIGINS ?? "")
+    .split(",")
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+  return allowed.includes(origin) ? origin : null;
+}
+
+function dailyLimit(env) {
+  const raw = String(env.DAILY_LIMIT ?? "").trim();
+  return /^\d+$/.test(raw) ? Number(raw) : DEFAULT_DAILY_LIMIT;
+}
+
+async function sha256(text) {
+  return new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)));
+}
+
+/**
+ * Compares the access code in constant time: both codes are hashed to 32
+ * bytes first, so neither the content nor the length of the real code leaks
+ * through timing. Fails closed when ACCESS_CODE is not configured.
+ */
+async function codeMatches(given, expected) {
+  if (typeof expected !== "string" || expected === "") {
+    console.error("ACCESS_CODE is not set");
+    return false;
+  }
+  const [a, b] = await Promise.all([sha256(typeof given === "string" ? given : ""), sha256(expected)]);
+  let difference = 0;
+  for (let i = 0; i < a.length; i += 1) difference |= a[i] ^ b[i];
+  return difference === 0;
+}
+
+/** The parsed JSON object of the request, or null when it is too big, not JSON or not an object. */
+async function readJsonBody(request) {
+  const declared = Number(request.headers.get("content-length"));
+  if (Number.isFinite(declared) && declared > MAX_BODY_SIZE) return null;
+  const text = await request.text();
+  if (text.length > MAX_BODY_SIZE) return null;
+  try {
+    const parsed = JSON.parse(text);
+    return isPlainObject(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function isPlainObject(value) {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function isKnownWords(value) {
+  return (
+    Array.isArray(value) &&
+    value.length <= MAX_KNOWN_WORDS &&
+    value.every((word) => typeof word === "string" && word.length >= 1 && word.length <= MAX_WORD_CHARS)
+  );
+}
+
+/**
+ * Messages must alternate user, assistant, user, ... and end on a user turn
+ * (so there are at most 19). Returns a clean copy with only role and content,
+ * or null.
+ */
+function cleanMessages(messages) {
+  if (!Array.isArray(messages) || messages.length < 1 || messages.length > MAX_MESSAGES) return null;
+  const clean = [];
+  for (let i = 0; i < messages.length; i += 1) {
+    const message = messages[i];
+    const role = i % 2 === 0 ? "user" : "assistant";
+    if (!isPlainObject(message) || message.role !== role) return null;
+    const { content } = message;
+    if (typeof content !== "string" || content.trim() === "" || content.length > MAX_MESSAGE_CHARS) return null;
+    clean.push({ role, content });
+  }
+  return clean[clean.length - 1].role === "user" ? clean : null;
+}
+
+/** Checks the shape of a chat request. Returns the cleaned fields or null. */
+function validateChat(body) {
+  const { mode, levelId, knownWords } = body;
+  if (!MODES.includes(mode)) return null;
+  if (!Number.isInteger(levelId) || levelId < MIN_LEVEL || levelId > MAX_LEVEL) return null;
+  if (mode === "scene" && levelId < MIN_SCENE_LEVEL) return null;
+  if (!isKnownWords(knownWords)) return null;
+  const messages = cleanMessages(body.messages);
+  if (!messages) return null;
+  return { mode, levelId, knownWords: [...knownWords], messages };
+}
+
+/**
+ * Asks Anthropic for a streamed answer. Returns the upstream Response, or null
+ * on any failure. Only the status is logged: the upstream body is never shown.
+ */
+async function callAnthropic(env, { mode, levelId, knownWords, messages }) {
+  let upstream;
+  try {
+    upstream = await fetch(ANTHROPIC_URL, {
+      method: "POST",
+      headers: {
+        "x-api-key": env.ANTHROPIC_API_KEY,
+        "anthropic-version": ANTHROPIC_VERSION,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({
+        model: MODEL,
+        max_tokens: MAX_TOKENS,
+        stream: true,
+        system: [
+          {
+            type: "text",
+            text: buildSystemPrompt({ mode, levelId, knownWords }),
+            cache_control: { type: "ephemeral" },
+          },
+        ],
+        messages,
+      }),
+    });
+  } catch {
+    console.error("upstream fetch failed");
+    return null;
+  }
+  if (!upstream.ok) {
+    console.error(`upstream status ${upstream.status}`);
+    upstream.body?.cancel().catch(() => {});
+    return null;
+  }
+  return upstream;
+}
+
+/** "ok", "limit" (today's quota is used up) or "error" (KV unusable: fail closed, no free messages). */
+async function takeDailyQuota(env) {
+  try {
+    return (await takeQuota(env.USAGE, new Date(), dailyLimit(env))) ? "ok" : "limit";
+  } catch {
+    console.error("quota store USAGE failed");
+    return "error";
+  }
+}
+
+async function handleChat(request, env) {
+  const origin = allowedOrigin(request, env);
+  if (!origin) return jsonResponse(403, { error: "origin" });
+  const cors = corsHeaders(origin);
+  const fail = (status, error) => jsonResponse(status, { error }, cors);
+
+  const body = await readJsonBody(request);
+  if (!body) return fail(400, "bad_request");
+  if (!(await codeMatches(body.code, env.ACCESS_CODE))) return fail(401, "code");
+  const chat = validateChat(body);
+  if (!chat) return fail(400, "bad_request");
+
+  if (typeof env.ANTHROPIC_API_KEY !== "string" || env.ANTHROPIC_API_KEY === "") {
+    console.error("ANTHROPIC_API_KEY is not set");
+    return fail(502, "upstream");
+  }
+  const quota = await takeDailyQuota(env);
+  if (quota === "error") return fail(502, "upstream");
+  if (quota === "limit") return fail(429, "limit");
+
+  const upstream = await callAnthropic(env, chat);
+  if (!upstream) return fail(502, "upstream");
+  return new Response(upstream.body, {
+    status: 200,
+    headers: { "content-type": "text/event-stream", "cache-control": "no-store", ...cors },
+  });
+}
+
+function handlePreflight(request, env) {
+  const origin = allowedOrigin(request, env);
+  if (!origin) return jsonResponse(403, { error: "origin" });
+  return new Response(null, {
+    status: 204,
+    headers: {
+      ...corsHeaders(origin),
+      "access-control-allow-methods": "POST, OPTIONS",
+      "access-control-allow-headers": "content-type",
+      "access-control-max-age": "86400",
+    },
+  });
+}
+
+const methodNotAllowed = (allow) => jsonResponse(405, { error: "method_not_allowed" }, { allow });
+
+export default {
+  async fetch(request, env) {
+    const { pathname } = new URL(request.url);
+    if (pathname === "/health") {
+      return request.method === "GET" ? jsonResponse(200, { ok: true }) : methodNotAllowed("GET");
+    }
+    if (pathname === "/chat") {
+      if (request.method === "OPTIONS") return handlePreflight(request, env);
+      if (request.method === "POST") return handleChat(request, env);
+      return methodNotAllowed("POST, OPTIONS");
+    }
+    return jsonResponse(404, { error: "not_found" });
+  },
+};
