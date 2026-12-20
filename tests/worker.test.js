@@ -330,6 +330,63 @@ describe("request validation", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  describe("the body is measured in bytes while it is read", () => {
+    const BYTE_LIMIT = 64 * 1024;
+    const withPad = (bytes) => {
+      const base = JSON.stringify(validBody({ pad: "" }));
+      return JSON.stringify(validBody({ pad: "p".repeat(bytes - new TextEncoder().encode(base).length) }));
+    };
+
+    /** A POST whose body is a stream of chunks, so there is no content-length. */
+    const streamingChat = (chunks, env = makeEnv()) => {
+      let pulled = 0;
+      const stream = new ReadableStream({
+        pull(controller) {
+          if (pulled >= chunks.length) controller.close();
+          else controller.enqueue(chunks[pulled++]);
+        },
+      });
+      const request = new Request("https://tutor.example.workers.dev/chat", {
+        method: "POST",
+        headers: { origin: ORIGIN, "content-type": "application/json" },
+        body: stream,
+        duplex: "half",
+      });
+      return { response: worker.fetch(request, env, {}), pulledChunks: () => pulled };
+    };
+
+    test("a chunked body over 64 KB without content-length is 400 and is not read to the end", async () => {
+      const chunks = Array.from({ length: 200 }, () => new Uint8Array(1000).fill(32));
+      const { response, pulledChunks } = streamingChat(chunks);
+      const res = await response;
+      expect(res.status).toBe(400);
+      expect(await res.json()).toEqual({ error: "bad_request" });
+      expect(pulledChunks()).toBeLessThan(100);
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    test("exactly 64 KB is read, one byte more is 400", async () => {
+      expect(new TextEncoder().encode(withPad(BYTE_LIMIT)).length).toBe(BYTE_LIMIT);
+      expect((await chat(null, { raw: withPad(BYTE_LIMIT) })).status).toBe(200);
+      expect((await chat(null, { raw: withPad(BYTE_LIMIT + 1) })).status).toBe(400);
+    });
+
+    test("the limit counts bytes, not characters: 40000 Cyrillic letters are 80000 bytes", async () => {
+      const raw = JSON.stringify(validBody({ pad: "я".repeat(40000) }));
+      expect(raw.length).toBeLessThan(BYTE_LIMIT);
+      expect((await chat(null, { raw })).status).toBe(400);
+    });
+
+    test("a small body in chunks that split a Cyrillic letter in half is read correctly", async () => {
+      const bytes = new TextEncoder().encode(JSON.stringify(validBody({ knownWords: ["привет"] })));
+      const inside = bytes.findIndex((_, i) => bytes[i] === 0xd0 && bytes[i + 1] === 0xbf) + 1; // between the two bytes of "п"
+      const { response } = streamingChat([bytes.slice(0, 10), bytes.slice(10, inside), bytes.slice(inside)]);
+      const res = await response;
+      expect(res.status).toBe(200);
+      expect(JSON.parse(fetchMock.mock.calls[0][1].body).system[0].text).toContain("привет");
+    });
+  });
+
   test("the code is checked before the body shape", async () => {
     const res = await chat(validBody({ code: "wrong", messages: [] }));
     expect(res.status).toBe(401);

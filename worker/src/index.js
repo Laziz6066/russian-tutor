@@ -85,12 +85,37 @@ async function codeMatches(given, expected) {
   return difference === 0;
 }
 
-/** The parsed JSON object of the request, or null when it is too big, not JSON or not an object. */
-async function readJsonBody(request) {
+/**
+ * The request body as text, or null if it is longer than MAX_BODY_SIZE bytes.
+ * The stream is counted in bytes while it is read and cancelled as soon as the
+ * limit is passed, so a chunked body without content-length cannot be buffered
+ * whole.
+ */
+async function readBodyText(request) {
   const declared = Number(request.headers.get("content-length"));
   if (Number.isFinite(declared) && declared > MAX_BODY_SIZE) return null;
-  const text = await request.text();
-  if (text.length > MAX_BODY_SIZE) return null;
+  if (!request.body) return "";
+  const reader = request.body.getReader();
+  const decoder = new TextDecoder();
+  let text = "";
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > MAX_BODY_SIZE) {
+      await reader.cancel();
+      return null;
+    }
+    text += decoder.decode(value, { stream: true });
+  }
+  return text + decoder.decode();
+}
+
+/** The parsed JSON object of the request, or null when it is too big, not JSON or not an object. */
+async function readJsonBody(request) {
+  const text = await readBodyText(request);
+  if (text === null) return null;
   try {
     const parsed = JSON.parse(text);
     return isPlainObject(parsed) ? parsed : null;
