@@ -87,6 +87,12 @@ describe("buildSystemPrompt: scene", () => {
     expect(prompt).toContain("FIX may repeat her corrected sentence");
   });
 
+  test("the Russian examples inside the instructions are real Cyrillic, not mangled text", () => {
+    const prompt = scene(2);
+    expect(prompt).toContain("formal вы and informal ты");
+    expect(prompt).toContain("(я работала, я пришла, я готова)");
+  });
+
   test("a level without a scene is an error, not a silent fallback", () => {
     expect(() => scene(1)).toThrow();
     expect(() => scene(11)).toThrow();

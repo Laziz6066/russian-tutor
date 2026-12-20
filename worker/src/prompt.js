@@ -8,7 +8,7 @@ import { SCENES } from "./scenes.js";
 /** What each level teaches, so the model knows which words are within reach. */
 const LEVEL_TOPICS = {
   1: "the Russian alphabet, sounds, reading by syllables, stress",
-  2: "greetings, names, where you are from, formal РІС‹ and informal С‚С‹",
+  2: "greetings, names, where you are from, formal вы and informal ты",
   3: "numbers up to a million, prices in sums, phone numbers",
   4: "the city, metro, taxi, addresses, asking the way",
   5: "shops and cafes, ordering, prices, sizes, payment",
@@ -82,7 +82,7 @@ function sceneSection(levelId) {
     `Scene: ${setupEn}`,
     "The first user message may be exactly START. It is not from the learner: open the scene with your first line.",
     "Your Russian is short and simple: 1-2 sentences per reply, using the words of her levels and her known words. Never speak English to her.",
-    "She is a woman. When you speak to her in the singular past or in informal С‚С‹, use feminine forms, and teach her feminine forms for herself (СЏ СЂР°Р±РѕС‚Р°Р»Р°, СЏ РїСЂРёС€Р»Р°, СЏ РіРѕС‚РѕРІР°).",
+    "She is a woman. When you speak to her in the singular past or in informal ты, use feminine forms, and teach her feminine forms for herself (я работала, я пришла, я готова).",
     "Every reply has exactly three lines, with nothing before or after them:",
     "RU: <your reply in Russian, 1-2 short sentences>",
     "UZ: <the Uzbek translation of that reply>",
