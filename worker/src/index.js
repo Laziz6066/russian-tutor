@@ -107,10 +107,20 @@ function isKnownWords(value) {
   );
 }
 
+/** Cuts text to `max` UTF-16 units, never leaving half of an emoji at the end. */
+function truncate(text, max) {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max);
+  const last = cut.charCodeAt(cut.length - 1);
+  return last >= 0xd800 && last <= 0xdbff ? cut.slice(0, -1) : cut;
+}
+
 /**
  * Messages must alternate user, assistant, user, ... and end on a user turn
- * (so there are at most 19). Returns a clean copy with only role and content,
- * or null.
+ * (so there are at most 19). Her own messages are capped at 800 characters
+ * (400 above that). A tutor reply may be longer (600 tokens), and once it is in
+ * the history it must not block the chat: it is cut to 800 characters instead.
+ * Returns a clean copy with only role and content, or null.
  */
 function cleanMessages(messages) {
   if (!Array.isArray(messages) || messages.length < 1 || messages.length > MAX_MESSAGES) return null;
@@ -120,8 +130,9 @@ function cleanMessages(messages) {
     const role = i % 2 === 0 ? "user" : "assistant";
     if (!isPlainObject(message) || message.role !== role) return null;
     const { content } = message;
-    if (typeof content !== "string" || content.trim() === "" || content.length > MAX_MESSAGE_CHARS) return null;
-    clean.push({ role, content });
+    if (typeof content !== "string" || content.trim() === "") return null;
+    if (role === "user" && content.length > MAX_MESSAGE_CHARS) return null;
+    clean.push({ role, content: role === "user" ? content : truncate(content, MAX_MESSAGE_CHARS) });
   }
   return clean[clean.length - 1].role === "user" ? clean : null;
 }

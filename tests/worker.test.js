@@ -237,6 +237,40 @@ describe("request validation", () => {
     expect((await chat(validBody({ knownWords: [long(40)] }))).status).toBe(200);
   });
 
+  test("a tutor turn over 800 chars is accepted and forwarded cut to 800; her own turns stay capped", async () => {
+    const messages = [
+      { role: "user", content: "START" },
+      { role: "assistant", content: long(801) },
+      { role: "user", content: "Да." },
+    ];
+    const res = await chat(validBody({ mode: "scene", levelId: 2, messages }));
+    expect(res.status).toBe(200);
+    const sent = JSON.parse(fetchMock.mock.calls[0][1].body);
+    expect(sent.messages).toEqual([messages[0], { role: "assistant", content: long(800) }, messages[2]]);
+    const tooLong = [...messages.slice(0, 2), { role: "user", content: long(801) }];
+    expect((await chat(validBody({ mode: "scene", levelId: 2, messages: tooLong }))).status).toBe(400);
+  });
+
+  test("cutting a tutor turn never leaves half an emoji", async () => {
+    const messages = [
+      { role: "user", content: "START" },
+      { role: "assistant", content: `${long(799)}\u{1F600}tail` },
+      { role: "user", content: "Да." },
+    ];
+    await chat(validBody({ mode: "scene", levelId: 2, messages }));
+    const sent = JSON.parse(fetchMock.mock.calls[0][1].body);
+    expect(sent.messages[1].content).toBe(long(799));
+  });
+
+  test("a tutor turn that is only whitespace is still 400", async () => {
+    const messages = [
+      { role: "user", content: "START" },
+      { role: "assistant", content: " ".repeat(900) },
+      { role: "user", content: "Да." },
+    ];
+    expect((await chat(validBody({ mode: "scene", levelId: 2, messages }))).status).toBe(400);
+  });
+
   test("scene mode accepts the START opener at levels 2..10", async () => {
     for (const levelId of [2, 10]) {
       const res = await chat(validBody({ mode: "scene", levelId, messages: [{ role: "user", content: "START" }] }));
