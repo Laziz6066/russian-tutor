@@ -116,7 +116,7 @@
           "tr": "u",
           "sound": "u",
           "noteUz": "Lotincha «Y» ga o'xshaydi, lekin «u» deb o'qiladi («y» emas!).",
-          "example": { "ru": "утро", "uz": "ertalab", "tr": "Utra" }
+          "example": { "ru": "утро", "uz": "tong", "tr": "Utra" }
         },
         {
           "id": "1-kh",
@@ -132,7 +132,7 @@
           "id": "1-ye",
           "kind": "letter",
           "ru": "Е е",
-          "uz": "E harfi",
+          "uz": "Ye harfi",
           "tr": "ye",
           "sound": "ye / e",
           "noteUz": "So'z boshida va unlidan keyin «ye», undoshdan keyin «e» deb o'qiladi: есть — yest, нет — net.",
@@ -204,7 +204,7 @@
           "tr": "l",
           "sound": "l",
           "noteUz": "O'zbekcha «l» kabi o'qiladi.",
-          "example": { "ru": "лимон", "uz": "limon", "tr": "limON" }
+          "example": { "ru": "лимон", "uz": "limon", "tr": "liMON" }
         },
         {
           "id": "1-p",
@@ -213,7 +213,7 @@
           "uz": "P harfi",
           "tr": "p",
           "sound": "p",
-          "noteUz": "O'zbekcha «p» kabi o'qiladi. Lotincha «P» esa rus tilida «Р» (r) edi.",
+          "noteUz": "O'zbekcha «p» kabi o'qiladi. Esda tuting: «P» ga o'xshagan «Р» — bu «r».",
           "example": { "ru": "паспорт", "uz": "pasport", "tr": "PASpart" }
         },
         {
@@ -241,7 +241,7 @@
           "uz": "J harfi",
           "tr": "j",
           "sound": "j",
-          "noteUz": "O'zbekcha «j» (jurnal) ga yaqin, lekin «d» qo'shmasdan: «dj» emas, «zh».",
+          "noteUz": "O'zbekcha «jurnal» so'zidagi «j» kabi o'qiladi. «jon» so'zidagi «dj» kabi emas!",
           "example": { "ru": "журнал", "uz": "jurnal", "tr": "jurNAL" }
         },
         {
@@ -262,7 +262,7 @@
           "tr": "sh",
           "sound": "sh (yumshoq, uzun)",
           "noteUz": "O'zbek tilida bunday tovush yo'q. Uzun va yumshoq «sh» — «shsh» kabi aytiladi.",
-          "example": { "ru": "ещё", "uz": "yana", "tr": "yeSHSHO" }
+          "example": { "ru": "ещё", "uz": "yana", "tr": "yeSHO" }
         },
         {
           "id": "1-ts",
@@ -291,7 +291,7 @@
           "uz": "Qisqa i harfi",
           "tr": "y",
           "sound": "y",
-          "noteUz": "O'zbekcha «y» (yo'q) kabi o'qiladi. Faqat unlidan keyin keladi: мой — moy.",
+          "noteUz": "O'zbekcha «y» (yo'q) kabi o'qiladi. Ko'pincha unlidan keyin keladi: мой — moy.",
           "example": { "ru": "мой", "uz": "mening", "tr": "moy" }
         }
       ],
@@ -316,7 +316,7 @@
           "id": "1-e",
           "kind": "letter",
           "ru": "Э э",
-          "uz": "E harfi (qattiq)",
+          "uz": "E harfi",
           "tr": "e",
           "sound": "e",
           "noteUz": "O'zbekcha «e» (eshik) kabi o'qiladi. «Е» harfi bilan adashtirmang.",

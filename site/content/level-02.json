@@ -47,7 +47,7 @@
           "kind": "phrase",
           "ru": "Добрый вечер",
           "uz": "Xayrli kech",
-          "tr": "DOBriy VEcher",
+          "tr": "DOBriy VEchir",
           "noteUz": "Kechqurun aytiladi."
         },
         {
@@ -164,7 +164,7 @@
     {
       "id": "2-4",
       "titleUz": "«Вы» va «ты»",
-      "tipUz": "Katta yoshdagilar, notanishlar va mijozlar bilan «вы» deng. «Ты» — faqat yaqin do'stlar uchun.",
+      "tipUz": "Katta yoshdagilar, notanishlar va mijozlar bilan «вы» deng. «Ты» — faqat do'stlar, oila a'zolari va bolalar bilan.",
       "items": [
         {
           "id": "2-vy",

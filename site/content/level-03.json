@@ -52,7 +52,7 @@
           "ru": "Шесть",
           "uz": "olti",
           "tr": "shest",
-          "noteUz": "Oxiridagi «ь» tovush bermaydi."
+          "noteUz": "Oxiridagi «ь» o'qilmaydi, faqat «т» ni yumshatadi."
         },
         { "id": "3-sem", "kind": "word", "ru": "Семь", "uz": "yetti", "tr": "sem" },
         { "id": "3-vosem", "kind": "word", "ru": "Восемь", "uz": "sakkiz", "tr": "VOsim" },
@@ -107,7 +107,7 @@
           "ru": "Десять тысяч",
           "uz": "o'n ming",
           "tr": "DEsit TIsich",
-          "noteUz": "5 dan boshlab «тысяч» aytiladi."
+          "noteUz": "1, 2, 3, 4 dan boshqa sonlardan keyin «тысяч» aytiladi: пять тысяч, сто тысяч."
         },
         { "id": "3-sto-tysyach", "kind": "phrase", "ru": "Сто тысяч", "uz": "yuz ming", "tr": "sto TIsich" },
         { "id": "3-million", "kind": "word", "ru": "Миллион", "uz": "million", "tr": "miliON" }
