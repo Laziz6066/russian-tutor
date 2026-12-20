@@ -5,6 +5,7 @@ import {
   createStore,
   exportBackup,
   importBackup,
+  mergeImported,
   migrate,
   requestPersist,
 } from "../site/js/storage.js";
@@ -395,6 +396,52 @@ describe("exportBackup / importBackup", () => {
       expect(error).toBeInstanceOf(Error);
       expect(error.message).toBe("bad_backup");
     }
+  });
+});
+
+describe("mergeImported", () => {
+  const imported = () => ({
+    ...sampleState(),
+    xp: 900,
+    lessons: { "2-1": { stars: 3 } },
+    settings: { onboarded: false, voiceOk: null, accessCode: "" },
+  });
+  const current = () => ({
+    ...sampleState(),
+    settings: { onboarded: true, voiceOk: false, accessCode: "device-code" },
+  });
+
+  test("takes the progress from the backup", () => {
+    const merged = mergeImported(current(), imported());
+    expect(merged.xp).toBe(900);
+    expect(merged.lessons).toEqual({ "2-1": { stars: 3 } });
+    expect(merged.streak).toEqual(imported().streak);
+    expect(merged.srs).toEqual(imported().srs);
+  });
+
+  test("keeps the access code, voice check and onboarding of this device", () => {
+    const merged = mergeImported(current(), imported());
+    expect(merged.settings).toEqual({ onboarded: true, voiceOk: false, accessCode: "device-code" });
+  });
+
+  test("a restored backup keeps this device's empty voice check too", () => {
+    const device = { ...current(), settings: { onboarded: true, voiceOk: null, accessCode: "" } };
+    const backup = { ...imported(), settings: { onboarded: true, voiceOk: true, accessCode: "" } };
+    expect(mergeImported(device, backup).settings.voiceOk).toBeNull();
+  });
+
+  test("does not mutate either argument", () => {
+    const now = current();
+    const backup = imported();
+    mergeImported(now, backup);
+    expect(now).toEqual(current());
+    expect(backup).toEqual(imported());
+  });
+
+  test("works on a real backup code", () => {
+    const merged = mergeImported(current(), importBackup(exportBackup(sampleState())));
+    expect(merged.xp).toBe(120);
+    expect(merged.settings.accessCode).toBe("device-code");
   });
 });
 

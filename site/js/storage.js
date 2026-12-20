@@ -218,6 +218,19 @@ export function importBackup(code) {
 }
 
 /**
+ * Progress for a restored backup: everything from `imported`, except the
+ * settings that belong to this device (access code, voice check result,
+ * onboarding done), which stay as they are in `current`. Pure.
+ * @param {import("./progress.js").ProgressState} current
+ * @param {import("./progress.js").ProgressState} imported
+ * @returns {import("./progress.js").ProgressState}
+ */
+export function mergeImported(current, imported) {
+  const { accessCode, voiceOk, onboarded } = current.settings;
+  return { ...imported, settings: { ...imported.settings, accessCode, voiceOk, onboarded } };
+}
+
+/**
  * Asks the browser not to evict our data. Resolves to false when the API is
  * missing, refused or throws.
  * @returns {Promise<boolean>}
