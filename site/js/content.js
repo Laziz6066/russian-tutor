@@ -279,8 +279,20 @@ export function itemIndex(levels) {
 }
 
 /**
+ * The file was fetched but is not usable content (not JSON, or not an
+ * object). A content bug, unlike a network or HTTP failure.
+ */
+export class ContentFormatError extends Error {
+  /** @param {string} message @param {ErrorOptions} [options] */
+  constructor(message, options) {
+    super(message, options);
+    this.name = "ContentFormatError";
+  }
+}
+
+/**
  * GET + JSON with a clear error for network failures, non-OK responses and
- * bodies that are not JSON.
+ * bodies that are not JSON (ContentFormatError).
  * @param {typeof fetch} fetchFn
  * @param {string} path
  * @returns {Promise<any>}
@@ -296,7 +308,7 @@ async function fetchJson(fetchFn, path) {
   try {
     return await response.json();
   } catch (cause) {
-    throw new Error(`Could not load ${path}: the file is not valid JSON`, { cause });
+    throw new ContentFormatError(`Could not load ${path}: the file is not valid JSON`, { cause });
   }
 }
 
@@ -318,6 +330,6 @@ export async function loadLevelIndex(fetchFn) {
 export async function loadLevel(entry, fetchFn) {
   const path = `content/${entry.file}`;
   const level = await fetchJson(fetchFn, path);
-  if (!isObject(level)) throw new Error(`${path} must contain a level object`);
+  if (!isObject(level)) throw new ContentFormatError(`${path} must contain a level object`);
   return level;
 }

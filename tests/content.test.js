@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { describe, expect, test, vi } from "vitest";
 import {
+  ContentFormatError,
   itemIndex,
   loadLevel,
   loadLevelIndex,
@@ -340,6 +341,24 @@ describe("loadLevelIndex / loadLevel", () => {
       },
     }));
     await expect(loadLevelIndex(fetchFn)).rejects.toThrow(/content\/levels\.json/);
+  });
+
+  test("bad JSON and a non-object level are ContentFormatError, network and HTTP failures are not", async () => {
+    const badJson = vi.fn(async () => ({
+      ok: true,
+      status: 200,
+      json: async () => {
+        throw new SyntaxError("Unexpected token");
+      },
+    }));
+    await expect(loadLevel(entry, badJson)).rejects.toBeInstanceOf(ContentFormatError);
+    const notAnObject = fakeFetch({ "content/level-01.json": { body: [1, 2] } });
+    await expect(loadLevel(entry, notAnObject)).rejects.toBeInstanceOf(ContentFormatError);
+    await expect(loadLevel(entry, fakeFetch({}))).rejects.not.toBeInstanceOf(ContentFormatError);
+    const offline = vi.fn(async () => {
+      throw new TypeError("Failed to fetch");
+    });
+    await expect(loadLevel(entry, offline)).rejects.not.toBeInstanceOf(ContentFormatError);
   });
 
   test("an index that is not an array throws", async () => {

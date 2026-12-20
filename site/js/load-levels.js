@@ -3,7 +3,7 @@
 // replaced by a closed stub, so the map still draws every station.
 // The ?dev=1 switch (all levels open) exists only on a local server.
 
-import { loadLevel, loadLevelIndex, validateLevel } from "./content.js";
+import { ContentFormatError, loadLevel, loadLevelIndex, validateLevel } from "./content.js";
 
 /** @typedef {import("./content.js").Level} Level */
 /**
@@ -47,24 +47,41 @@ function levelErrors(entry, level) {
 }
 
 /**
- * Loads the index and every level file. A fetch failure rejects (the caller
- * shows a retry card); a level that fails validation does not: it becomes a
- * closed stub and its errors are returned in `problems`.
+ * Loads one level file. A content bug in the file (broken JSON, not an
+ * object) is returned as `{errors}` so that level alone stays closed; network
+ * and HTTP failures are thrown.
+ * @returns {Promise<{level: any}|{errors: string[]}>}
+ */
+async function fetchLevel(entry, fetchFn) {
+  try {
+    return { level: await loadLevel(entry, fetchFn) };
+  } catch (error) {
+    if (error instanceof ContentFormatError) return { errors: [error.message] };
+    throw error;
+  }
+}
+
+/**
+ * Loads the index and every level file. A fetch failure (network, HTTP,
+ * levels.json itself) rejects, and the caller shows a retry card. A single
+ * level that is broken (fails validation, bad JSON, not an object) does not
+ * take the app down: it becomes a closed stub and its errors are returned in
+ * `problems`.
  * @param {typeof fetch} fetchFn
  * @param {{dev?: boolean}} [options] dev: treat every valid level as approved
  * @returns {Promise<{levels: MapLevel[], problems: {levelId: number, errors: string[]}[]}>}
  */
 export async function loadAllLevels(fetchFn, { dev = false } = {}) {
   const entries = await loadLevelIndex(fetchFn);
-  const loaded = await Promise.all(entries.map((entry) => loadLevel(entry, fetchFn)));
+  const fetched = await Promise.all(entries.map((entry) => fetchLevel(entry, fetchFn)));
   const problems = [];
   const levels = entries.map((entry, i) => {
-    const errors = levelErrors(entry, loaded[i]);
+    const errors = fetched[i].errors ?? levelErrors(entry, fetched[i].level);
     if (errors.length > 0) {
       problems.push({ levelId: entry.id, errors });
       return closedStub(entry);
     }
-    return dev ? { ...loaded[i], approved: true } : loaded[i];
+    return dev ? { ...fetched[i].level, approved: true } : fetched[i].level;
   });
   levels.sort((a, b) => a.id - b.id);
   return { levels, problems };

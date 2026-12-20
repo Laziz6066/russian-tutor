@@ -10,8 +10,8 @@
 
 import { isDevRequest, loadAllLevels } from "./load-levels.js";
 import { createStore, requestPersist } from "./storage.js";
-import { band } from "./ui/band.js";
 import { h } from "./ui/dom.js";
+import { failureCard } from "./ui/failure.js";
 import * as map from "./ui/map.js";
 import * as onboarding from "./ui/onboarding.js";
 import { closeSheet } from "./ui/sheet.js";
@@ -28,6 +28,7 @@ const ROUTES = {
 };
 
 const SHEET_OPEN_CLASS = "has-sheet";
+
 
 const root = document.getElementById("app");
 const banner = document.getElementById("banner");
@@ -51,7 +52,7 @@ function show(screen, params) {
     element = route.render(app, params);
   } catch (error) {
     console.error(`Screen "${screen}" failed to render`, error);
-    element = failureCard(() => location.reload(), "Qayta urinish");
+    element = failureCard("crash", () => location.reload());
   }
   current = { screen, params };
   root.replaceChildren(element);
@@ -86,26 +87,6 @@ function createApp(store, levels) {
   return created;
 }
 
-/** A card with a title, one sentence and one button (load errors, crashes). */
-function failureCard(onRetry, buttonLabel) {
-  return h(
-    "div",
-    { class: "screen boot-error" },
-    band("fail", h("p", { class: "hero__brand" }, "Ruscha")),
-    h(
-      "main",
-      { class: "boot-error__body" },
-      h(
-        "div",
-        { class: "card soon__card", role: "alert" },
-        h("h1", { class: "step-title", tabindex: -1, "data-focus": "" }, "Yuklab bo'lmadi"),
-        h("p", { class: "lead" }, "Internetni tekshiring va qayta urinib ko'ring."),
-      ),
-      h("button", { class: "btn btn--primary", type: "button", onclick: onRetry }, buttonLabel),
-    ),
-  );
-}
-
 async function boot() {
   const dev = isDevRequest(location);
   root.replaceChildren(h("p", { class: "boot", role: "status" }, "Yuklanmoqda…"));
@@ -114,7 +95,7 @@ async function boot() {
     loaded = await loadAllLevels((path) => fetch(path), { dev });
   } catch (error) {
     console.error("Could not load the course", error);
-    root.replaceChildren(failureCard(boot, "Qayta urinish"));
+    root.replaceChildren(failureCard("load", boot));
     return;
   }
   for (const problem of loaded.problems) {

@@ -100,6 +100,59 @@ describe("loadAllLevels", () => {
     expect(problems.map((problem) => problem.levelId)).toContain(2);
   });
 
+  test("a level file with broken JSON becomes a closed stub; the other levels still load", async () => {
+    const files = realFiles();
+    const index = files["content/levels.json"];
+    const fetchFn = async (path) => {
+      if (path !== "content/level-04.json") return fakeFetch(files)(path);
+      return {
+        ok: true,
+        status: 200,
+        json: async () => {
+          throw new SyntaxError("Unexpected token } in JSON");
+        },
+      };
+    };
+    const { levels, problems } = await loadAllLevels(fetchFn);
+    expect(levels.map((level) => level.id)).toEqual(index.map((entry) => entry.id));
+    expect(levels.map((level) => level.invalid === true)).toEqual(index.map((entry) => entry.id === 4));
+    expect(levels[3]).toMatchObject({ id: 4, titleUz: index[3].titleUz, approved: false, lessons: [] });
+    expect(problems).toHaveLength(1);
+    expect(problems[0].levelId).toBe(4);
+    expect(problems[0].errors.join(" ")).toContain("level-04.json");
+  });
+
+  test("a level file that is not an object becomes a closed stub", async () => {
+    const files = realFiles();
+    files["content/level-06.json"] = ["not", "a", "level"];
+    const { levels, problems } = await loadAllLevels(fakeFetch(files), { dev: true });
+    expect(levels[5].invalid).toBe(true);
+    expect(levels[5].approved).toBe(false);
+    expect(problems.map((problem) => problem.levelId)).toEqual([6]);
+  });
+
+  test("a broken levels.json still fails loudly: without the index there is no map", async () => {
+    const files = realFiles();
+    const fetchFn = async (path) =>
+      path === "content/levels.json"
+        ? {
+            ok: true,
+            status: 200,
+            json: async () => {
+              throw new SyntaxError("Unexpected end of JSON input");
+            },
+          }
+        : fakeFetch(files)(path);
+    await expect(loadAllLevels(fetchFn)).rejects.toThrow("levels.json");
+  });
+
+  test("an HTTP error on one level file still rejects (network and HTTP failures stay loud)", async () => {
+    const files = realFiles();
+    const fetchFn = async (path) =>
+      path === "content/level-09.json" ? { ok: false, status: 500, json: async () => ({}) } : fakeFetch(files)(path);
+    await expect(loadAllLevels(fetchFn)).rejects.toThrow("level-09.json");
+  });
+
   test("a missing level file rejects, so the caller can show a retry card", async () => {
     const files = realFiles();
     delete files["content/level-07.json"];
