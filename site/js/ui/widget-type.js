@@ -24,6 +24,7 @@ export function renderType(ex, onAnswer) {
     class: "typed",
     role: "textbox",
     "aria-readonly": "true",
+    "aria-live": "polite",
     "aria-label": "Javobingiz",
     lang: "ru",
     "data-placeholder": "Bu yerga yozing",

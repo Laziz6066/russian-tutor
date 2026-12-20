@@ -149,6 +149,11 @@ describe("type", () => {
     expect(el.querySelector(".ex__prompt").textContent).toBe("suv");
   });
 
+  test("the typed line is a polite live region, so a screen reader hears each letter as it is added", () => {
+    const el = mount(renderType(ex, grader(ex)));
+    expect(el.querySelector(".typed").getAttribute("aria-live")).toBe("polite");
+  });
+
   test("the on-screen keys type, Backspace deletes, and 'Tekshirish' waits for something to check", () => {
     const el = mount(renderType(ex, grader(ex)));
     expect(checkButton(el).disabled).toBe(true);
