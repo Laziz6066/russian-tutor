@@ -54,7 +54,7 @@
           "ru": "Я менеджер по продажам",
           "uz": "Men savdo bo'yicha menejerman",
           "tr": "ya MEnidjir pa praDAjam",
-          "noteUz": "Ayol ham «менеджер» deydi: bu kasb nomi o'zgarmaydi."
+          "noteUz": "Ayol ham «менеджер» deydi: bu kasbning ayol shakli yo'q."
         }
       ],
       "sentences": [
@@ -112,7 +112,7 @@
           "kind": "phrase",
           "ru": "Вам это интересно?",
           "uz": "Sizga bu qiziqmi?",
-          "tr": "vam Eta inTEresna",
+          "tr": "vam Eta intiREsna",
           "noteUz": "Mijozning qiziqishini bilish uchun."
         },
         {
@@ -149,7 +149,7 @@
           "ru": "Какая цена?",
           "uz": "Narxi qancha? (mijoz)",
           "tr": "kaKAya tsiNA",
-          "noteUz": "«Цена» — narx. U ayol jinsida, shuning uchun «какая»."
+          "noteUz": "«Цена» ayol jinsida, shuning uchun «какая»."
         },
         {
           "id": "10-mozhem-sdelat-skidku",
@@ -207,20 +207,20 @@
       ],
       "sentences": [
         {
-          "ru": "Цена шестьдесят тысяч сумов.",
+          "ru": "Цена — шестьдесят тысяч сумов.",
           "uz": "Narxi oltmish ming so'm.",
           "words": [
-            "Цена",
+            "Цена —",
             "шестьдесят",
             "тысяч",
             "сумов"
           ]
         },
         {
-          "ru": "Цена девяносто тысяч сумов.",
+          "ru": "Цена — девяносто тысяч сумов.",
           "uz": "Narxi to'qson ming so'm.",
           "words": [
-            "Цена",
+            "Цена —",
             "девяносто",
             "тысяч",
             "сумов"
@@ -231,7 +231,7 @@
     {
       "id": "10-4",
       "titleUz": "Yuzliklar",
-      "tipUz": "«Двести», «триста», «четыреста» — alohida so'zlar. 500 dan boshlab «-сот» bilan tugaydi: пятьсот, шестьсот, семьсот, восемьсот, девятьсот.",
+      "tipUz": "Yuzliklar: 200 — «двести», 300 va 400 — «-ста» bilan («триста», «четыреста»), 500 dan 900 gacha — «-сот» bilan («пятьсот», «шестьсот»…).",
       "items": [
         {
           "id": "10-dvesti",
@@ -285,20 +285,20 @@
       ],
       "sentences": [
         {
-          "ru": "Цена двести тысяч сумов.",
+          "ru": "Цена — двести тысяч сумов.",
           "uz": "Narxi ikki yuz ming so'm.",
           "words": [
-            "Цена",
+            "Цена —",
             "двести",
             "тысяч",
             "сумов"
           ]
         },
         {
-          "ru": "Цена триста пятьдесят тысяч сумов.",
+          "ru": "Цена — триста пятьдесят тысяч сумов.",
           "uz": "Narxi uch yuz ellik ming so'm.",
           "words": [
-            "Цена",
+            "Цена —",
             "триста",
             "пятьдесят",
             "тысяч",
@@ -438,7 +438,7 @@
         },
         {
           "ru": "Добрый день! Вы получили прайс?",
-          "uz": "Xayrli kun! Prays oldingizmi?",
+          "uz": "Xayrli kun! Praysni oldingizmi?",
           "words": [
             "Добрый",
             "день!",

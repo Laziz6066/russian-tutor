@@ -8,7 +8,7 @@
     {
       "id": "9-1",
       "titleUz": "Hamkasblar",
-      "tipUz": "Boshliq va yoshi katta hamkasblar bilan «вы» deyiladi. Tengdoshlar bilan ko'pincha «ты» va «привет».",
+      "tipUz": "Yangi ish joyida hammaga «вы» deng. Hamkasbingiz o'zi «ты» ga o'tishni taklif qilsa, «ты» deyishingiz mumkin.",
       "items": [
         {
           "id": "9-ofis",
@@ -176,7 +176,7 @@
           "ru": "Совещание",
           "uz": "majlis (rasmiy yig'ilish)",
           "tr": "saviSHAniye",
-          "noteUz": "Uzoqroq va rasmiyroq yig'ilish. Uchrashuv — «встреча»."
+          "noteUz": "Uzoqroq va rasmiyroq yig'ilish."
         },
         {
           "id": "9-davayte-nachnyom",
@@ -274,7 +274,7 @@
           "ru": "Спасибо за помощь",
           "uz": "Yordam uchun rahmat",
           "tr": "spaSIba za POmash",
-          "noteUz": "«Помощь» — yordam. Oxiridagi «щ» — uzun «sh»."
+          "noteUz": "Oxiridagi «щ» — uzun yumshoq «sh»."
         },
         {
           "id": "9-bez-problem",
@@ -282,7 +282,7 @@
           "ru": "Без проблем",
           "uz": "Muammo yo'q",
           "tr": "bes prabLEM",
-          "noteUz": "«Проблема» — muammo, «без» — «-siz»."
+          "noteUz": "So'zma-so'z: «muammosiz»."
         }
       ],
       "sentences": [

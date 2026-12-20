@@ -8,7 +8,7 @@
     {
       "id": "8-1",
       "titleUz": "Suhbat boshlanishi",
-      "tipUz": "Yoshni aytganda «два», «три», «четыре» (22, 23, 24 ham) dan keyin «года» deyiladi, «пять» dan keyin — «лет».",
+      "tipUz": "Yosh songa qarab o'zgaradi: 1 — «год», 2–4 — «года», 5–20 — «лет». 21 dan keyin oxirgi raqamga qarang: «двадцать три года».",
       "items": [
         {
           "id": "8-ya-prishla-na-sobesedovanie",
@@ -16,7 +16,7 @@
           "ru": "Я пришла на собеседование",
           "uz": "Men ish suhbatiga keldim",
           "tr": "ya prishLA na sabiSEdavaniye",
-          "noteUz": "Siz ayol bo'lgani uchun «пришла». Erkak kishi «пришёл» deydi."
+          "noteUz": "Siz ayol bo'lganingiz uchun «пришла». Erkak kishi «пришёл» deydi."
         },
         {
           "id": "8-rasskazhite-o-sebe",
@@ -40,7 +40,7 @@
           "ru": "Вот моё резюме",
           "uz": "Mana mening rezyumem",
           "tr": "vot maYO rizyuME",
-          "noteUz": "«Резюме» o'zgarmaydi va o'rta jinsda: «моё», «мой» emas."
+          "noteUz": "«Резюме» o'rta jinsda, shuning uchun «моё», «мой» emas."
         }
       ],
       "sentences": [
@@ -60,7 +60,7 @@
     {
       "id": "8-2",
       "titleUz": "Ta'lim",
-      "tipUz": "Siz ayol bo'lgani uchun o'tgan zamon fe'liga «-а» qo'shiladi: «окончила», «училась». Erkak kishi: «окончил», «учился».",
+      "tipUz": "Siz ayol bo'lganingiz uchun o'tgan zamon fe'lida «л» dan keyin «а» keladi: «окончила», «училась». Erkak kishi: «окончил», «учился».",
       "items": [
         {
           "id": "8-vysshee-obrazovanie",
@@ -68,7 +68,7 @@
           "ru": "У меня высшее образование",
           "uz": "Menda oliy ma'lumot bor",
           "tr": "u miNYA VIshiye abrazaVAniye",
-          "noteUz": "«У меня» — «menda». «Высшее образование» — oliy ma'lumot."
+          "noteUz": "«У меня» — «menda»."
         },
         {
           "id": "8-ya-okonchila-universitet",
@@ -76,7 +76,7 @@
           "ru": "Я окончила университет",
           "uz": "Men universitetni bitirdim",
           "tr": "ya aKONchila univirsiTET",
-          "noteUz": "«Окончила» — o'qishni oxirigacha bitirish. «Училась» — o'qigan, lekin bitirmagan bo'lishi ham mumkin."
+          "noteUz": "«Окончила» — o'qishni tugatib, diplom olganingizni bildiradi."
         },
         {
           "id": "8-ya-uchilas-v-universitete",
@@ -218,9 +218,9 @@
         {
           "id": "8-ya-rabotayu-v-komande",
           "kind": "phrase",
-          "ru": "Я работаю в команде",
-          "uz": "Men jamoada ishlayman",
-          "tr": "ya raBOtayu f kaMANde"
+          "ru": "Я хорошо работаю в команде",
+          "uz": "Men jamoada yaxshi ishlayman",
+          "tr": "ya xaraSHO raBOtayu f kaMANde"
         },
         {
           "id": "8-ya-govoryu-po-uzbekski",
@@ -295,7 +295,7 @@
           "ru": "У вас есть вопросы?",
           "uz": "Savollaringiz bormi? (ish beruvchi)",
           "tr": "u vas yest vapROsi",
-          "noteUz": "Suhbat oxirida shunday so'rashadi. «Вопрос» — savol."
+          "noteUz": "Suhbat oxirida shunday so'rashadi."
         }
       ],
       "sentences": [
