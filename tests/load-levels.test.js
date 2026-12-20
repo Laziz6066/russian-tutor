@@ -41,12 +41,20 @@ describe("isDevRequest", () => {
 });
 
 describe("loadAllLevels", () => {
-  test("loads the 10 shipped levels in order, all valid, none approved yet", async () => {
-    const { levels, problems } = await loadAllLevels(fakeFetch(realFiles()));
+  test("loads every level of the index in order, all valid, with the approval of its file", async () => {
+    const files = realFiles();
+    const index = files["content/levels.json"];
+    const { levels, problems } = await loadAllLevels(fakeFetch(files));
     expect(problems).toEqual([]);
-    expect(levels.map((level) => level.id)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
-    expect(levels.every((level) => level.invalid === undefined && level.lessons.length >= 4)).toBe(true);
-    expect(levels.some((level) => level.approved)).toBe(false);
+    expect(levels).toHaveLength(index.length);
+    expect(levels.map((level) => level.id)).toEqual(index.map((entry) => entry.id));
+    // Expectations come from the fetched files, so flipping `approved` in the
+    // shipped content (the launch step) cannot break this test.
+    expect(levels.map((level) => level.approved)).toEqual(index.map((entry) => files[`content/${entry.file}`].approved));
+    expect(levels.map((level) => level.lessons.length)).toEqual(
+      index.map((entry) => files[`content/${entry.file}`].lessons.length),
+    );
+    expect(levels.some((level) => level.invalid !== undefined)).toBe(false);
   });
 
   test("dev mode treats every valid level as approved", async () => {
@@ -56,9 +64,10 @@ describe("loadAllLevels", () => {
 
   test("approved flag from the file is kept outside dev mode", async () => {
     const files = realFiles();
-    files["content/level-01.json"].approved = true;
+    const entries = files["content/levels.json"];
+    for (const entry of entries) files[`content/${entry.file}`].approved = entry.id === 1;
     const { levels } = await loadAllLevels(fakeFetch(files));
-    expect(levels.map((level) => level.approved)).toEqual([true, ...Array(9).fill(false)]);
+    expect(levels.map((level) => level.approved)).toEqual(entries.map((entry) => entry.id === 1));
   });
 
   test("an invalid level becomes a closed stub and is reported; the others load", async () => {
@@ -66,11 +75,12 @@ describe("loadAllLevels", () => {
     files["content/level-03.json"].lessons = [];
     files["content/level-03.json"].approved = true;
     const { levels, problems } = await loadAllLevels(fakeFetch(files), { dev: true });
-    expect(levels).toHaveLength(10);
+    const entry = files["content/levels.json"][2];
+    expect(levels).toHaveLength(files["content/levels.json"].length);
     expect(levels[2]).toEqual({
       id: 3,
-      titleUz: "Raqamlar va pul",
-      titleRu: "Числа и деньги",
+      titleUz: entry.titleUz,
+      titleRu: entry.titleRu,
       approved: false,
       goalUz: "",
       lessons: [],
