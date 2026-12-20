@@ -28,7 +28,7 @@
           "tr": "k",
           "sound": "k",
           "noteUz": "Lotincha «K» kabi: «k» (kitob). «q» emas!",
-          "example": { "ru": "кот", "uz": "mushuk", "tr": "kot" }
+          "example": { "ru": "как", "uz": "qanday", "tr": "kak" }
         },
         {
           "id": "1-m",
@@ -48,7 +48,7 @@
           "tr": "o",
           "sound": "o",
           "noteUz": "Lotincha «O» kabi: «o». Urg'usiz bo'lsa, «a» ga yaqin o'qiladi.",
-          "example": { "ru": "кто", "uz": "kim", "tr": "kto" }
+          "example": { "ru": "кот", "uz": "mushuk", "tr": "kot" }
         },
         {
           "id": "1-t",
@@ -58,7 +58,7 @@
           "tr": "t",
           "sound": "t",
           "noteUz": "Lotincha «T» kabi: «t».",
-          "example": { "ru": "такси", "uz": "taksi", "tr": "takSI" }
+          "example": { "ru": "кто", "uz": "kim", "tr": "kto" }
         }
       ],
       "sentences": []
@@ -381,20 +381,28 @@
       "tipUz": "Katta harflar urg'uli bo'g'inni ko'rsatadi. Urg'usiz «о» «a» kabi o'qiladi: «вода» — «vaDA».",
       "items": [
         {
+          "id": "1-ma",
+          "kind": "word",
+          "ru": "Ма",
+          "uz": "ma bo'g'ini",
+          "tr": "ma",
+          "noteUz": "ма + ма = мама. Bo'g'inlarni ketma-ket o'qing."
+        },
+        {
+          "id": "1-pa",
+          "kind": "word",
+          "ru": "Па",
+          "uz": "pa bo'g'ini",
+          "tr": "pa",
+          "noteUz": "па + па = папа. Bo'g'inlarni ketma-ket o'qing."
+        },
+        {
           "id": "1-mama",
           "kind": "word",
           "ru": "Мама",
           "uz": "ona",
           "tr": "MAma",
           "noteUz": "Bo'g'inlarga bo'ling: ма-ма. Urg'u birinchi bo'g'inda."
-        },
-        {
-          "id": "1-papa",
-          "kind": "word",
-          "ru": "Папа",
-          "uz": "ota",
-          "tr": "PApa",
-          "noteUz": "Bo'g'inlarga bo'ling: па-па. Urg'u birinchi bo'g'inda."
         },
         {
           "id": "1-dom",
@@ -417,14 +425,6 @@
           "uz": "yo'q",
           "tr": "net",
           "noteUz": "Undoshdan keyingi «е» — «e» deb o'qiladi: net."
-        },
-        {
-          "id": "1-chay",
-          "kind": "word",
-          "ru": "Чай",
-          "uz": "choy",
-          "tr": "chay",
-          "noteUz": "«Й» unlidan keyin keladi: chay."
         },
         {
           "id": "1-voda",

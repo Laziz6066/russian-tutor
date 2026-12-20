@@ -14,7 +14,7 @@
           "id": "2-zdravstvuyte",
           "kind": "word",
           "ru": "Здравствуйте",
-          "uz": "Assalomu alaykum",
+          "uz": "Assalomu alaykum (rasmiy)",
           "tr": "ZDRAstvuyte",
           "noteUz": "Rasmiy salom: kattalar, notanishlar va mijozlar bilan."
         },
@@ -22,7 +22,7 @@
           "id": "2-privet",
           "kind": "word",
           "ru": "Привет",
-          "uz": "salom",
+          "uz": "Salom (do'stlarga)",
           "tr": "priVET",
           "noteUz": "Norasmiy salom: do'stlar bilan."
         },
@@ -54,7 +54,7 @@
           "id": "2-do-svidaniya",
           "kind": "phrase",
           "ru": "До свидания",
-          "uz": "Ko'rishguncha",
+          "uz": "Xayr (rasmiy)",
           "tr": "da sviDAniya",
           "noteUz": "Rasmiy xayrlashuv."
         },
@@ -62,7 +62,7 @@
           "id": "2-poka",
           "kind": "word",
           "ru": "Пока",
-          "uz": "xayr",
+          "uz": "Xayr (do'stlarga)",
           "tr": "paKA",
           "noteUz": "Norasmiy xayrlashuv: do'stlar bilan."
         }
@@ -158,7 +158,7 @@
       ],
       "sentences": [
         { "ru": "Извините, я не понимаю.", "uz": "Kechirasiz, men tushunmayman.", "words": ["Извините,", "я", "не", "понимаю"] },
-        { "ru": "Спасибо, до свидания.", "uz": "Rahmat, ko'rishguncha.", "words": ["Спасибо,", "до", "свидания"] }
+        { "ru": "Спасибо, до свидания.", "uz": "Rahmat, xayr.", "words": ["Спасибо,", "до", "свидания"] }
       ]
     },
     {

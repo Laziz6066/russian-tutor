@@ -8,6 +8,7 @@
     {
       "id": "3-1",
       "titleUz": "0 dan 5 gacha",
+      "tipUz": "Son ot jinsiga moslashadi: erkak jinsida «один», «два», ayol jinsida «одна», «две».",
       "items": [
         { "id": "3-nol", "kind": "word", "ru": "Ноль", "uz": "nol", "tr": "nol" },
         {
@@ -131,6 +132,14 @@
           "noteUz": "один сум, два сума, пять сумов."
         },
         { "id": "3-skolko-stoit", "kind": "phrase", "ru": "Сколько стоит?", "uz": "Qancha turadi?", "tr": "SKOLka STOit" },
+        {
+          "id": "3-pyat-tysyach-sumov",
+          "kind": "phrase",
+          "ru": "Пять тысяч сумов",
+          "uz": "besh ming so'm",
+          "tr": "pyat TIsich SUmaf",
+          "noteUz": "5 va undan ko'p so'mdan keyin «сумов» aytiladi."
+        },
         { "id": "3-dorogo", "kind": "word", "ru": "Дорого", "uz": "qimmat", "tr": "DOraga" },
         { "id": "3-deshevo", "kind": "word", "ru": "Дёшево", "uz": "arzon", "tr": "DYOshiva" }
       ],
@@ -149,7 +158,15 @@
       "items": [
         { "id": "3-nomer-telefona", "kind": "phrase", "ru": "Номер телефона", "uz": "telefon raqami", "tr": "NOmir tiliFOna" },
         { "id": "3-kakoy-u-vas-nomer", "kind": "phrase", "ru": "Какой у вас номер?", "uz": "Raqamingiz qanday?", "tr": "kaKOY u vas NOmir" },
-        { "id": "3-moy-nomer", "kind": "phrase", "ru": "Мой номер", "uz": "Mening raqamim", "tr": "moy NOmir" }
+        { "id": "3-moy-nomer", "kind": "phrase", "ru": "Мой номер", "uz": "Mening raqamim", "tr": "moy NOmir" },
+        { "id": "3-eshche-raz", "kind": "phrase", "ru": "Ещё раз", "uz": "Yana bir marta", "tr": "yeSHO ras" },
+        {
+          "id": "3-zapishite",
+          "kind": "phrase",
+          "ru": "Запишите, пожалуйста",
+          "uz": "Iltimos, yozib oling",
+          "tr": "zapiSHIte paJAlusta"
+        }
       ],
       "sentences": [
         { "ru": "Какой у вас номер телефона?", "uz": "Telefon raqamingiz qanday?", "words": ["Какой", "у", "вас", "номер", "телефона"] },
