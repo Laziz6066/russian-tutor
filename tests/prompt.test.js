@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { buildSystemPrompt } from "../worker/src/prompt.js";
+import { buildSystemPrompt, SUMMARY_NOTICE } from "../worker/src/prompt.js";
 import { SCENES } from "../worker/src/scenes.js";
 
 const GLOSSARY =
@@ -53,12 +53,25 @@ describe("buildSystemPrompt: scene", () => {
     }
   });
 
-  test("handles the START opener, the 8th-reply summary and the feminine forms", () => {
+  test("handles the START opener, describes the SUMMARY block and the feminine forms", () => {
     const prompt = scene(8);
     expect(prompt).toContain("START");
-    expect(prompt).toMatch(/8th/);
+    expect(prompt).toMatch(/SUMMARY:/);
     expect(prompt).toMatch(/2-3 tips/);
     expect(prompt).toMatch(/feminine/i);
+  });
+
+  test("the cached prompt does not ask the model to count turns; the summary waits for a later note", () => {
+    const prompt = scene(8);
+    expect(prompt).not.toMatch(/count/i);
+    expect(prompt).toMatch(/Never write a SUMMARY block unless such a note says so/);
+  });
+
+  test("the summary notice says it is the 8th reply and asks for the SUMMARY block after the three lines", () => {
+    expect(SUMMARY_NOTICE).toMatch(/8th/);
+    expect(SUMMARY_NOTICE).toMatch(/SUMMARY:/);
+    expect(SUMMARY_NOTICE).toMatch(/three lines/);
+    expect(SUMMARY_NOTICE).toMatch(/2-3 tips/);
   });
 
   test("an off-topic request in a scene keeps the three lines: the refusal goes into FIX", () => {

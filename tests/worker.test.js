@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import worker from "../worker/src/index.js";
 import { tashkentDay } from "../worker/src/limits.js";
-import { buildSystemPrompt } from "../worker/src/prompt.js";
+import { buildSystemPrompt, SUMMARY_NOTICE } from "../worker/src/prompt.js";
 import { fakeQuotaNamespace } from "./quota-helpers.js";
 
 const ORIGIN = "http://localhost:8080";
@@ -380,6 +380,43 @@ describe("successful request", () => {
       buildSystemPrompt({ mode: "scene", levelId: 8, knownWords: ["привет", "меня зовут"] }),
     );
     expect(sent.messages).toEqual(body.messages);
+  });
+
+  describe("the 8th reply of a scene gets a second, uncached system block", () => {
+    /** `replies` real learner messages, with or without the START opener, alternating with tutor turns. */
+    const conversation = (replies, { start = true } = {}) => {
+      const users = [...(start ? ["START"] : []), ...Array.from({ length: replies }, (_, i) => `Ответ ${i + 1}`)];
+      return users.flatMap((content, i) => (i === 0 ? [{ role: "user", content }] : [{ role: "assistant", content: "RU: Да.\nUZ: Ha.\nFIX: -" }, { role: "user", content }]));
+    };
+    const systemOf = async (body) => {
+      fetchMock.mockClear();
+      expect((await chat(validBody(body))).status).toBe(200);
+      return JSON.parse(fetchMock.mock.calls[0][1].body).system;
+    };
+
+    test.each([[7, 1], [8, 2], [9, 1]])("a scene with %s replies and START has %s system block(s)", async (replies, blocks) => {
+      const system = await systemOf({ mode: "scene", levelId: 3, messages: conversation(replies) });
+      expect(system).toHaveLength(blocks);
+    });
+
+    test("START is not counted, and without START the same count applies", async () => {
+      expect(await systemOf({ mode: "scene", levelId: 3, messages: conversation(8, { start: false }) })).toHaveLength(2);
+      expect(await systemOf({ mode: "scene", levelId: 3, messages: conversation(7, { start: false }) })).toHaveLength(1);
+    });
+
+    test("the second block is the notice, without cache_control; the first stays cached and identical", async () => {
+      const [cached, notice] = await systemOf({ mode: "scene", levelId: 3, messages: conversation(8) });
+      const [plain] = await systemOf({ mode: "scene", levelId: 3, messages: conversation(2) });
+      expect(notice).toEqual({ type: "text", text: SUMMARY_NOTICE });
+      expect(notice.cache_control).toBeUndefined();
+      expect(cached.cache_control).toEqual({ type: "ephemeral" });
+      expect(cached.text).toBe(plain.text);
+    });
+
+    test("ask mode never gets a second block, however long the chat", async () => {
+      expect(await systemOf({ mode: "ask", levelId: 3, messages: conversation(8) })).toHaveLength(1);
+      expect(await systemOf({ mode: "ask", levelId: 3, messages: conversation(8, { start: false }) })).toHaveLength(1);
+    });
   });
 
   test("only role and content of each message are forwarded", async () => {

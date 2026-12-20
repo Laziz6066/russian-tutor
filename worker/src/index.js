@@ -13,7 +13,7 @@
 // earlier check never costs quota.
 
 import { tashkentDay } from "./limits.js";
-import { buildSystemPrompt } from "./prompt.js";
+import { buildSystemPrompt, SUMMARY_NOTICE } from "./prompt.js";
 
 // The counter class has to be exported from the main module for Cloudflare to find it.
 export { QuotaCounter } from "./quota.js";
@@ -37,6 +37,7 @@ const MODES = ["scene", "ask"];
 // Known words are Russian items from the game (letters, spaces, . , ! ? … - —).
 // Anything else is refused, so the list cannot carry instructions into the prompt.
 const KNOWN_WORD_PATTERN = /^[А-Яа-яЁё .,!?…\-—]+$/;
+const SCENE_REPLIES = 8; // her reply number at which a scene ends with a summary
 const QUOTA_OBJECT_NAME = "daily"; // one counter for the whole service
 
 function jsonResponse(status, body, headers = {}) {
@@ -154,11 +155,31 @@ function validateChat(body) {
   return { mode, levelId, knownWords: [...knownWords], messages };
 }
 
+/** Her real replies: the user messages, not counting a leading START opener. */
+function learnerReplyCount(messages) {
+  const users = messages.filter((message) => message.role === "user").length;
+  return messages[0].content === "START" ? users - 1 : users;
+}
+
+/**
+ * The system blocks: the cached prompt, and on her 8th reply of a scene a
+ * second block without cache_control that asks for the summary.
+ */
+function buildSystem({ mode, levelId, knownWords, messages }) {
+  const system = [
+    { type: "text", text: buildSystemPrompt({ mode, levelId, knownWords }), cache_control: { type: "ephemeral" } },
+  ];
+  if (mode === "scene" && learnerReplyCount(messages) === SCENE_REPLIES) {
+    system.push({ type: "text", text: SUMMARY_NOTICE });
+  }
+  return system;
+}
+
 /**
  * Asks Anthropic for a streamed answer. Returns the upstream Response, or null
  * on any failure. Only the status is logged: the upstream body is never shown.
  */
-async function callAnthropic(env, { mode, levelId, knownWords, messages }) {
+async function callAnthropic(env, chat) {
   let upstream;
   try {
     upstream = await fetch(ANTHROPIC_URL, {
@@ -172,14 +193,8 @@ async function callAnthropic(env, { mode, levelId, knownWords, messages }) {
         model: MODEL,
         max_tokens: MAX_TOKENS,
         stream: true,
-        system: [
-          {
-            type: "text",
-            text: buildSystemPrompt({ mode, levelId, knownWords }),
-            cache_control: { type: "ephemeral" },
-          },
-        ],
-        messages,
+        system: buildSystem(chat),
+        messages: chat.messages,
       }),
     });
   } catch {
