@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { emptyState } from "../site/js/progress.js";
 import { planSession } from "../site/js/session-plan.js";
-import { renderLesson, renderReview } from "../site/js/ui/lesson.js";
+import { INPUT_DELAY_MS, renderLesson, renderReview } from "../site/js/ui/lesson.js";
 import { fakeApp, mount } from "./app-helpers.js";
 
 vi.mock("../site/js/speech.js", () => ({ speak: vi.fn(() => Promise.resolve()), hasRussianVoice: vi.fn() }));
@@ -64,13 +64,21 @@ const open = (over) => fakeApp({ state: stateWith(over), levels: [level] });
 /** The exercises the screen will play: same random source, same plan. */
 const expectedExercises = (state, params) => planSession(state, [level], params, { today: TODAY, rng: seeded(SEED) }).exercises;
 
+/** The spy on Date.now (see beforeEach). */
+let clock;
+
 beforeEach(() => {
   document.body.replaceChildren();
   speak.mockClear();
   vi.spyOn(Math, "random").mockImplementation(seeded(SEED));
+  // Every read of the clock moves it a second on, so the input guard (a tap right after a
+  // screen appears is ignored) never gets in the way of a test that is not about it.
+  let now = 0;
+  clock = vi.spyOn(Date, "now").mockImplementation(() => (now += 1000));
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.restoreAllMocks();
 });
 
@@ -134,6 +142,15 @@ describe("a lesson that cannot be opened", () => {
     byText(screen, "Xaritaga qaytish").click();
     expect(app.back).toHaveBeenCalled();
     expect(app.setState).not.toHaveBeenCalled();
+  });
+
+  test("a double tap on the message's back button goes back once", () => {
+    const app = open();
+    const screen = mount(renderLesson(app, { levelId: 1, lessonId: "1-99" }));
+    const back = byText(screen, "Xaritaga qaytish");
+    back.click();
+    back.click();
+    expect(app.back).toHaveBeenCalledOnce();
   });
 
   test("a review with nothing due says so", () => {
@@ -435,6 +452,27 @@ describe("after the lesson", () => {
     expect(app.back).toHaveBeenCalled();
   });
 
+  test("a double tap on the end screen's button goes back once", () => {
+    const app = open();
+    const planned = expectedExercises(app.state, params);
+    const screen = mount(renderLesson(app, params));
+    skipIntro(screen);
+    playAll(screen, planned);
+    const back = byText(screen, "Xaritaga qaytish");
+    back.click();
+    back.click();
+    expect(app.back).toHaveBeenCalledOnce();
+  });
+
+  test("a double tap on Chiqish goes back once", () => {
+    const app = open();
+    const screen = mount(renderLesson(app, params));
+    const close = buttons(screen, ".lesson__close")[0];
+    close.click();
+    close.click();
+    expect(app.back).toHaveBeenCalledOnce();
+  });
+
   test("leaving the lesson leaves no keyboard listener behind", () => {
     const added = [];
     const removed = [];
@@ -514,6 +552,115 @@ describe("after the lesson", () => {
     answerOnScreen(screen, planned[typeIndex], true);
     expect(byText(screen, "Davom etish")).toBeDefined();
     for (const listener of keys.added) expect(keys.removed).toContain(listener);
+  });
+});
+
+describe("a tap right after a new screen appears", () => {
+  const params = { levelId: 1, lessonId: "1-1" };
+  const wait = (ms) => vi.advanceTimersByTime(ms);
+
+  beforeEach(() => {
+    clock.mockRestore();
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-21T10:00:00"));
+  });
+
+  test("on an intro card: at +100 ms it is ignored, at +350 ms it counts", () => {
+    const screen = mount(renderLesson(open(), params));
+    const card = screen.querySelector(".intro");
+    wait(100);
+    byText(screen, "Keyingisi").click();
+    expect(screen.querySelector(".intro")).toBe(card);
+    wait(250);
+    byText(screen, "Keyingisi").click();
+    expect(screen.querySelector(".intro")).not.toBe(card);
+  });
+
+  test("the guard lasts INPUT_DELAY_MS (300 ms): just inside it is ignored, just outside it counts", () => {
+    expect(INPUT_DELAY_MS).toBe(300);
+    const screen = mount(renderLesson(open(), params));
+    const card = screen.querySelector(".intro");
+    wait(INPUT_DELAY_MS - 1);
+    byText(screen, "Keyingisi").click();
+    expect(screen.querySelector(".intro")).toBe(card);
+    wait(1);
+    byText(screen, "Keyingisi").click();
+    expect(screen.querySelector(".intro")).not.toBe(card);
+  });
+
+  /** Opens the lesson and gets past the intro, waiting out the guard before every tap. */
+  function openAtFirstExercise(app) {
+    const screen = mount(renderLesson(app, params));
+    for (let guard = 0; guard < 20 && !screen.querySelector(".ex"); guard += 1) {
+      wait(INPUT_DELAY_MS + 50);
+      (byText(screen, "Keyingisi") ?? byText(screen, "Boshlash")).click();
+    }
+    return screen;
+  }
+
+  test("on an exercise: an answer at +100 ms is ignored, at +350 ms it counts", () => {
+    const app = open();
+    const planned = expectedExercises(app.state, params);
+    const screen = openAtFirstExercise(app);
+    wait(100);
+    answerOnScreen(screen, planned[0], true);
+    expect(screen.querySelector(".verdict")).toBeNull();
+    wait(250);
+    answerOnScreen(screen, planned[0], true);
+    expect(screen.querySelector(".verdict--right")).not.toBeNull();
+  });
+
+  test("a double tap on Davom etish cannot answer the next exercise (no wrong answer, no lost star)", () => {
+    const app = open();
+    const planned = expectedExercises(app.state, params);
+    const screen = openAtFirstExercise(app);
+    wait(INPUT_DELAY_MS + 50);
+    answerOnScreen(screen, planned[0], true);
+    wait(INPUT_DELAY_MS + 50);
+    byText(screen, "Davom etish").click();
+    expect(screen.querySelector(".ex").getAttribute("data-type")).toBe(planned[1].type);
+    wait(80);
+    answerOnScreen(screen, planned[1], false);
+    expect(screen.querySelector(".verdict")).toBeNull();
+    wait(INPUT_DELAY_MS);
+    answerOnScreen(screen, planned[1], true);
+    expect(screen.querySelector(".verdict--right")).not.toBeNull();
+  });
+
+  test("Davom etish itself is ignored for a moment after the verdict appears", () => {
+    const app = open();
+    const planned = expectedExercises(app.state, params);
+    const screen = openAtFirstExercise(app);
+    wait(INPUT_DELAY_MS + 50);
+    answerOnScreen(screen, planned[0], true);
+    const next = byText(screen, "Davom etish");
+    wait(100);
+    next.click();
+    expect(screen.querySelector(".verdict")).not.toBeNull();
+    wait(250);
+    next.click();
+    expect(screen.querySelector(".verdict")).toBeNull();
+  });
+
+  test("pressing the same Davom etish twice moves on once", () => {
+    const app = open();
+    const planned = expectedExercises(app.state, params);
+    const screen = openAtFirstExercise(app);
+    wait(INPUT_DELAY_MS + 50);
+    answerOnScreen(screen, planned[0], true);
+    wait(INPUT_DELAY_MS + 50);
+    const next = byText(screen, "Davom etish");
+    next.click();
+    next.click();
+    expect(screen.querySelector(".ex").getAttribute("data-type")).toBe(planned[1].type);
+    expect(screen.querySelector(".lprog").getAttribute("aria-valuenow")).toBe("1");
+  });
+
+  test("Chiqish works at once: leaving is never held back by the guard", () => {
+    const app = open();
+    const screen = mount(renderLesson(app, params));
+    buttons(screen, ".lesson__close")[0].click();
+    expect(app.back).toHaveBeenCalledOnce();
   });
 });
 

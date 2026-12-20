@@ -21,6 +21,24 @@ import { introActions, introCard } from "./lesson-intro.js";
 import { verdictPanel } from "./lesson-verdict.js";
 import { renderExercise } from "./widgets.js";
 
+/**
+ * A tap this soon (ms) after a screen appears is ignored. On a phone the
+ * second tap of a double tap on "Davom etish" would otherwise land on the
+ * exercise that has just taken its place and could answer it by accident.
+ * Chiqish is exempt: leaving is never held back.
+ */
+export const INPUT_DELAY_MS = 300;
+
+/** Runs `action` the first time only: a double tap on a back button must not go back twice. */
+function once(action) {
+  let done = false;
+  return (...args) => {
+    if (done) return undefined;
+    done = true;
+    return action(...args);
+  };
+}
+
 const MESSAGES = {
   empty: {
     title: "Takrorlash",
@@ -45,15 +63,16 @@ export function renderLesson(app, params = {}) {
 export const renderReview = (app) => renderLesson(app, { review: true });
 
 function messageScreen(app, { title, lead, note }) {
+  const goBack = once(() => app.back());
   return h(
     "div",
     { class: "screen soon" },
-    topBar("lesson-msg", title, { label: "Xaritaga qaytish", onClick: () => app.back() }),
+    topBar("lesson-msg", title, { label: "Xaritaga qaytish", onClick: goBack }),
     h(
       "main",
       { class: "soon__body" },
       h("div", { class: "card soon__card" }, h("p", { class: "lead" }, lead), note ? h("p", { class: "note" }, note) : null),
-      h("button", { class: "btn btn--primary", type: "button", onclick: () => app.back() }, "Xaritaga qaytish"),
+      h("button", { class: "btn btn--primary", type: "button", onclick: goBack }, "Xaritaga qaytish"),
     ),
   );
 }
@@ -86,13 +105,32 @@ function lessonScreen(app, plan) {
   /** The view on screen; a typing exercise in it owns a keyboard listener. */
   let shown = null;
 
-  /** Goes back to the map; the exercise on screen stops listening to the keyboard first. */
-  function leave() {
+  let inputOpensAt = 0;
+
+  /** From now on, taps are ignored for INPUT_DELAY_MS. */
+  const armInputGuard = () => {
+    inputOpensAt = Date.now() + INPUT_DELAY_MS;
+  };
+
+  // One place for the whole screen: a click is stopped before it reaches any button.
+  screen.addEventListener(
+    "click",
+    (event) => {
+      if (Date.now() >= inputOpensAt || close.contains(event.target)) return;
+      event.stopPropagation();
+      event.preventDefault();
+    },
+    true,
+  );
+
+  /** Goes back to the map, once; the exercise on screen stops listening to the keyboard first. */
+  const leave = once(() => {
     releaseKeys(shown);
     app.back();
-  }
+  });
 
   function show(view, actions = []) {
+    armInputGuard();
     releaseKeys(shown);
     shown = view;
     body.replaceChildren(view);
@@ -130,7 +168,8 @@ function lessonScreen(app, plan) {
     saveIfFinished();
     progress.set(answeredCount());
     const note = plan.itemsById.get(exercise.itemId)?.noteUz;
-    const panel = verdictPanel({ ex: exercise, result, note, onContinue: next });
+    const panel = verdictPanel({ ex: exercise, result, note, onContinue: once(next) });
+    armInputGuard();
     foot.replaceChildren(panel);
     panel.querySelector("[data-focus]")?.focus({ preventScroll: true });
     panel.scrollIntoView?.({ block: "nearest" });
