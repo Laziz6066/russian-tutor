@@ -23,7 +23,8 @@
  * @property {string} [speak]           Russian text to read aloud (only with voice)
  */
 
-const MAX_EXERCISES = 12;
+/** Most exercises in one lesson; content.js sizes lessons to fit it. */
+export const MAX_EXERCISES = 12;
 const MAX_REVIEW = 3;
 const MAX_TYPED = 2;
 const MAX_TYPED_LETTERS = 8;
@@ -31,7 +32,8 @@ const OPTION_COUNT = 4;
 const MIN_OPTIONS = 2;
 const MIN_PAIRS = 4;
 const MAX_PAIRS = 5;
-const PAIR_SEPARATOR = "=";
+/** Joins the two halves of a pair in a `pairs` answer: "ru=uz". */
+export const PAIR_SEPARATOR = "=";
 const SHUFFLE_ATTEMPTS = 5;
 
 /** Ignored when comparing answers: ASCII and typographic quotes and dashes too. */
@@ -246,8 +248,9 @@ function buildPairs(items, rng) {
     const right = pairRight(item);
     if (!isText(item.ru) || !isText(right)) continue;
     if (item.ru.includes(PAIR_SEPARATOR) || right.includes(PAIR_SEPARATOR)) continue;
-    if (lefts.has(normalize(item.ru)) || rights.has(normalize(right))) continue;
-    lefts.add(normalize(item.ru));
+    // Lefts differ by the raw letters: normalize() would fold E and YO together.
+    if (lefts.has(item.ru.toLowerCase()) || rights.has(normalize(right))) continue;
+    lefts.add(item.ru.toLowerCase());
     rights.add(normalize(right));
     entries.push(`${item.ru}${PAIR_SEPARATOR}${right}`);
   }

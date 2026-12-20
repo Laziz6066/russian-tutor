@@ -9,6 +9,8 @@ import { emptyState } from "./progress.js";
 /** Prefix of a backup code; the digit is the backup format version. */
 const BACKUP_PREFIX = "RT1:";
 const BAD_BACKUP = "bad_backup";
+/** Whitespace plus zero-width and byte-order-mark characters. */
+const INVISIBLE = /[\s\u200b-\u200f\u2060\ufeff]+/g;
 const PROBE_KEY = `${STORAGE_KEY}.probe`;
 /** Raw copy of progress that could not be read, so it can be recovered by hand. */
 const CORRUPT_KEY = `${STORAGE_KEY}.corrupt`;
@@ -202,8 +204,9 @@ export function exportBackup(state) {
  */
 export function importBackup(code) {
   try {
-    // Messengers wrap long codes, so every kind of whitespace is dropped.
-    const compact = typeof code === "string" ? code.replace(/\s+/g, "") : "";
+    // Messengers wrap long codes and may add invisible characters, so all
+    // whitespace and zero-width characters are dropped.
+    const compact = typeof code === "string" ? code.replace(INVISIBLE, "") : "";
     if (!compact.startsWith(BACKUP_PREFIX)) throw new Error(BAD_BACKUP);
     const parsed = JSON.parse(fromBase64(compact.slice(BACKUP_PREFIX.length)));
     if (!isObject(parsed) || parsed.version !== 1) throw new Error(BAD_BACKUP);

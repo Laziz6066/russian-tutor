@@ -378,6 +378,15 @@ describe("exportBackup / importBackup", () => {
     expect(importBackup(`RT\n1:  ${code.slice(4)}`).xp).toBe(120);
   });
 
+  test("zero-width characters inside a pasted code are ignored", () => {
+    const code = exportBackup(sampleState());
+    const invisible = ["\u200b", "\u200c", "\u200d", "\u200e", "\u200f", "\u2060", "\ufeff"];
+    const dirty = [...code].map((char, i) => (i % 6 === 0 ? char + invisible[(i / 6) % invisible.length] : char)).join("");
+    expect(dirty.length).toBeGreaterThan(code.length);
+    expect(importBackup(dirty)).toEqual(importBackup(code));
+    expect(importBackup(`\ufeffRT1:\u200b${code.slice(4)}`).xp).toBe(120);
+  });
+
   test("the thrown error is an Error with message bad_backup", () => {
     expect.assertions(2);
     try {

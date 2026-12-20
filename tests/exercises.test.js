@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, test, vi } from "vitest";
-import { buildExercises, checkAnswer, hasLatin, normalize } from "../site/js/exercises.js";
+import { PAIR_SEPARATOR, buildExercises, checkAnswer, hasLatin, normalize } from "../site/js/exercises.js";
 
 const level = JSON.parse(readFileSync(new URL("./fixtures/level-test.json", import.meta.url), "utf8"));
 const lessonById = (id) => level.lessons.find((lesson) => lesson.id === id);
@@ -319,10 +319,38 @@ describe("buildExercises", () => {
     const [pair] = build("1-2").filter((ex) => ex.type === "pairs");
     expect(pair.answer.length).toBeGreaterThanOrEqual(4);
     for (const entry of pair.answer) {
-      const [ru, uz] = entry.split("=");
+      const [ru, uz] = entry.split(PAIR_SEPARATOR);
       expect(lessonById("1-2").items.some((item) => item.ru === ru && item.uz === uz)).toBe(true);
     }
     expect(new Set(pair.answer).size).toBe(pair.answer.length);
+  });
+
+  test("the pair separator is a single '='", () => {
+    expect(PAIR_SEPARATOR).toBe("=");
+  });
+
+  test("pairs keep both E and YO (they differ as letters)", () => {
+    const letter = (id, ru, sound, example) => ({
+      id: `1-${id}`,
+      kind: "letter",
+      ru,
+      uz: `${ru} harfi`,
+      tr: sound,
+      sound,
+      example: { ru: example, uz: "misol", tr: "miSOL" },
+    });
+    const lesson = {
+      id: "1-7",
+      titleUz: "E va YO",
+      items: [letter("e", "Е", "ye", "если"), letter("yo", "Ё", "yo", "ёлка"), letter("a", "А", "a", "арбуз"), letter("o", "О", "o", "окно")],
+      sentences: [],
+    };
+    for (let seed = 1; seed <= 5; seed += 1) {
+      const [pair] = buildExercises(lesson, { hasVoice: false, reviewItems: [], rng: seeded(seed) }).filter(
+        (ex) => ex.type === "pairs",
+      );
+      expect([...pair.answer].sort()).toEqual([`А${PAIR_SEPARATOR}a`, `Е${PAIR_SEPARATOR}ye`, `О${PAIR_SEPARATOR}o`, `Ё${PAIR_SEPARATOR}yo`].sort());
+    }
   });
 
   test("build: one exercise per sentence with shuffled words", () => {

@@ -213,6 +213,53 @@ describe("validateLevel", () => {
     expect(errors.some((e) => e.includes("1-a") && /example/i.test(e))).toBe(true);
   });
 
+  test("a letter must have sound and example", () => {
+    const errors = validateLevel(
+      broken((level) => {
+        delete level.lessons[0].items[0].sound;
+        delete level.lessons[0].items[1].example;
+      }),
+    );
+    expect(errors.some((e) => e.includes("1-a") && e.includes("sound"))).toBe(true);
+    expect(errors.some((e) => e.includes("1-o") && e.includes("example"))).toBe(true);
+    expect(errors.some((e) => e.includes("1-m"))).toBe(false);
+  });
+
+  describe("lesson size", () => {
+    const wordItems = (count) =>
+      Array.from({ length: count }, (_, i) => ({
+        id: `1-slovo-${i}`,
+        kind: "word",
+        ru: `Слово${i}`,
+        uz: `soz ${i}`,
+        tr: `SLOva ${i}`,
+      }));
+    const sentences = (count) =>
+      Array.from({ length: count }, (_, i) => ({ ru: `Да ${i}`, uz: `Ha ${i}`, words: ["Да", String(i)] }));
+    const sized = (itemCount, sentenceCount) =>
+      validateLevel(
+        broken((level) => {
+          level.lessons[3].items = wordItems(itemCount);
+          level.lessons[3].sentences = sentences(sentenceCount);
+        }),
+      );
+
+    test("8 items with 3 sentences still fit in 12 exercises", () => {
+      expect(sized(8, 3)).toEqual([]);
+    });
+
+    test("a lesson with items + sentences + 1 above 12 is an error", () => {
+      const errors = sized(8, 4);
+      expect(errors.some((e) => e.includes("1-4") && /12/.test(e))).toBe(true);
+    });
+
+    test("a lesson with more than 8 items is an error", () => {
+      const errors = sized(9, 0);
+      expect(errors.some((e) => e.includes("1-4") && /8 items/.test(e))).toBe(true);
+      expect(sized(8, 0)).toEqual([]);
+    });
+  });
+
   test("never throws and never mutates, whatever it is given", () => {
     for (const garbage of [null, undefined, 5, "level", [], {}, { lessons: "x" }, { id: 1, lessons: [null, 3, {}] }]) {
       const errors = validateLevel(garbage);

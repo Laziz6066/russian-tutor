@@ -5,12 +5,14 @@
 //   Level    {id 1..10, titleUz, titleRu, approved, goalUz, lessons: Lesson[4..6]}
 //   Lesson   {id "<level>-<n>", titleUz, tipUz?, items: Item[], sentences: Sentence[]}
 //   Item     {id "<level>-<latin-slug>", kind "letter"|"word"|"phrase", ru, uz, tr,
-//             noteUz?, sound? (letter only), example? {ru, uz, tr} (letter only)}
+//             noteUz?, sound + example {ru, uz, tr} (letters only, required there)}
 //   Sentence {ru, uz, words: string[]}
 //
 // `tr` is the Uzbek-Latin transliteration with the stressed syllable in
 // capitals ("voDA"). Paths are relative: the site is served from a sub-path
 // on GitHub Pages.
+
+import { MAX_EXERCISES, PAIR_SEPARATOR } from "./exercises.js";
 
 /** @typedef {import("./progress.js").LevelMeta} LevelMeta */
 /**
@@ -33,9 +35,9 @@ const MIN_LEVEL_ID = 1;
 const MAX_LEVEL_ID = 10;
 const MIN_LESSONS = 4;
 const MAX_LESSONS = 6;
+/** More items than this and the 12 exercises of a lesson cannot cover them all. */
+const MAX_LESSON_ITEMS = 8;
 const ITEM_KINDS = ["letter", "word", "phrase"];
-/** Separates the two halves of a matching pair ("ru=uz") in `pairs` exercises. */
-const PAIR_SEPARATOR = "=";
 const INDEX_PATH = "content/levels.json";
 
 const CYRILLIC = /\p{Script=Cyrillic}/u;
@@ -111,17 +113,16 @@ function checkItemId(item, ctx, fail) {
   else ctx.itemLessons.set(item.id, ctx.lessonId);
 }
 
-/** `sound` and `example` exist on letters only. */
+/** `sound` and `example` are required on letters and not allowed on anything else. */
 function checkLetterFields(item, fail) {
-  const isLetter = item.kind === "letter";
-  if (item.sound !== undefined) {
-    if (isLetter) checkUzbek(item, "sound", fail);
-    else fail('"sound" is only allowed on letters');
+  if (item.kind === "letter") {
+    checkUzbek(item, "sound", fail);
+    if (item.example === undefined) fail('"example" is required on letters');
+    else checkExample(item.example, fail);
+    return;
   }
-  if (item.example !== undefined) {
-    if (isLetter) checkExample(item.example, fail);
-    else fail('"example" is only allowed on letters');
-  }
+  if (item.sound !== undefined) fail('"sound" is only allowed on letters');
+  if (item.example !== undefined) fail('"example" is only allowed on letters');
 }
 
 function checkItem(item, index, ctx) {
@@ -199,6 +200,21 @@ function checkLesson(lesson, index, shared) {
     lesson.sentences.forEach((sentence, i) => checkSentence(sentence, i, ctx));
   } else {
     fail('"sentences" must be a list (it may be empty)');
+  }
+  checkLessonSize(lesson, fail);
+}
+
+/**
+ * A lesson plays at most MAX_EXERCISES exercises: one per item, one per
+ * sentence and one matching game. More material than that would leave some
+ * items without any exercise.
+ */
+function checkLessonSize(lesson, fail) {
+  const items = Array.isArray(lesson.items) ? lesson.items.length : 0;
+  const sentences = Array.isArray(lesson.sentences) ? lesson.sentences.length : 0;
+  if (items > MAX_LESSON_ITEMS) fail(`has ${items} items; at most ${MAX_LESSON_ITEMS} items are allowed`);
+  if (items + sentences + 1 > MAX_EXERCISES) {
+    fail(`has ${items} items and ${sentences} sentences; items + sentences + 1 must not exceed ${MAX_EXERCISES}`);
   }
 }
 
