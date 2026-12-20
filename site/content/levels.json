@@ -1,0 +1,12 @@
+[
+  { "id": 1, "file": "level-01.json", "titleUz": "Alifbo", "titleRu": "Алфавит" },
+  { "id": 2, "file": "level-02.json", "titleUz": "Tanishuv", "titleRu": "Знакомство" },
+  { "id": 3, "file": "level-03.json", "titleUz": "Raqamlar va pul", "titleRu": "Числа и деньги" },
+  { "id": 4, "file": "level-04.json", "titleUz": "Shahar", "titleRu": "Город" },
+  { "id": 5, "file": "level-05.json", "titleUz": "Do'kon va kafe", "titleRu": "Магазин и кафе" },
+  { "id": 6, "file": "level-06.json", "titleUz": "Vaqt", "titleRu": "Время" },
+  { "id": 7, "file": "level-07.json", "titleUz": "Telefon", "titleRu": "Телефон" },
+  { "id": 8, "file": "level-08.json", "titleUz": "Ish suhbati", "titleRu": "Собеседование" },
+  { "id": 9, "file": "level-09.json", "titleUz": "Ofisda", "titleRu": "В офисе" },
+  { "id": 10, "file": "level-10.json", "titleUz": "Mijoz bilan", "titleRu": "С клиентом" }
+]

@@ -378,4 +378,38 @@ describe("shipped content", () => {
     );
     expect(new Set(itemIds).size).toBe(itemIds.length);
   });
+
+  describe("levels.json index", () => {
+    const index = JSON.parse(readFileSync(new URL("levels.json", CONTENT_DIR), "utf8"));
+
+    test("lists levels 1..10 in order", () => {
+      expect(index.map((entry) => entry.id)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    });
+
+    test("every entry has a title in both languages and a unique level-NN.json file", () => {
+      for (const entry of index) {
+        expect(entry.file).toBe(`level-${String(entry.id).padStart(2, "0")}.json`);
+        expect(entry.titleUz.trim()).not.toBe("");
+        expect(entry.titleRu.trim()).not.toBe("");
+      }
+      expect(new Set(index.map((entry) => entry.file)).size).toBe(index.length);
+    });
+
+    test("every existing level file matches its index entry", () => {
+      const byFile = new Map(levels.map(({ name, level }) => [name, level]));
+      for (const entry of index) {
+        const level = byFile.get(entry.file);
+        if (level === undefined) continue; // levels 4-10 arrive in later tasks
+        expect({ file: entry.file, id: level.id, titleUz: level.titleUz, titleRu: level.titleRu }).toEqual({
+          file: entry.file,
+          id: entry.id,
+          titleUz: entry.titleUz,
+          titleRu: entry.titleRu,
+        });
+      }
+      for (const { name } of levels) {
+        expect(index.some((entry) => entry.file === name)).toBe(true);
+      }
+    });
+  });
 });

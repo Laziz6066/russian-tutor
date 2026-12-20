@@ -1,0 +1,164 @@
+{
+  "id": 3,
+  "titleUz": "Raqamlar va pul",
+  "titleRu": "Числа и деньги",
+  "approved": false,
+  "goalUz": "Raqamlarni aytasiz, narxni so'raysiz, so'mdagi javobni tushunasiz va telefon raqamingizni aytasiz.",
+  "lessons": [
+    {
+      "id": "3-1",
+      "titleUz": "0 dan 5 gacha",
+      "items": [
+        { "id": "3-nol", "kind": "word", "ru": "Ноль", "uz": "nol", "tr": "nol" },
+        {
+          "id": "3-odin",
+          "kind": "word",
+          "ru": "Один",
+          "uz": "bir",
+          "tr": "aDIN",
+          "noteUz": "Ayol jinsidagi ot bilan «одна» deyiladi."
+        },
+        {
+          "id": "3-dva",
+          "kind": "word",
+          "ru": "Два",
+          "uz": "ikki",
+          "tr": "dva",
+          "noteUz": "Ayol jinsidagi ot bilan «две» deyiladi."
+        },
+        { "id": "3-tri", "kind": "word", "ru": "Три", "uz": "uch", "tr": "tri" },
+        { "id": "3-chetyre", "kind": "word", "ru": "Четыре", "uz": "to'rt", "tr": "chiTIre" },
+        { "id": "3-pyat", "kind": "word", "ru": "Пять", "uz": "besh", "tr": "pyat" },
+        {
+          "id": "3-nomer",
+          "kind": "word",
+          "ru": "Номер",
+          "uz": "raqam",
+          "tr": "NOmir",
+          "noteUz": "Telefon raqami ham, uy raqami ham «номер»."
+        }
+      ],
+      "sentences": [
+        { "ru": "Это номер три.", "uz": "Bu — uchinchi raqam.", "words": ["Это", "номер", "три"] }
+      ]
+    },
+    {
+      "id": "3-2",
+      "titleUz": "6 dan 10 gacha",
+      "items": [
+        {
+          "id": "3-shest",
+          "kind": "word",
+          "ru": "Шесть",
+          "uz": "olti",
+          "tr": "shest",
+          "noteUz": "Oxiridagi «ь» tovush bermaydi."
+        },
+        { "id": "3-sem", "kind": "word", "ru": "Семь", "uz": "yetti", "tr": "sem" },
+        { "id": "3-vosem", "kind": "word", "ru": "Восемь", "uz": "sakkiz", "tr": "VOsim" },
+        { "id": "3-devyat", "kind": "word", "ru": "Девять", "uz": "to'qqiz", "tr": "DEvit" },
+        { "id": "3-desyat", "kind": "word", "ru": "Десять", "uz": "o'n", "tr": "DEsit" }
+      ],
+      "sentences": [
+        { "ru": "Это номер семь.", "uz": "Bu — yettinchi raqam.", "words": ["Это", "номер", "семь"] }
+      ]
+    },
+    {
+      "id": "3-3",
+      "titleUz": "12 dan 100 gacha",
+      "tipUz": "Katta raqam oldin, kichigi keyin: двадцать пять = 20 + 5 = 25.",
+      "items": [
+        { "id": "3-dvenadcat", "kind": "word", "ru": "Двенадцать", "uz": "o'n ikki", "tr": "dviNAtsat" },
+        {
+          "id": "3-pyatnadcat",
+          "kind": "word",
+          "ru": "Пятнадцать",
+          "uz": "o'n besh",
+          "tr": "pitNAtsat",
+          "noteUz": "«-надцать» — 11 dan 19 gacha bo'lgan raqamlarning oxiri."
+        },
+        { "id": "3-dvadcat", "kind": "word", "ru": "Двадцать", "uz": "yigirma", "tr": "DVAtsat" },
+        { "id": "3-tridcat", "kind": "word", "ru": "Тридцать", "uz": "o'ttiz", "tr": "TRItsat" },
+        { "id": "3-pyatdesyat", "kind": "word", "ru": "Пятьдесят", "uz": "ellik", "tr": "pidiSYAT" },
+        { "id": "3-sto", "kind": "word", "ru": "Сто", "uz": "yuz", "tr": "sto" }
+      ],
+      "sentences": [
+        { "ru": "Двадцать пять.", "uz": "Yigirma besh.", "words": ["Двадцать", "пять"] },
+        { "ru": "Сто двадцать.", "uz": "Yuz yigirma.", "words": ["Сто", "двадцать"] }
+      ]
+    },
+    {
+      "id": "3-4",
+      "titleUz": "Ming va million",
+      "tipUz": "«Тысяча» — ayol jinsidagi ot, shuning uchun «одна тысяча», «две тысячи». Erkak jinsida esa «один», «два»: один сум, два сума.",
+      "items": [
+        { "id": "3-tysyacha", "kind": "word", "ru": "Тысяча", "uz": "ming", "tr": "TIsicha" },
+        {
+          "id": "3-dve-tysyachi",
+          "kind": "phrase",
+          "ru": "Две тысячи",
+          "uz": "ikki ming",
+          "tr": "dve TIsichi",
+          "noteUz": "2, 3, 4 dan keyin «тысячи» aytiladi."
+        },
+        {
+          "id": "3-desyat-tysyach",
+          "kind": "phrase",
+          "ru": "Десять тысяч",
+          "uz": "o'n ming",
+          "tr": "DEsit TIsich",
+          "noteUz": "5 dan boshlab «тысяч» aytiladi."
+        },
+        { "id": "3-sto-tysyach", "kind": "phrase", "ru": "Сто тысяч", "uz": "yuz ming", "tr": "sto TIsich" },
+        { "id": "3-million", "kind": "word", "ru": "Миллион", "uz": "million", "tr": "miliON" }
+      ],
+      "sentences": [
+        { "ru": "Пятнадцать тысяч.", "uz": "O'n besh ming.", "words": ["Пятнадцать", "тысяч"] },
+        { "ru": "Двадцать пять тысяч.", "uz": "Yigirma besh ming.", "words": ["Двадцать", "пять", "тысяч"] }
+      ]
+    },
+    {
+      "id": "3-5",
+      "titleUz": "So'mda narx",
+      "tipUz": "Bitta narsa uchun «Сколько стоит?», bir nechta narsa uchun «Сколько стоят?» deyiladi.",
+      "items": [
+        {
+          "id": "3-sum",
+          "kind": "word",
+          "ru": "Сум",
+          "uz": "so'm",
+          "tr": "sum",
+          "noteUz": "один сум, два сума, пять сумов."
+        },
+        { "id": "3-skolko-stoit", "kind": "phrase", "ru": "Сколько стоит?", "uz": "Qancha turadi?", "tr": "SKOLka STOit" },
+        { "id": "3-dorogo", "kind": "word", "ru": "Дорого", "uz": "qimmat", "tr": "DOraga" },
+        { "id": "3-deshevo", "kind": "word", "ru": "Дёшево", "uz": "arzon", "tr": "DYOshiva" }
+      ],
+      "sentences": [
+        {
+          "ru": "Это стоит десять тысяч сумов.",
+          "uz": "Bu o'n ming so'm turadi.",
+          "words": ["Это", "стоит", "десять", "тысяч", "сумов"]
+        },
+        { "ru": "Сколько это стоит?", "uz": "Bu qancha turadi?", "words": ["Сколько", "это", "стоит"] }
+      ]
+    },
+    {
+      "id": "3-6",
+      "titleUz": "Telefon raqami",
+      "items": [
+        { "id": "3-nomer-telefona", "kind": "phrase", "ru": "Номер телефона", "uz": "telefon raqami", "tr": "NOmir tiliFOna" },
+        { "id": "3-kakoy-u-vas-nomer", "kind": "phrase", "ru": "Какой у вас номер?", "uz": "Raqamingiz qanday?", "tr": "kaKOY u vas NOmir" },
+        { "id": "3-moy-nomer", "kind": "phrase", "ru": "Мой номер", "uz": "Mening raqamim", "tr": "moy NOmir" }
+      ],
+      "sentences": [
+        { "ru": "Какой у вас номер телефона?", "uz": "Telefon raqamingiz qanday?", "words": ["Какой", "у", "вас", "номер", "телефона"] },
+        {
+          "ru": "Мой номер девять восемь семь.",
+          "uz": "Mening raqamim to'qqiz, sakkiz, yetti.",
+          "words": ["Мой", "номер", "девять", "восемь", "семь"]
+        }
+      ]
+    }
+  ]
+}

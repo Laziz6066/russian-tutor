@@ -1,0 +1,452 @@
+{
+  "id": 1,
+  "titleUz": "Alifbo",
+  "titleRu": "Алфавит",
+  "approved": false,
+  "goalUz": "Rus alifbosining barcha harflarini taniysiz va oddiy so'zlarni bo'g'inlab o'qiy olasiz.",
+  "lessons": [
+    {
+      "id": "1-1",
+      "titleUz": "Tanish harflar",
+      "tipUz": "Bu harflar lotin harflariga o'xshaydi va xuddi shunday o'qiladi.",
+      "items": [
+        {
+          "id": "1-a",
+          "kind": "letter",
+          "ru": "А а",
+          "uz": "A harfi",
+          "tr": "a",
+          "sound": "a",
+          "noteUz": "Lotincha «A» kabi: «a».",
+          "example": { "ru": "там", "uz": "u yerda", "tr": "tam" }
+        },
+        {
+          "id": "1-k",
+          "kind": "letter",
+          "ru": "К к",
+          "uz": "K harfi",
+          "tr": "k",
+          "sound": "k",
+          "noteUz": "Lotincha «K» kabi: «k» (kitob). «q» emas!",
+          "example": { "ru": "кот", "uz": "mushuk", "tr": "kot" }
+        },
+        {
+          "id": "1-m",
+          "kind": "letter",
+          "ru": "М м",
+          "uz": "M harfi",
+          "tr": "m",
+          "sound": "m",
+          "noteUz": "Lotincha «M» kabi: «m».",
+          "example": { "ru": "мама", "uz": "ona", "tr": "MAma" }
+        },
+        {
+          "id": "1-o",
+          "kind": "letter",
+          "ru": "О о",
+          "uz": "O harfi",
+          "tr": "o",
+          "sound": "o",
+          "noteUz": "Lotincha «O» kabi: «o». Urg'usiz bo'lsa, «a» ga yaqin o'qiladi.",
+          "example": { "ru": "кто", "uz": "kim", "tr": "kto" }
+        },
+        {
+          "id": "1-t",
+          "kind": "letter",
+          "ru": "Т т",
+          "uz": "T harfi",
+          "tr": "t",
+          "sound": "t",
+          "noteUz": "Lotincha «T» kabi: «t».",
+          "example": { "ru": "такси", "uz": "taksi", "tr": "takSI" }
+        }
+      ],
+      "sentences": []
+    },
+    {
+      "id": "1-2",
+      "titleUz": "Aldamchi harflar",
+      "tipUz": "Bu harflar lotin harflariga o'xshaydi, lekin ko'pi boshqa tovush beradi. Ko'zingizga emas, tovushga ishoning.",
+      "items": [
+        {
+          "id": "1-v",
+          "kind": "letter",
+          "ru": "В в",
+          "uz": "V harfi",
+          "tr": "v",
+          "sound": "v",
+          "noteUz": "Lotincha «B» ga o'xshaydi, lekin «v» deb o'qiladi («b» emas!). «b» uchun boshqa harf bor: «Б».",
+          "example": { "ru": "вода", "uz": "suv", "tr": "vaDA" }
+        },
+        {
+          "id": "1-n",
+          "kind": "letter",
+          "ru": "Н н",
+          "uz": "N harfi",
+          "tr": "n",
+          "sound": "n",
+          "noteUz": "Lotincha «H» ga o'xshaydi, lekin «n» deb o'qiladi («h» emas!).",
+          "example": { "ru": "нос", "uz": "burun", "tr": "nos" }
+        },
+        {
+          "id": "1-r",
+          "kind": "letter",
+          "ru": "Р р",
+          "uz": "R harfi",
+          "tr": "r",
+          "sound": "r",
+          "noteUz": "Lotincha «P» ga o'xshaydi, lekin «r» deb o'qiladi («p» emas!).",
+          "example": { "ru": "работа", "uz": "ish", "tr": "raBOta" }
+        },
+        {
+          "id": "1-s",
+          "kind": "letter",
+          "ru": "С с",
+          "uz": "S harfi",
+          "tr": "s",
+          "sound": "s",
+          "noteUz": "Lotincha «C» ga o'xshaydi, lekin «s» deb o'qiladi («k» yoki «ts» emas!).",
+          "example": { "ru": "сок", "uz": "sharbat", "tr": "sok" }
+        },
+        {
+          "id": "1-u",
+          "kind": "letter",
+          "ru": "У у",
+          "uz": "U harfi",
+          "tr": "u",
+          "sound": "u",
+          "noteUz": "Lotincha «Y» ga o'xshaydi, lekin «u» deb o'qiladi («y» emas!).",
+          "example": { "ru": "утро", "uz": "ertalab", "tr": "Utra" }
+        },
+        {
+          "id": "1-kh",
+          "kind": "letter",
+          "ru": "Х х",
+          "uz": "X harfi",
+          "tr": "x",
+          "sound": "x",
+          "noteUz": "Lotincha «X» ga o'xshaydi va o'zbekcha «x» (xona) kabi o'qiladi. «ks» emas!",
+          "example": { "ru": "хорошо", "uz": "yaxshi", "tr": "xaraSHO" }
+        },
+        {
+          "id": "1-ye",
+          "kind": "letter",
+          "ru": "Е е",
+          "uz": "E harfi",
+          "tr": "ye",
+          "sound": "ye / e",
+          "noteUz": "So'z boshida va unlidan keyin «ye», undoshdan keyin «e» deb o'qiladi: есть — yest, нет — net.",
+          "example": { "ru": "есть", "uz": "bor", "tr": "yest" }
+        }
+      ],
+      "sentences": []
+    },
+    {
+      "id": "1-3",
+      "titleUz": "Tanish tovushlar, yangi harflar",
+      "tipUz": "Bu harflarning shakli yangi, lekin tovushi o'zbekchadagi kabi.",
+      "items": [
+        {
+          "id": "1-b",
+          "kind": "letter",
+          "ru": "Б б",
+          "uz": "B harfi",
+          "tr": "b",
+          "sound": "b",
+          "noteUz": "O'zbekcha «b» kabi o'qiladi.",
+          "example": { "ru": "банк", "uz": "bank", "tr": "bank" }
+        },
+        {
+          "id": "1-g",
+          "kind": "letter",
+          "ru": "Г г",
+          "uz": "G harfi",
+          "tr": "g",
+          "sound": "g",
+          "noteUz": "O'zbekcha «g» (gul) kabi o'qiladi. «g'» emas!",
+          "example": { "ru": "где", "uz": "qayerda", "tr": "gde" }
+        },
+        {
+          "id": "1-d",
+          "kind": "letter",
+          "ru": "Д д",
+          "uz": "D harfi",
+          "tr": "d",
+          "sound": "d",
+          "noteUz": "O'zbekcha «d» kabi o'qiladi.",
+          "example": { "ru": "дом", "uz": "uy", "tr": "dom" }
+        },
+        {
+          "id": "1-z",
+          "kind": "letter",
+          "ru": "З з",
+          "uz": "Z harfi",
+          "tr": "z",
+          "sound": "z",
+          "noteUz": "O'zbekcha «z» kabi o'qiladi.",
+          "example": { "ru": "зима", "uz": "qish", "tr": "ziMA" }
+        },
+        {
+          "id": "1-i",
+          "kind": "letter",
+          "ru": "И и",
+          "uz": "I harfi",
+          "tr": "i",
+          "sound": "i",
+          "noteUz": "O'zbekcha «i» kabi o'qiladi. Shakli teskari «N» ga o'xshaydi.",
+          "example": { "ru": "игра", "uz": "o'yin", "tr": "igRA" }
+        },
+        {
+          "id": "1-l",
+          "kind": "letter",
+          "ru": "Л л",
+          "uz": "L harfi",
+          "tr": "l",
+          "sound": "l",
+          "noteUz": "O'zbekcha «l» kabi o'qiladi.",
+          "example": { "ru": "лимон", "uz": "limon", "tr": "limON" }
+        },
+        {
+          "id": "1-p",
+          "kind": "letter",
+          "ru": "П п",
+          "uz": "P harfi",
+          "tr": "p",
+          "sound": "p",
+          "noteUz": "O'zbekcha «p» kabi o'qiladi. Lotincha «P» esa rus tilida «Р» (r) edi.",
+          "example": { "ru": "паспорт", "uz": "pasport", "tr": "PASpart" }
+        },
+        {
+          "id": "1-f",
+          "kind": "letter",
+          "ru": "Ф ф",
+          "uz": "F harfi",
+          "tr": "f",
+          "sound": "f",
+          "noteUz": "O'zbekcha «f» kabi o'qiladi.",
+          "example": { "ru": "фото", "uz": "surat", "tr": "FOta" }
+        }
+      ],
+      "sentences": []
+    },
+    {
+      "id": "1-4",
+      "titleUz": "Sh, ch, j va ts",
+      "tipUz": "«Ш» va «Щ» ikkalasi ham «sh», lekin «Щ» uzunroq va yumshoqroq aytiladi.",
+      "items": [
+        {
+          "id": "1-zh",
+          "kind": "letter",
+          "ru": "Ж ж",
+          "uz": "J harfi",
+          "tr": "j",
+          "sound": "j",
+          "noteUz": "O'zbekcha «j» (jurnal) ga yaqin, lekin «d» qo'shmasdan: «dj» emas, «zh».",
+          "example": { "ru": "журнал", "uz": "jurnal", "tr": "jurNAL" }
+        },
+        {
+          "id": "1-sh",
+          "kind": "letter",
+          "ru": "Ш ш",
+          "uz": "Sh harfi",
+          "tr": "sh",
+          "sound": "sh",
+          "noteUz": "O'zbekcha «sh» (shahar) kabi o'qiladi.",
+          "example": { "ru": "школа", "uz": "maktab", "tr": "SHKOla" }
+        },
+        {
+          "id": "1-shch",
+          "kind": "letter",
+          "ru": "Щ щ",
+          "uz": "Uzun sh harfi",
+          "tr": "sh",
+          "sound": "sh (yumshoq, uzun)",
+          "noteUz": "O'zbek tilida bunday tovush yo'q. Uzun va yumshoq «sh» — «shsh» kabi aytiladi.",
+          "example": { "ru": "ещё", "uz": "yana", "tr": "yeSHSHO" }
+        },
+        {
+          "id": "1-ts",
+          "kind": "letter",
+          "ru": "Ц ц",
+          "uz": "Ts harfi",
+          "tr": "ts",
+          "sound": "ts",
+          "noteUz": "O'zbek tilida bunday harf yo'q. «t» va «s» ni ajratmay, bitta tovush qilib ayting: «ts».",
+          "example": { "ru": "центр", "uz": "markaz", "tr": "tsentr" }
+        },
+        {
+          "id": "1-ch",
+          "kind": "letter",
+          "ru": "Ч ч",
+          "uz": "Ch harfi",
+          "tr": "ch",
+          "sound": "ch",
+          "noteUz": "O'zbekcha «ch» (choy) kabi o'qiladi.",
+          "example": { "ru": "чай", "uz": "choy", "tr": "chay" }
+        },
+        {
+          "id": "1-y-short",
+          "kind": "letter",
+          "ru": "Й й",
+          "uz": "Qisqa i harfi",
+          "tr": "y",
+          "sound": "y",
+          "noteUz": "O'zbekcha «y» (yo'q) kabi o'qiladi. Faqat unlidan keyin keladi: мой — moy.",
+          "example": { "ru": "мой", "uz": "mening", "tr": "moy" }
+        }
+      ],
+      "sentences": []
+    },
+    {
+      "id": "1-5",
+      "titleUz": "Maxsus harflar",
+      "tipUz": "«Е», «Ё», «Ю», «Я» undoshdan keyin kelsa, shu undoshni yumshatadi: «ня» — «nya».",
+      "items": [
+        {
+          "id": "1-y",
+          "kind": "letter",
+          "ru": "Ы ы",
+          "uz": "Qalin i harfi",
+          "tr": "i",
+          "sound": "i (qalin)",
+          "noteUz": "O'zbek tilida bunday tovush yo'q. «i» ni tilni orqaga tortib, qalin qilib ayting: «мы».",
+          "example": { "ru": "мы", "uz": "biz", "tr": "mi" }
+        },
+        {
+          "id": "1-e",
+          "kind": "letter",
+          "ru": "Э э",
+          "uz": "E harfi (qattiq)",
+          "tr": "e",
+          "sound": "e",
+          "noteUz": "O'zbekcha «e» (eshik) kabi o'qiladi. «Е» harfi bilan adashtirmang.",
+          "example": { "ru": "это", "uz": "bu", "tr": "Eta" }
+        },
+        {
+          "id": "1-yu",
+          "kind": "letter",
+          "ru": "Ю ю",
+          "uz": "Yu harfi",
+          "tr": "yu",
+          "sound": "yu",
+          "noteUz": "«yu» deb o'qiladi. Undoshdan keyin undoshni yumshatadi: «меню» — «nyu».",
+          "example": { "ru": "меню", "uz": "menyu", "tr": "miNYU" }
+        },
+        {
+          "id": "1-ya",
+          "kind": "letter",
+          "ru": "Я я",
+          "uz": "Ya harfi",
+          "tr": "ya",
+          "sound": "ya",
+          "noteUz": "«ya» deb o'qiladi. «Я» — shuningdek «men» degani.",
+          "example": { "ru": "яблоко", "uz": "olma", "tr": "YAblaka" }
+        },
+        {
+          "id": "1-yo",
+          "kind": "letter",
+          "ru": "Ё ё",
+          "uz": "Yo harfi",
+          "tr": "yo",
+          "sound": "yo",
+          "noteUz": "Har doim urg'uli, «yo» deb o'qiladi. Matnlarda ko'pincha nuqtasiz «е» yoziladi.",
+          "example": { "ru": "ёлка", "uz": "archa", "tr": "YOLka" }
+        },
+        {
+          "id": "1-hard-sign",
+          "kind": "letter",
+          "ru": "Ъ ъ",
+          "uz": "Qattiq belgi",
+          "tr": "(tovushsiz)",
+          "sound": "ajratish belgisi",
+          "noteUz": "Tovush bermaydi: undosh va unlini ajratadi, tutuq belgisi kabi (ob'yekt).",
+          "example": { "ru": "объект", "uz": "ob'yekt", "tr": "abYEKT" }
+        },
+        {
+          "id": "1-soft-sign",
+          "kind": "letter",
+          "ru": "Ь ь",
+          "uz": "Yumshatish belgisi",
+          "tr": "(tovushsiz)",
+          "sound": "yumshatish belgisi",
+          "noteUz": "Tovush bermaydi: oldingi undoshni yumshoq qiladi: «день».",
+          "example": { "ru": "день", "uz": "kun", "tr": "den" }
+        }
+      ],
+      "sentences": []
+    },
+    {
+      "id": "1-6",
+      "titleUz": "Bo'g'inlar va birinchi so'zlar",
+      "tipUz": "Katta harflar urg'uli bo'g'inni ko'rsatadi. Urg'usiz «о» «a» kabi o'qiladi: «вода» — «vaDA».",
+      "items": [
+        {
+          "id": "1-mama",
+          "kind": "word",
+          "ru": "Мама",
+          "uz": "ona",
+          "tr": "MAma",
+          "noteUz": "Bo'g'inlarga bo'ling: ма-ма. Urg'u birinchi bo'g'inda."
+        },
+        {
+          "id": "1-papa",
+          "kind": "word",
+          "ru": "Папа",
+          "uz": "ota",
+          "tr": "PApa",
+          "noteUz": "Bo'g'inlarga bo'ling: па-па. Urg'u birinchi bo'g'inda."
+        },
+        {
+          "id": "1-dom",
+          "kind": "word",
+          "ru": "Дом",
+          "uz": "uy",
+          "tr": "dom"
+        },
+        {
+          "id": "1-da",
+          "kind": "word",
+          "ru": "Да",
+          "uz": "ha",
+          "tr": "da"
+        },
+        {
+          "id": "1-net",
+          "kind": "word",
+          "ru": "Нет",
+          "uz": "yo'q",
+          "tr": "net",
+          "noteUz": "Undoshdan keyingi «е» — «e» deb o'qiladi: net."
+        },
+        {
+          "id": "1-chay",
+          "kind": "word",
+          "ru": "Чай",
+          "uz": "choy",
+          "tr": "chay",
+          "noteUz": "«Й» unlidan keyin keladi: chay."
+        },
+        {
+          "id": "1-voda",
+          "kind": "word",
+          "ru": "Вода",
+          "uz": "suv",
+          "tr": "vaDA",
+          "noteUz": "во-да. Urg'u ikkinchi bo'g'inda, shuning uchun birinchi «о» — «a»."
+        },
+        {
+          "id": "1-eto",
+          "kind": "word",
+          "ru": "Это",
+          "uz": "bu",
+          "tr": "Eta",
+          "noteUz": "Э-то. Urg'u birinchi bo'g'inda, oxirgi «о» — «a»."
+        }
+      ],
+      "sentences": [
+        { "ru": "Это мама.", "uz": "Bu — ona.", "words": ["Это", "мама"] },
+        { "ru": "Это дом.", "uz": "Bu — uy.", "words": ["Это", "дом"] }
+      ]
+    }
+  ]
+}

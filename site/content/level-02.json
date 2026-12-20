@@ -1,0 +1,267 @@
+{
+  "id": 2,
+  "titleUz": "Tanishuv",
+  "titleRu": "Знакомство",
+  "approved": false,
+  "goalUz": "Salomlashasiz, o'zingizni tanishtirasiz va «вы» bilan «ты» ni to'g'ri ishlatasiz.",
+  "lessons": [
+    {
+      "id": "2-1",
+      "titleUz": "Salomlashish",
+      "tipUz": "«Здравствуйте» — hamma bilan, «Привет» — faqat do'stlar bilan.",
+      "items": [
+        {
+          "id": "2-zdravstvuyte",
+          "kind": "word",
+          "ru": "Здравствуйте",
+          "uz": "Assalomu alaykum",
+          "tr": "ZDRAstvuyte",
+          "noteUz": "Rasmiy salom: kattalar, notanishlar va mijozlar bilan."
+        },
+        {
+          "id": "2-privet",
+          "kind": "word",
+          "ru": "Привет",
+          "uz": "salom",
+          "tr": "priVET",
+          "noteUz": "Norasmiy salom: do'stlar bilan."
+        },
+        {
+          "id": "2-dobroe-utro",
+          "kind": "phrase",
+          "ru": "Доброе утро",
+          "uz": "Xayrli tong",
+          "tr": "DOBraye Utra",
+          "noteUz": "Ertalab aytiladi."
+        },
+        {
+          "id": "2-dobryy-den",
+          "kind": "phrase",
+          "ru": "Добрый день",
+          "uz": "Xayrli kun",
+          "tr": "DOBriy den",
+          "noteUz": "Kunduzi aytiladi."
+        },
+        {
+          "id": "2-dobryy-vecher",
+          "kind": "phrase",
+          "ru": "Добрый вечер",
+          "uz": "Xayrli kech",
+          "tr": "DOBriy VEcher",
+          "noteUz": "Kechqurun aytiladi."
+        },
+        {
+          "id": "2-do-svidaniya",
+          "kind": "phrase",
+          "ru": "До свидания",
+          "uz": "Ko'rishguncha",
+          "tr": "da sviDAniya",
+          "noteUz": "Rasmiy xayrlashuv."
+        },
+        {
+          "id": "2-poka",
+          "kind": "word",
+          "ru": "Пока",
+          "uz": "xayr",
+          "tr": "paKA",
+          "noteUz": "Norasmiy xayrlashuv: do'stlar bilan."
+        }
+      ],
+      "sentences": [
+        { "ru": "Доброе утро, Мадина.", "uz": "Xayrli tong, Madina.", "words": ["Доброе", "утро,", "Мадина"] }
+      ]
+    },
+    {
+      "id": "2-2",
+      "titleUz": "Ismingiz nima?",
+      "tipUz": "«Меня зовут» — «mening ismim». Ismni o'zgartirmay, oxiriga qo'yasiz: Меня зовут Мадина.",
+      "items": [
+        {
+          "id": "2-menya-zovut",
+          "kind": "phrase",
+          "ru": "Меня зовут…",
+          "uz": "Mening ismim…",
+          "tr": "miNYA zaVUT",
+          "noteUz": "So'zma-so'z: «meni … deb chaqirishadi»."
+        },
+        {
+          "id": "2-kak-vas-zovut",
+          "kind": "phrase",
+          "ru": "Как вас зовут?",
+          "uz": "Ismingiz nima?",
+          "tr": "kak vas zaVUT",
+          "noteUz": "Rasmiy savol: «вас» — «sizni»."
+        },
+        {
+          "id": "2-kak-tebya-zovut",
+          "kind": "phrase",
+          "ru": "Как тебя зовут?",
+          "uz": "Isming nima?",
+          "tr": "kak tiBYA zaVUT",
+          "noteUz": "Norasmiy savol: «тебя» — «seni»."
+        },
+        {
+          "id": "2-ochen-priyatno",
+          "kind": "phrase",
+          "ru": "Очень приятно",
+          "uz": "Tanishganimdan xursandman",
+          "tr": "Ochin priYATna",
+          "noteUz": "Tanishganda aytiladi."
+        }
+      ],
+      "sentences": [
+        { "ru": "Меня зовут Мадина.", "uz": "Mening ismim Madina.", "words": ["Меня", "зовут", "Мадина"] },
+        { "ru": "Очень приятно, Мадина.", "uz": "Tanishganimdan xursandman, Madina.", "words": ["Очень", "приятно,", "Мадина"] }
+      ]
+    },
+    {
+      "id": "2-3",
+      "titleUz": "Odob so'zlari",
+      "tipUz": "«Не» fe'l oldiga qo'yilib inkor yasaydi: понимаю — tushunaman, не понимаю — tushunmayman.",
+      "items": [
+        {
+          "id": "2-spasibo",
+          "kind": "word",
+          "ru": "Спасибо",
+          "uz": "rahmat",
+          "tr": "spaSIba"
+        },
+        {
+          "id": "2-pozhaluysta",
+          "kind": "word",
+          "ru": "Пожалуйста",
+          "uz": "iltimos",
+          "tr": "paJAlusta",
+          "noteUz": "«Rahmat»ga javob sifatida ham aytiladi, «arzimaydi» ma'nosida."
+        },
+        {
+          "id": "2-izvinite",
+          "kind": "word",
+          "ru": "Извините",
+          "uz": "kechirasiz",
+          "tr": "izviNIte"
+        },
+        {
+          "id": "2-povtorite",
+          "kind": "phrase",
+          "ru": "Повторите, пожалуйста",
+          "uz": "Iltimos, takrorlang",
+          "tr": "paftaRIte paJAlusta"
+        },
+        {
+          "id": "2-ne-ponimayu",
+          "kind": "phrase",
+          "ru": "Я не понимаю",
+          "uz": "Men tushunmayman",
+          "tr": "ya ne paniMAyu"
+        }
+      ],
+      "sentences": [
+        { "ru": "Извините, я не понимаю.", "uz": "Kechirasiz, men tushunmayman.", "words": ["Извините,", "я", "не", "понимаю"] },
+        { "ru": "Спасибо, до свидания.", "uz": "Rahmat, ko'rishguncha.", "words": ["Спасибо,", "до", "свидания"] }
+      ]
+    },
+    {
+      "id": "2-4",
+      "titleUz": "«Вы» va «ты»",
+      "tipUz": "Katta yoshdagilar, notanishlar va mijozlar bilan «вы» deng. «Ты» — faqat yaqin do'stlar uchun.",
+      "items": [
+        {
+          "id": "2-vy",
+          "kind": "word",
+          "ru": "Вы",
+          "uz": "siz",
+          "tr": "vi",
+          "noteUz": "Kattalar, notanishlar va mijozlar bilan. «Sizlar» ma'nosida ham ishlatiladi."
+        },
+        {
+          "id": "2-ty",
+          "kind": "word",
+          "ru": "Ты",
+          "uz": "sen",
+          "tr": "ti",
+          "noteUz": "Do'stlar, tengdoshlar va bolalar bilan. Rasmiy joyda ishlatmang."
+        },
+        {
+          "id": "2-kak-dela",
+          "kind": "phrase",
+          "ru": "Как дела?",
+          "uz": "Ishlar qalay?",
+          "tr": "kak diLA"
+        },
+        {
+          "id": "2-horosho",
+          "kind": "word",
+          "ru": "Хорошо",
+          "uz": "yaxshi",
+          "tr": "xaraSHO"
+        },
+        {
+          "id": "2-a-vy",
+          "kind": "phrase",
+          "ru": "А вы?",
+          "uz": "Siz-chi?",
+          "tr": "a vi",
+          "noteUz": "Javob berib, savolni qaytarish uchun."
+        }
+      ],
+      "sentences": [
+        { "ru": "Привет, как дела?", "uz": "Salom, ishlar qalay?", "words": ["Привет,", "как", "дела"] },
+        { "ru": "Хорошо, спасибо, а вы?", "uz": "Yaxshi, rahmat, siz-chi?", "words": ["Хорошо,", "спасибо,", "а", "вы"] }
+      ]
+    },
+    {
+      "id": "2-5",
+      "titleUz": "Qayerdansiz?",
+      "tipUz": "«Toshkentda» — в Ташкенте (+е), «Toshkentdan» — из Ташкента (+а). Rus tilida so'z oxiri o'zgaradi — bu kelishik.",
+      "items": [
+        {
+          "id": "2-otkuda-vy",
+          "kind": "phrase",
+          "ru": "Откуда вы?",
+          "uz": "Siz qayerdansiz?",
+          "tr": "atKUda vi"
+        },
+        {
+          "id": "2-ya-iz-tashkenta",
+          "kind": "phrase",
+          "ru": "Я из Ташкента",
+          "uz": "Men Toshkentdanman",
+          "tr": "ya is tashKENta"
+        },
+        {
+          "id": "2-ya-zhivu-v-tashkente",
+          "kind": "phrase",
+          "ru": "Я живу в Ташкенте",
+          "uz": "Men Toshkentda yashayman",
+          "tr": "ya jiVU f tashKENte"
+        },
+        {
+          "id": "2-gde-vy-zhivyote",
+          "kind": "phrase",
+          "ru": "Где вы живёте?",
+          "uz": "Qayerda yashaysiz?",
+          "tr": "gde vi jiVYOte"
+        },
+        {
+          "id": "2-vy-govorite",
+          "kind": "phrase",
+          "ru": "Вы говорите по-русски?",
+          "uz": "Siz ruscha gapirasizmi?",
+          "tr": "vi gavaRIte pa RUSski"
+        },
+        {
+          "id": "2-ya-nemnogo-govoryu",
+          "kind": "phrase",
+          "ru": "Я немного говорю по-русски",
+          "uz": "Men ozgina ruscha gapiraman",
+          "tr": "ya niMNOga gavaRYU pa RUSski"
+        }
+      ],
+      "sentences": [
+        { "ru": "Вы из Ташкента?", "uz": "Siz Toshkentdansizmi?", "words": ["Вы", "из", "Ташкента"] },
+        { "ru": "Я не из Ташкента.", "uz": "Men Toshkentdan emasman.", "words": ["Я", "не", "из", "Ташкента"] }
+      ]
+    }
+  ]
+}
