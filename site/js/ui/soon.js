@@ -14,12 +14,12 @@ export function soon(titleUz) {
       return h(
         "div",
         { class: "screen soon" },
-        topBar("soon", titleUz, { label: "Xaritaga qaytish", onClick: () => app.go("map") }),
+        topBar("soon", titleUz, { label: "Xaritaga qaytish", onClick: () => app.back() }),
         h(
           "main",
           { class: "soon__body" },
           h("div", { class: "card soon__card" }, h("h2", { class: "step-title" }, "Tez orada"), h("p", { class: "lead" }, "Bu bo'lim hali tayyor emas.")),
-          h("button", { class: "btn btn--primary", type: "button", onclick: () => app.go("map") }, "Xaritaga qaytish"),
+          h("button", { class: "btn btn--primary", type: "button", onclick: () => app.back() }, "Xaritaga qaytish"),
         ),
       );
     },

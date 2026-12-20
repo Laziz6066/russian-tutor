@@ -41,7 +41,7 @@ function hero(app, params) {
   return band(
     "onb",
     fromSettings
-      ? h("button", { class: "back-link", type: "button", onclick: () => app.go("settings", {}, { replace: true }) }, "‹ Sozlamalar")
+      ? h("button", { class: "back-link", type: "button", onclick: () => app.back("settings") }, "‹ Sozlamalar")
       : null,
     h(
       "div",
@@ -77,6 +77,9 @@ function installStep(next) {
  * status.voice: "checking" until the phone answers, then "yes" or "no".
  * status.played: the learner pressed "Tinglash". status.answer: "no" when
  * she said she heard nothing.
+ *
+ * The phone's voice list can be empty or late even when it speaks Russian, so
+ * "Tinglash" and "Eshitdingizmi?" never depend on it: her ear decides.
  */
 function voiceStep(app, params) {
   const view = h("div", { class: "voice" });
@@ -90,15 +93,11 @@ function voiceStep(app, params) {
     listen: () => {
       speak(TEST_PHRASE);
       update({ played: true, answer: null });
+      check(); // she may have just installed a voice
     },
     heard: () => finishOnboarding(app, params, true),
     notHeard: () => update({ answer: "no" }),
     later: () => finishOnboarding(app, params, false),
-    again: () => {
-      speak(TEST_PHRASE);
-      update({ voice: "checking", played: true, answer: null });
-      check();
-    },
   };
   update({});
   check();
@@ -107,18 +106,24 @@ function voiceStep(app, params) {
 
 function voiceView(status, actions) {
   const missing = status.voice === "no" || status.answer === "no";
+  const listen = h(
+    "button",
+    { class: `btn btn--${missing ? "primary" : "accent btn--big"}`, type: "button", onclick: actions.listen },
+    speakerIcon(24),
+    missing ? "Qayta tinglash" : "Tinglash",
+  );
   const parts = [h("h2", { class: "step-title" }, "Ovozni tekshiramiz")];
-  if (!missing) {
+  if (missing) {
+    parts.push(missingVoiceCard(), listen);
+  } else {
     parts.push(
       h("p", { class: "lead" }, "Rus so'zlarini telefon ovozi aytib beradi. «Tinglash» tugmasini bosing."),
-      h("button", { class: "btn btn--accent btn--big", type: "button", onclick: actions.listen }, speakerIcon(24), "Tinglash"),
+      listen,
       h("p", { class: "note" }, "Telefon ovozini balandroq qiling va «Ovozsiz» rejimini o'chiring."),
     );
   }
-  if (status.played && !missing) parts.push(question(actions));
-  if (missing) {
-    parts.push(missingVoiceCard(), btn("Qayta tinglash", "primary", actions.again), btn("Keyinroq sozlayman", "ghost", actions.later));
-  }
+  if (status.played && status.answer !== "no") parts.push(question(actions));
+  if (missing) parts.push(btn("Keyinroq sozlayman", "ghost", actions.later));
   return parts;
 }
 
@@ -152,5 +157,6 @@ function missingVoiceCard() {
 function finishOnboarding(app, params, voiceOk) {
   const { settings } = app.state;
   app.setState({ ...app.state, settings: { ...settings, onboarded: true, voiceOk } });
-  app.go(params.back === "settings" ? "settings" : "map", {}, { replace: true });
+  if (params.back === "settings") app.back("settings");
+  else app.go("map", {}, { replace: true });
 }
