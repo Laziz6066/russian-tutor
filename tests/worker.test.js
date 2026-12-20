@@ -482,6 +482,27 @@ describe("successful request", () => {
     expect(sent.messages).toEqual([{ role: "user", content: "salom" }]);
   });
 
+  test("a client that goes away cancels the upstream stream", async () => {
+    const cancelled = vi.fn();
+    fetchMock.mockImplementation(
+      async () =>
+        new Response(
+          new ReadableStream({
+            start(controller) {
+              controller.enqueue(new TextEncoder().encode(SSE));
+            },
+            cancel: cancelled,
+          }),
+          { status: 200, headers: { "content-type": "text/event-stream" } },
+        ),
+    );
+    const res = await chat(validBody());
+    expect(res.status).toBe(200);
+    expect(cancelled).not.toHaveBeenCalled();
+    await res.body.cancel("client went away");
+    expect(cancelled).toHaveBeenCalledTimes(1);
+  });
+
   test("the answer is the upstream event stream as it is, with CORS", async () => {
     const res = await chat(validBody({}), { origin: OTHER_ORIGIN });
     expect(res.status).toBe(200);
@@ -588,6 +609,25 @@ describe("upstream failures", () => {
     expect(res.headers.get("access-control-allow-origin")).toBe(ORIGIN);
     expect(loggedText()).toContain(String(status));
     expect(loggedText()).not.toContain(API_KEY);
+  });
+
+  test("the body of a non-2xx upstream answer is cancelled, not left open", async () => {
+    const cancelled = vi.fn();
+    fetchMock.mockImplementation(
+      async () =>
+        new Response(
+          new ReadableStream({
+            start(controller) {
+              controller.enqueue(new TextEncoder().encode("upstream error detail"));
+            },
+            cancel: cancelled,
+          }),
+          { status: 529 },
+        ),
+    );
+    const res = await chat(validBody());
+    expect(res.status).toBe(502);
+    expect(cancelled).toHaveBeenCalledTimes(1);
   });
 
   test("a thrown fetch becomes 502 upstream", async () => {
