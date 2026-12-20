@@ -180,4 +180,59 @@ describe("listenToPhysicalKeys", () => {
     expect(first).not.toHaveBeenCalled();
     expect(second).toHaveBeenCalledOnce();
   });
+
+  describe("when a control has the keyboard focus", () => {
+    const pressOn = (target, key, init = {}) => {
+      const event = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true, ...init });
+      target.dispatchEvent(event);
+      return event;
+    };
+    const withButton = () => {
+      const element = owner();
+      const exit = document.createElement("button");
+      exit.textContent = "Chiqish";
+      document.body.append(exit);
+      return { element, exit };
+    };
+
+    test("Enter and Space on another button belong to that button: not passed on, not cancelled", () => {
+      const onKey = vi.fn(() => true);
+      const { element, exit } = withButton();
+      listenToPhysicalKeys(element, onKey);
+      expect(pressOn(exit, "Enter").defaultPrevented).toBe(false);
+      expect(pressOn(exit, " ").defaultPrevented).toBe(false);
+      expect(onKey).not.toHaveBeenCalled();
+    });
+
+    test("letters and Backspace still type while a button has focus", () => {
+      const onKey = vi.fn(() => true);
+      const { element, exit } = withButton();
+      listenToPhysicalKeys(element, onKey);
+      for (const key of ["в", "Backspace"]) pressOn(exit, key);
+      expect(onKey.mock.calls.map(([key]) => key)).toEqual(["в", "Backspace"]);
+    });
+
+    test("Enter and Space on an on-screen key still go to the exercise (it has focus after a mouse click)", () => {
+      const onKey = vi.fn(() => true);
+      const element = owner();
+      const keyboard = createCyrillicKeyboard(() => {});
+      element.append(keyboard);
+      listenToPhysicalKeys(element, onKey);
+      const event = pressOn(byLabel(keyboard, "а"), "Enter");
+      pressOn(byLabel(keyboard, "а"), " ");
+      expect(onKey.mock.calls.map(([key]) => key)).toEqual(["Enter", " "]);
+      expect(event.defaultPrevented).toBe(true);
+    });
+
+    test("a held-down Enter is cancelled, so it cannot press a focused key again and again", () => {
+      const onKey = vi.fn(() => true);
+      const element = owner();
+      const keyboard = createCyrillicKeyboard(() => {});
+      element.append(keyboard);
+      listenToPhysicalKeys(element, onKey);
+      expect(pressOn(document.body, "Enter", { repeat: true }).defaultPrevented).toBe(true);
+      expect(pressOn(byLabel(keyboard, "а"), "Enter", { repeat: true }).defaultPrevented).toBe(true);
+      expect(onKey).not.toHaveBeenCalled();
+    });
+  });
 });

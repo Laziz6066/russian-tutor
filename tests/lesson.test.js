@@ -517,6 +517,28 @@ describe("after the lesson", () => {
   });
 });
 
+describe("the verdict panel's button", () => {
+  const params = { levelId: 1, lessonId: "1-1" };
+  const keydownOn = (target, init) => {
+    const event = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true, ...init });
+    target.dispatchEvent(event);
+    return event;
+  };
+
+  test("ignores a held-down Enter (repeat), so one long press cannot skip exercises", () => {
+    const app = open();
+    const planned = expectedExercises(app.state, params);
+    const screen = mount(renderLesson(app, params));
+    skipIntro(screen);
+    answerOnScreen(screen, planned[0], true);
+    const next = byText(screen, "Davom etish");
+    expect(keydownOn(next, { repeat: true }).defaultPrevented).toBe(true);
+    expect(keydownOn(next, { repeat: false }).defaultPrevented).toBe(false);
+    next.click();
+    expect(screen.querySelector(".verdict")).toBeNull();
+  });
+});
+
 describe("review", () => {
   const due = (...ids) => stateWith({ srs: Object.fromEntries(ids.map((id) => [id, { box: 1, due: TODAY }])) });
 

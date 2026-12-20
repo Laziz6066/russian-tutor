@@ -8,6 +8,11 @@ import { splitPair } from "./widget-pairs.js";
 /** Exercises whose answer is Russian text. */
 const RUSSIAN_ANSWER = new Set(["type", "build", "choice-uz-ru"]);
 
+/** A held Enter repeats keydown on a focused button, and each repeat would press it: one press only. */
+function ignoreHeldKey(event) {
+  if (event.repeat) event.preventDefault();
+}
+
 function expectedView(ex, expected) {
   if (ex.type === "pairs") {
     return h(
@@ -36,6 +41,6 @@ export function verdictPanel({ ex, result, note, onContinue }) {
     right ? null : h("p", { class: "verdict__label" }, "To'g'ri javob:"),
     right ? null : expectedView(ex, result.expected),
     note ? h("p", { class: "verdict__note" }, note) : null,
-    h("button", { class: "btn btn--primary verdict__next", type: "button", "data-focus": "", onclick: onContinue }, "Davom etish"),
+    h("button", { class: "btn btn--primary verdict__next", type: "button", "data-focus": "", onclick: onContinue, onkeydown: ignoreHeldKey }, "Davom etish"),
   );
 }

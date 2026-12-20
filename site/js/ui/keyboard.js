@@ -35,7 +35,7 @@ export function createCyrillicKeyboard(onKey) {
     h("button", { class: "kbd__key kbd__key--space", type: "button", onclick: () => onKey(" ") }, SPACE_LABEL),
     h("button", { class: "kbd__key kbd__key--back", type: "button", "aria-label": BACKSPACE_LABEL, onclick: () => onKey("Backspace") }, "⌫"),
   );
-  return h("div", { class: "kbd", role: "group", "aria-label": "Rus klaviaturasi" }, ...rows, controls);
+  return h("div", { class: KEYBOARD_CLASS, role: "group", "aria-label": "Rus klaviaturasi" }, ...rows, controls);
 }
 
 /**
@@ -45,6 +45,23 @@ export function createCyrillicKeyboard(onKey) {
  */
 export function setKeyboardEnabled(keyboard, enabled) {
   for (const button of keyboard.querySelectorAll("button")) button.disabled = !enabled;
+}
+
+/** Controls that react to Enter and Space themselves. */
+const CONTROLS = "button, a[href], input, textarea, select, summary, [role='button']";
+const KEYBOARD_CLASS = "kbd";
+
+/**
+ * Is Enter or Space meant for a focused control other than the on-screen keys
+ * (Chiqish, Tekshirish, ...)? Then the control presses itself and the
+ * exercise must not also take the key. An on-screen key keeps the exercise's
+ * Enter: after a mouse click on it, Enter should check the answer, not type
+ * the same letter again.
+ */
+function belongsToControl(target) {
+  if (!(target instanceof Element)) return false;
+  const control = target.closest(CONTROLS);
+  return control !== null && control.closest(`.${KEYBOARD_CLASS}`) === null;
 }
 
 /** The key to pass on for a keydown event, or null if the screen has no use for it. */
@@ -80,7 +97,13 @@ export function listenToPhysicalKeys(owner, onKey) {
       return;
     }
     const key = keyFor(event);
-    if (key === null || (event.repeat && key === "Enter")) return;
+    if (key === null) return;
+    if ((key === "Enter" || key === " ") && belongsToControl(event.target)) return;
+    if (event.repeat && key === "Enter") {
+      // A held Enter must not check twice, nor press a focused key again and again.
+      event.preventDefault();
+      return;
+    }
     if (onKey(key)) event.preventDefault();
   }
   document.addEventListener("keydown", listener);
