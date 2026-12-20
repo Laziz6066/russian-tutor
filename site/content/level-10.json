@@ -1,0 +1,453 @@
+{
+  "id": 10,
+  "titleUz": "Mijoz bilan",
+  "titleRu": "С клиентом",
+  "approved": false,
+  "goalUz": "Mijozni kutib olasiz, mahsulotni taklif qilasiz, narx va chegirmani aytasiz, kelishib olasiz va Telegramda qisqa xabar yozasiz.",
+  "lessons": [
+    {
+      "id": "10-1",
+      "titleUz": "Mijozni kutib olish",
+      "tipUz": "Mijoz bilan doim «вы» deyiladi: «вас», «вам», «ваш».",
+      "items": [
+        {
+          "id": "10-klient",
+          "kind": "word",
+          "ru": "Клиент",
+          "uz": "mijoz",
+          "tr": "kliENT"
+        },
+        {
+          "id": "10-dobro-pozhalovat",
+          "kind": "phrase",
+          "ru": "Добро пожаловать",
+          "uz": "Xush kelibsiz",
+          "tr": "dabRO paJAlavat",
+          "noteUz": "Mijoz ofisga yoki do'koningizga kirganda aytiladi."
+        },
+        {
+          "id": "10-rada-vas-videt",
+          "kind": "phrase",
+          "ru": "Рада вас видеть",
+          "uz": "Sizni ko'rganimdan xursandman",
+          "tr": "RAda vas VIdit",
+          "noteUz": "Erkak kishi: «Рад вас видеть»."
+        },
+        {
+          "id": "10-prohodite-pozhaluysta",
+          "kind": "phrase",
+          "ru": "Проходите, пожалуйста",
+          "uz": "Marhamat, kiring",
+          "tr": "praxaDIte paJAlusta"
+        },
+        {
+          "id": "10-hotite-chay-ili-kofe",
+          "kind": "phrase",
+          "ru": "Хотите чай или кофе?",
+          "uz": "Choy yoki qahva xohlaysizmi?",
+          "tr": "xaTIte chay Ili KOfe",
+          "noteUz": "«Или» — «yoki»."
+        },
+        {
+          "id": "10-menedzher-po-prodazham",
+          "kind": "phrase",
+          "ru": "Я менеджер по продажам",
+          "uz": "Men savdo bo'yicha menejerman",
+          "tr": "ya MEnidjir pa praDAjam",
+          "noteUz": "Ayol ham «менеджер» deydi: bu kasb nomi o'zgarmaydi."
+        }
+      ],
+      "sentences": [
+        {
+          "ru": "Добрый день! Я менеджер Мадина.",
+          "uz": "Xayrli kun! Men menejer Madinaman.",
+          "words": [
+            "Добрый",
+            "день!",
+            "Я",
+            "менеджер",
+            "Мадина"
+          ]
+        },
+        {
+          "ru": "Хотите чай?",
+          "uz": "Choy xohlaysizmi?",
+          "words": [
+            "Хотите",
+            "чай"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "10-2",
+      "titleUz": "Taklif",
+      "tipUz": "«Вам» — «sizga»: «Я хочу предложить вам…» — «Sizga … taklif qilmoqchiman».",
+      "items": [
+        {
+          "id": "10-tovar",
+          "kind": "word",
+          "ru": "Товар",
+          "uz": "tovar",
+          "tr": "taVAR"
+        },
+        {
+          "id": "10-usluga",
+          "kind": "word",
+          "ru": "Услуга",
+          "uz": "xizmat",
+          "tr": "usLUga",
+          "noteUz": "Mahsulot emas, xizmat: masalan, yetkazib berish."
+        },
+        {
+          "id": "10-ya-hochu-predlozhit-vam",
+          "kind": "phrase",
+          "ru": "Я хочу предложить вам…",
+          "uz": "Sizga … taklif qilmoqchiman",
+          "tr": "ya xaCHU pridlaJIT vam",
+          "noteUz": "«Предложить» — taklif qilmoq."
+        },
+        {
+          "id": "10-vam-eto-interesno",
+          "kind": "phrase",
+          "ru": "Вам это интересно?",
+          "uz": "Sizga bu qiziqmi?",
+          "tr": "vam Eta inTEresna",
+          "noteUz": "Mijozning qiziqishini bilish uchun."
+        },
+        {
+          "id": "10-ya-rasskazhu-podrobnee",
+          "kind": "phrase",
+          "ru": "Я расскажу подробнее",
+          "uz": "Batafsilroq aytib beraman",
+          "tr": "ya raskaJU padROBniye",
+          "noteUz": "«Подробнее» — «batafsilroq»."
+        }
+      ],
+      "sentences": [
+        {
+          "ru": "Я хочу предложить вам товар.",
+          "uz": "Sizga tovarni taklif qilmoqchiman.",
+          "words": [
+            "Я",
+            "хочу",
+            "предложить",
+            "вам",
+            "товар"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "10-3",
+      "titleUz": "Narx va chegirma",
+      "tipUz": "50 dan 80 gacha onliklar «-десят» bilan tugaydi: пятьдесят, шестьдесят, семьдесят, восемьдесят. «Сорок» va «девяносто» — alohida so'zlar.",
+      "items": [
+        {
+          "id": "10-kakaya-cena",
+          "kind": "phrase",
+          "ru": "Какая цена?",
+          "uz": "Narxi qancha? (mijoz)",
+          "tr": "kaKAya tsiNA",
+          "noteUz": "«Цена» — narx. U ayol jinsida, shuning uchun «какая»."
+        },
+        {
+          "id": "10-mozhem-sdelat-skidku",
+          "kind": "phrase",
+          "ru": "Мы можем сделать скидку",
+          "uz": "Biz chegirma qila olamiz",
+          "tr": "mi MOjim ZDElat SKITku",
+          "noteUz": "«Скидка» — «скидку»: «сделать» dan keyin oxiri «-у» bo'ladi."
+        },
+        {
+          "id": "10-skidka-desyat-procentov",
+          "kind": "phrase",
+          "ru": "Скидка десять процентов",
+          "uz": "O'n foiz chegirma",
+          "tr": "SKITka DEsit praTSENtaf",
+          "noteUz": "«Процентов» — foiz."
+        },
+        {
+          "id": "10-dostavka-besplatnaya",
+          "kind": "phrase",
+          "ru": "Доставка бесплатная",
+          "uz": "Yetkazib berish bepul",
+          "tr": "dasTAFka bisPLATnaya",
+          "noteUz": "«Доставка» — yetkazib berish."
+        },
+        {
+          "id": "10-shestdesyat",
+          "kind": "word",
+          "ru": "Шестьдесят",
+          "uz": "oltmish",
+          "tr": "shizdiSYAT"
+        },
+        {
+          "id": "10-semdesyat",
+          "kind": "word",
+          "ru": "Семьдесят",
+          "uz": "yetmish",
+          "tr": "SEmdisit"
+        },
+        {
+          "id": "10-vosemdesyat",
+          "kind": "word",
+          "ru": "Восемьдесят",
+          "uz": "sakson",
+          "tr": "VOsimdisit"
+        },
+        {
+          "id": "10-devyanosto",
+          "kind": "word",
+          "ru": "Девяносто",
+          "uz": "to'qson",
+          "tr": "diviNOsta",
+          "noteUz": "Alohida so'z: «девять» + «десят» emas."
+        }
+      ],
+      "sentences": [
+        {
+          "ru": "Цена шестьдесят тысяч сумов.",
+          "uz": "Narxi oltmish ming so'm.",
+          "words": [
+            "Цена",
+            "шестьдесят",
+            "тысяч",
+            "сумов"
+          ]
+        },
+        {
+          "ru": "Цена девяносто тысяч сумов.",
+          "uz": "Narxi to'qson ming so'm.",
+          "words": [
+            "Цена",
+            "девяносто",
+            "тысяч",
+            "сумов"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "10-4",
+      "titleUz": "Yuzliklar",
+      "tipUz": "«Двести», «триста», «четыреста» — alohida so'zlar. 500 dan boshlab «-сот» bilan tugaydi: пятьсот, шестьсот, семьсот, восемьсот, девятьсот.",
+      "items": [
+        {
+          "id": "10-dvesti",
+          "kind": "word",
+          "ru": "Двести",
+          "uz": "ikki yuz",
+          "tr": "DVEsti"
+        },
+        {
+          "id": "10-trista",
+          "kind": "word",
+          "ru": "Триста",
+          "uz": "uch yuz",
+          "tr": "TRIsta"
+        },
+        {
+          "id": "10-chetyresta",
+          "kind": "word",
+          "ru": "Четыреста",
+          "uz": "to'rt yuz",
+          "tr": "chiTIrista"
+        },
+        {
+          "id": "10-shestsot",
+          "kind": "word",
+          "ru": "Шестьсот",
+          "uz": "olti yuz",
+          "tr": "shisSOT"
+        },
+        {
+          "id": "10-semsot",
+          "kind": "word",
+          "ru": "Семьсот",
+          "uz": "yetti yuz",
+          "tr": "simSOT"
+        },
+        {
+          "id": "10-vosemsot",
+          "kind": "word",
+          "ru": "Восемьсот",
+          "uz": "sakkiz yuz",
+          "tr": "vasimSOT"
+        },
+        {
+          "id": "10-devyatsot",
+          "kind": "word",
+          "ru": "Девятьсот",
+          "uz": "to'qqiz yuz",
+          "tr": "divitSOT"
+        }
+      ],
+      "sentences": [
+        {
+          "ru": "Цена двести тысяч сумов.",
+          "uz": "Narxi ikki yuz ming so'm.",
+          "words": [
+            "Цена",
+            "двести",
+            "тысяч",
+            "сумов"
+          ]
+        },
+        {
+          "ru": "Цена триста пятьдесят тысяч сумов.",
+          "uz": "Narxi uch yuz ellik ming so'm.",
+          "words": [
+            "Цена",
+            "триста",
+            "пятьдесят",
+            "тысяч",
+            "сумов"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "10-5",
+      "titleUz": "Kelishuv",
+      "tipUz": "«Давайте» + fe'l — «keling, …-aylik»: «давайте обсудим», «давайте подпишем».",
+      "items": [
+        {
+          "id": "10-davayte-obsudim",
+          "kind": "phrase",
+          "ru": "Давайте обсудим",
+          "uz": "Keling, muhokama qilaylik",
+          "tr": "daVAYte apSUdim"
+        },
+        {
+          "id": "10-kogda-vam-udobno",
+          "kind": "phrase",
+          "ru": "Когда вам удобно?",
+          "uz": "Qachon sizga qulay?",
+          "tr": "kagDA vam uDOBna"
+        },
+        {
+          "id": "10-dogovor",
+          "kind": "word",
+          "ru": "Договор",
+          "uz": "shartnoma",
+          "tr": "dagaVOR",
+          "noteUz": "«Договорились» (kelishdik) — shu so'zning oilasidan."
+        },
+        {
+          "id": "10-davayte-podpishem-dogovor",
+          "kind": "phrase",
+          "ru": "Давайте подпишем договор",
+          "uz": "Keling, shartnomani imzolaylik",
+          "tr": "daVAYte patPIshim dagaVOR",
+          "noteUz": "«Подписать» — imzolamoq."
+        },
+        {
+          "id": "10-vsyo-ponyatno",
+          "kind": "phrase",
+          "ru": "Всё понятно?",
+          "uz": "Hammasi tushunarlimi?",
+          "tr": "fsyo paNYATna",
+          "noteUz": "«Понятно» — tushunarli."
+        }
+      ],
+      "sentences": [
+        {
+          "ru": "Давайте обсудим завтра.",
+          "uz": "Keling, ertaga muhokama qilaylik.",
+          "words": [
+            "Давайте",
+            "обсудим",
+            "завтра"
+          ]
+        },
+        {
+          "ru": "Договор готов.",
+          "uz": "Shartnoma tayyor.",
+          "words": [
+            "Договор",
+            "готов"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "10-6",
+      "titleUz": "Telegramda",
+      "tipUz": "Xabarni «Добрый день!» bilan boshlang va «С уважением» bilan tugating.",
+      "items": [
+        {
+          "id": "10-otpravlyayu-prays",
+          "kind": "phrase",
+          "ru": "Отправляю прайс",
+          "uz": "Prays (narxnoma) yuboryapman",
+          "tr": "atpravLYAyu prays",
+          "noteUz": "«Прайс» — narxlar ro'yxati."
+        },
+        {
+          "id": "10-vy-poluchili",
+          "kind": "phrase",
+          "ru": "Вы получили?",
+          "uz": "Oldingizmi?",
+          "tr": "vi paluCHIli",
+          "noteUz": "Xabar yoki hujjat yetib borganini so'rash."
+        },
+        {
+          "id": "10-zhdu-vashego-otveta",
+          "kind": "phrase",
+          "ru": "Жду вашего ответа",
+          "uz": "Javobingizni kutaman",
+          "tr": "jdu VAshiva atVEta",
+          "noteUz": "«Вашего ответа» — «javobingizni»: so'z oxiri o'zgaradi."
+        },
+        {
+          "id": "10-napishite-mne-v-telegrame",
+          "kind": "phrase",
+          "ru": "Напишите мне в Телеграме",
+          "uz": "Menga Telegramda yozing",
+          "tr": "napiSHIte mne f tiliGRAme",
+          "noteUz": "«В Телеграме» — «Telegramda»."
+        },
+        {
+          "id": "10-spasibo-za-obrashchenie",
+          "kind": "phrase",
+          "ru": "Спасибо за обращение",
+          "uz": "Murojaat uchun rahmat",
+          "tr": "spaSIba za abraSHEniye",
+          "noteUz": "Mijoz yozgan yoki qo'ng'iroq qilgan bo'lsa, shunday javob berasiz."
+        },
+        {
+          "id": "10-s-uvazheniem",
+          "kind": "phrase",
+          "ru": "С уважением",
+          "uz": "Hurmat bilan",
+          "tr": "s uvaJEniyem",
+          "noteUz": "Xabar oxirida yoziladi: «С уважением, Мадина»."
+        }
+      ],
+      "sentences": [
+        {
+          "ru": "Добрый день! Отправляю прайс.",
+          "uz": "Xayrli kun! Prays yuboryapman.",
+          "words": [
+            "Добрый",
+            "день!",
+            "Отправляю",
+            "прайс"
+          ]
+        },
+        {
+          "ru": "Добрый день! Вы получили прайс?",
+          "uz": "Xayrli kun! Prays oldingizmi?",
+          "words": [
+            "Добрый",
+            "день!",
+            "Вы",
+            "получили",
+            "прайс"
+          ]
+        }
+      ]
+    }
+  ]
+}

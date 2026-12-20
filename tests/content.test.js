@@ -395,11 +395,11 @@ describe("shipped content", () => {
       expect(new Set(index.map((entry) => entry.file)).size).toBe(index.length);
     });
 
-    test("every existing level file matches its index entry", () => {
+    test("every index entry has a level file that matches it", () => {
       const byFile = new Map(levels.map(({ name, level }) => [name, level]));
       for (const entry of index) {
         const level = byFile.get(entry.file);
-        if (level === undefined) continue; // levels 4-10 arrive in later tasks
+        expect(level, `missing level file ${entry.file}`).toBeDefined();
         expect({ file: entry.file, id: level.id, titleUz: level.titleUz, titleRu: level.titleRu }).toEqual({
           file: entry.file,
           id: entry.id,

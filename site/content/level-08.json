@@ -1,0 +1,402 @@
+{
+  "id": 8,
+  "titleUz": "Ish suhbati",
+  "titleRu": "Собеседование",
+  "approved": false,
+  "goalUz": "Ish suhbatida o'zingiz, o'qishingiz va tajribangiz haqida aytasiz, ish beruvchiga savol berasiz va muloyim xayrlashasiz.",
+  "lessons": [
+    {
+      "id": "8-1",
+      "titleUz": "Suhbat boshlanishi",
+      "tipUz": "Yoshni aytganda «два», «три», «четыре» (22, 23, 24 ham) dan keyin «года» deyiladi, «пять» dan keyin — «лет».",
+      "items": [
+        {
+          "id": "8-ya-prishla-na-sobesedovanie",
+          "kind": "phrase",
+          "ru": "Я пришла на собеседование",
+          "uz": "Men ish suhbatiga keldim",
+          "tr": "ya prishLA na sabiSEdavaniye",
+          "noteUz": "Siz ayol bo'lgani uchun «пришла». Erkak kishi «пришёл» deydi."
+        },
+        {
+          "id": "8-rasskazhite-o-sebe",
+          "kind": "phrase",
+          "ru": "Расскажите о себе",
+          "uz": "O'zingiz haqingizda gapirib bering (ish beruvchi)",
+          "tr": "raskaJIte a siBE",
+          "noteUz": "Suhbat odatda shu so'rov bilan boshlanadi."
+        },
+        {
+          "id": "8-mne-23-goda",
+          "kind": "phrase",
+          "ru": "Мне двадцать три года",
+          "uz": "Men yigirma uch yoshdaman",
+          "tr": "mne DVAtsat tri GOda",
+          "noteUz": "So'zma-so'z: «menga yigirma uch yosh»."
+        },
+        {
+          "id": "8-vot-moyo-rezyume",
+          "kind": "phrase",
+          "ru": "Вот моё резюме",
+          "uz": "Mana mening rezyumem",
+          "tr": "vot maYO rizyuME",
+          "noteUz": "«Резюме» o'zgarmaydi va o'rta jinsda: «моё», «мой» emas."
+        }
+      ],
+      "sentences": [
+        {
+          "ru": "Здравствуйте! Я пришла на собеседование.",
+          "uz": "Assalomu alaykum! Men ish suhbatiga keldim.",
+          "words": [
+            "Здравствуйте!",
+            "Я",
+            "пришла",
+            "на",
+            "собеседование"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "8-2",
+      "titleUz": "Ta'lim",
+      "tipUz": "Siz ayol bo'lgani uchun o'tgan zamon fe'liga «-а» qo'shiladi: «окончила», «училась». Erkak kishi: «окончил», «учился».",
+      "items": [
+        {
+          "id": "8-vysshee-obrazovanie",
+          "kind": "phrase",
+          "ru": "У меня высшее образование",
+          "uz": "Menda oliy ma'lumot bor",
+          "tr": "u miNYA VIshiye abrazaVAniye",
+          "noteUz": "«У меня» — «menda». «Высшее образование» — oliy ma'lumot."
+        },
+        {
+          "id": "8-ya-okonchila-universitet",
+          "kind": "phrase",
+          "ru": "Я окончила университет",
+          "uz": "Men universitetni bitirdim",
+          "tr": "ya aKONchila univirsiTET",
+          "noteUz": "«Окончила» — o'qishni oxirigacha bitirish. «Училась» — o'qigan, lekin bitirmagan bo'lishi ham mumkin."
+        },
+        {
+          "id": "8-ya-uchilas-v-universitete",
+          "kind": "phrase",
+          "ru": "Я училась в университете",
+          "uz": "Men universitetda o'qidim",
+          "tr": "ya uCHIlas v univirsiTEte",
+          "noteUz": "«В университете» — «universitetda»: «в Ташкенте» kabi so'z oxiri o'zgaradi."
+        },
+        {
+          "id": "8-est-diplom",
+          "kind": "phrase",
+          "ru": "У меня есть диплом",
+          "uz": "Menda diplom bor",
+          "tr": "u miNYA yest dipLOM"
+        }
+      ],
+      "sentences": [
+        {
+          "ru": "Я окончила университет в Ташкенте.",
+          "uz": "Men universitetni Toshkentda bitirdim.",
+          "words": [
+            "Я",
+            "окончила",
+            "университет",
+            "в",
+            "Ташкенте"
+          ]
+        },
+        {
+          "ru": "Я училась в Ташкенте.",
+          "uz": "Men Toshkentda o'qidim.",
+          "words": [
+            "Я",
+            "училась",
+            "в",
+            "Ташкенте"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "8-3",
+      "titleUz": "Tajriba",
+      "tipUz": "«Работала» dan keyin kasb nomining oxiri o'zgaradi: менеджер — менеджером, продавец — продавцом. «Менеджером» — «menejer bo'lib».",
+      "items": [
+        {
+          "id": "8-gde-vy-rabotali-ranshe",
+          "kind": "phrase",
+          "ru": "Где вы работали раньше?",
+          "uz": "Avval qayerda ishlagansiz? (ish beruvchi)",
+          "tr": "gde vi raBOtali RANshe",
+          "noteUz": "«Раньше» — «avval»."
+        },
+        {
+          "id": "8-ya-rabotala-menedzherom",
+          "kind": "phrase",
+          "ru": "Я работала менеджером",
+          "uz": "Men menejer bo'lib ishlaganman",
+          "tr": "ya raBOtala MEnidjiram",
+          "noteUz": "Erkak kishi: «Я работал менеджером»."
+        },
+        {
+          "id": "8-ya-rabotala-prodavcom",
+          "kind": "phrase",
+          "ru": "Я работала продавцом",
+          "uz": "Men sotuvchi bo'lib ishlaganman",
+          "tr": "ya raBOtala pradafTSOM",
+          "noteUz": "«Продавец» — «продавцом»: «е» tushib qoladi."
+        },
+        {
+          "id": "8-opyt-raboty",
+          "kind": "phrase",
+          "ru": "У меня есть опыт работы",
+          "uz": "Menda ish tajribasi bor",
+          "tr": "u miNYA yest Opit raBOti",
+          "noteUz": "«Опыт» — tajriba, «опыт работы» — ish tajribasi."
+        },
+        {
+          "id": "8-net-opyta",
+          "kind": "phrase",
+          "ru": "У меня нет опыта",
+          "uz": "Menda tajriba yo'q",
+          "tr": "u miNYA net Opita",
+          "noteUz": "«Нет» («yo'q») dan keyin so'z oxiri o'zgaradi: опыт — опыта."
+        }
+      ],
+      "sentences": [
+        {
+          "ru": "Я работала менеджером в Ташкенте.",
+          "uz": "Men Toshkentda menejer bo'lib ishlaganman.",
+          "words": [
+            "Я",
+            "работала",
+            "менеджером",
+            "в",
+            "Ташкенте"
+          ]
+        },
+        {
+          "ru": "Где вы работали?",
+          "uz": "Qayerda ishlagansiz?",
+          "words": [
+            "Где",
+            "вы",
+            "работали"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "8-4",
+      "titleUz": "Kuchli tomonlar va tillar",
+      "tipUz": "Ayol jinsidagi sifat «-ая» bilan tugaydi: «ответственная», «общительная». Erkak kishi: «ответственный», «общительный».",
+      "items": [
+        {
+          "id": "8-ya-otvetstvennaya",
+          "kind": "phrase",
+          "ru": "Я ответственная",
+          "uz": "Men mas'uliyatliman",
+          "tr": "ya atVETstvinnaya"
+        },
+        {
+          "id": "8-ya-obshchitelnaya",
+          "kind": "phrase",
+          "ru": "Я общительная",
+          "uz": "Men kirishimliman",
+          "tr": "ya apSHItilnaya",
+          "noteUz": "«Щ» — uzun yumshoq «sh»."
+        },
+        {
+          "id": "8-ya-bystro-uchus",
+          "kind": "phrase",
+          "ru": "Я быстро учусь",
+          "uz": "Men tez o'rganaman",
+          "tr": "ya BIstra uCHUS",
+          "noteUz": "«Учусь» — hozirgi zamon, «училась» — o'tgan zamon."
+        },
+        {
+          "id": "8-ya-rabotayu-v-komande",
+          "kind": "phrase",
+          "ru": "Я работаю в команде",
+          "uz": "Men jamoada ishlayman",
+          "tr": "ya raBOtayu f kaMANde"
+        },
+        {
+          "id": "8-ya-govoryu-po-uzbekski",
+          "kind": "phrase",
+          "ru": "Я говорю по-узбекски",
+          "uz": "Men o'zbekcha gapiraman",
+          "tr": "ya gavaRYU pa uzBEKski"
+        },
+        {
+          "id": "8-ya-uchu-russkiy-yazyk",
+          "kind": "phrase",
+          "ru": "Я учу русский язык",
+          "uz": "Men rus tilini o'rganyapman",
+          "tr": "ya uCHU RUSkiy yaZIK",
+          "noteUz": "«Язык» — til, «русский язык» — rus tili."
+        }
+      ],
+      "sentences": [
+        {
+          "ru": "Я быстро учусь, я ответственная.",
+          "uz": "Men tez o'rganaman, men mas'uliyatliman.",
+          "words": [
+            "Я",
+            "быстро",
+            "учусь,",
+            "я",
+            "ответственная"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "8-5",
+      "titleUz": "Nega aynan bizda?",
+      "tipUz": "«У вас» — «sizda», «у нас» — «bizda». Ish beruvchi o'z kompaniyasi haqida «у нас» deydi.",
+      "items": [
+        {
+          "id": "8-pochemu-vy-hotite-u-nas-rabotat",
+          "kind": "phrase",
+          "ru": "Почему вы хотите у нас работать?",
+          "uz": "Nega bizda ishlamoqchisiz? (ish beruvchi)",
+          "tr": "pachiMU vi xaTIte u nas raBOtat",
+          "noteUz": "«Почему» — «nega»."
+        },
+        {
+          "id": "8-mne-nravitsya-vasha-kompaniya",
+          "kind": "phrase",
+          "ru": "Мне нравится ваша компания",
+          "uz": "Menga kompaniyangiz yoqadi",
+          "tr": "mne NRAvitsa VAsha kamPAniya",
+          "noteUz": "«Нравится» — «yoqadi»: «Мне нравится плов» — «Menga palov yoqadi»."
+        },
+        {
+          "id": "8-ya-hochu-rabotat-u-vas",
+          "kind": "phrase",
+          "ru": "Я хочу работать у вас",
+          "uz": "Men sizda ishlashni xohlayman",
+          "tr": "ya xaCHU raBOtat u vas",
+          "noteUz": "Rasmiyroq: «в вашей компании» — «kompaniyangizda»."
+        },
+        {
+          "id": "8-ya-hochu-razvivatsya",
+          "kind": "phrase",
+          "ru": "Я хочу развиваться",
+          "uz": "Men rivojlanishni xohlayman",
+          "tr": "ya xaCHU razviVAtsa",
+          "noteUz": "«-ться» oxiri «tsa» deb o'qiladi."
+        },
+        {
+          "id": "8-u-vas-est-voprosy",
+          "kind": "phrase",
+          "ru": "У вас есть вопросы?",
+          "uz": "Savollaringiz bormi? (ish beruvchi)",
+          "tr": "u vas yest vapROsi",
+          "noteUz": "Suhbat oxirida shunday so'rashadi. «Вопрос» — savol."
+        }
+      ],
+      "sentences": [
+        {
+          "ru": "Я хочу работать менеджером.",
+          "uz": "Men menejer bo'lib ishlashni xohlayman.",
+          "words": [
+            "Я",
+            "хочу",
+            "работать",
+            "менеджером"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "8-6",
+      "titleUz": "Savollar va xayrlashuv",
+      "tipUz": "«Какой» — erkak jinsidagi ot bilan («график»), «какая» — ayol jinsidagi ot bilan («зарплата»).",
+      "items": [
+        {
+          "id": "8-kakoy-grafik-raboty",
+          "kind": "phrase",
+          "ru": "Какой график работы?",
+          "uz": "Ish jadvali qanday?",
+          "tr": "kaKOY GRAfik raBOti",
+          "noteUz": "«График» — jadval: ish kunlari va soatlari."
+        },
+        {
+          "id": "8-kakaya-zarplata",
+          "kind": "phrase",
+          "ru": "Какая зарплата?",
+          "uz": "Maosh qancha?",
+          "tr": "kaKAya zarPLAta",
+          "noteUz": "«Зарплата» — maosh (oylik)."
+        },
+        {
+          "id": "8-ispytatelnyy-srok",
+          "kind": "phrase",
+          "ru": "Есть испытательный срок?",
+          "uz": "Sinov muddati bormi?",
+          "tr": "yest ispiTAtilniy srok",
+          "noteUz": "«Испытательный срок» — sinov muddati."
+        },
+        {
+          "id": "8-kogda-ya-mogu-nachat",
+          "kind": "phrase",
+          "ru": "Когда я могу начать?",
+          "uz": "Ishni qachon boshlay olaman?",
+          "tr": "kagDA ya maGU naCHAT",
+          "noteUz": "«Начать» — boshlamoq."
+        },
+        {
+          "id": "8-zarplata-pyat-millionov",
+          "kind": "phrase",
+          "ru": "Зарплата — пять миллионов сумов",
+          "uz": "Maosh — besh million so'm (ish beruvchi)",
+          "tr": "zarPLAta pyat miliONaf SUmaf",
+          "noteUz": "«Миллион» — «миллионов»: 5 dan boshlab shunday deyiladi."
+        },
+        {
+          "id": "8-spasibo-za-sobesedovanie",
+          "kind": "phrase",
+          "ru": "Спасибо за собеседование",
+          "uz": "Ish suhbati uchun rahmat",
+          "tr": "spaSIba za sabiSEdavaniye",
+          "noteUz": "Suhbat oxirida aytiladi."
+        },
+        {
+          "id": "8-budu-rada-rabotat-u-vas",
+          "kind": "phrase",
+          "ru": "Буду рада работать у вас",
+          "uz": "Sizda ishlasam xursand bo'laman",
+          "tr": "BUdu RAda raBOtat u vas",
+          "noteUz": "Erkak kishi: «Буду рад»."
+        }
+      ],
+      "sentences": [
+        {
+          "ru": "Когда я могу начать работать?",
+          "uz": "Qachon ishlashni boshlay olaman?",
+          "words": [
+            "Когда",
+            "я",
+            "могу",
+            "начать",
+            "работать"
+          ]
+        },
+        {
+          "ru": "Какой у вас график работы?",
+          "uz": "Sizda ish jadvali qanday?",
+          "words": [
+            "Какой",
+            "у",
+            "вас",
+            "график",
+            "работы"
+          ]
+        }
+      ]
+    }
+  ]
+}

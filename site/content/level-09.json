@@ -1,0 +1,386 @@
+{
+  "id": 9,
+  "titleUz": "Ofisda",
+  "titleRu": "В офисе",
+  "approved": false,
+  "goalUz": "Hamkasblar bilan salomlashasiz, vazifa va muddatni tushunasiz, yordam so'raysiz va bajarilgan ish haqida aytasiz.",
+  "lessons": [
+    {
+      "id": "9-1",
+      "titleUz": "Hamkasblar",
+      "tipUz": "Boshliq va yoshi katta hamkasblar bilan «вы» deyiladi. Tengdoshlar bilan ko'pincha «ты» va «привет».",
+      "items": [
+        {
+          "id": "9-ofis",
+          "kind": "word",
+          "ru": "Офис",
+          "uz": "ofis",
+          "tr": "Ofis",
+          "noteUz": "«В офисе» — «ofisda»: so'z oxiri o'zgaradi."
+        },
+        {
+          "id": "9-kollega",
+          "kind": "word",
+          "ru": "Коллега",
+          "uz": "hamkasb",
+          "tr": "kaLEga",
+          "noteUz": "Erkak ham, ayol ham «коллега» deyiladi."
+        },
+        {
+          "id": "9-nachalnik",
+          "kind": "word",
+          "ru": "Начальник",
+          "uz": "boshliq",
+          "tr": "naCHALnik",
+          "noteUz": "Ayol boshliq — «начальница»."
+        },
+        {
+          "id": "9-ya-novaya-sotrudnica",
+          "kind": "phrase",
+          "ru": "Я новая сотрудница",
+          "uz": "Men yangi xodimman",
+          "tr": "ya NOvaya saTRUdnitsa",
+          "noteUz": "Erkak kishi: «Я новый сотрудник»."
+        },
+        {
+          "id": "9-vsem-privet",
+          "kind": "phrase",
+          "ru": "Всем привет!",
+          "uz": "Hammaga salom!",
+          "tr": "fsem priVET",
+          "noteUz": "Hamkasblar orasida. Boshliqqa: «Здравствуйте»."
+        },
+        {
+          "id": "9-gde-moe-rabochee-mesto",
+          "kind": "phrase",
+          "ru": "Где моё рабочее место?",
+          "uz": "Mening ish joyim qayerda?",
+          "tr": "gde maYO raBOchiye MEsta",
+          "noteUz": "«Рабочее место» — ish joyi."
+        }
+      ],
+      "sentences": [
+        {
+          "ru": "Где здесь офис?",
+          "uz": "Bu yerda ofis qayerda?",
+          "words": [
+            "Где",
+            "здесь",
+            "офис"
+          ]
+        },
+        {
+          "ru": "Всем привет! Меня зовут Мадина.",
+          "uz": "Hammaga salom! Mening ismim Madina.",
+          "words": [
+            "Всем",
+            "привет!",
+            "Меня",
+            "зовут",
+            "Мадина"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "9-2",
+      "titleUz": "Vazifa va muddat",
+      "tipUz": "«До» + kun — «… gacha»: «до пятницы» — juma kunigacha. «Пятница» — «пятницы»: so'z oxiri o'zgaradi.",
+      "items": [
+        {
+          "id": "9-zadacha",
+          "kind": "word",
+          "ru": "Задача",
+          "uz": "topshiriq",
+          "tr": "zaDAcha",
+          "noteUz": "Ishdagi topshiriq yoki vazifa."
+        },
+        {
+          "id": "9-srok",
+          "kind": "word",
+          "ru": "Срок",
+          "uz": "muddat",
+          "tr": "srok",
+          "noteUz": "Ko'pincha «дедлайн» ham deyiladi."
+        },
+        {
+          "id": "9-sdelayte-do-pyatnicy",
+          "kind": "phrase",
+          "ru": "Сделайте, пожалуйста, до пятницы",
+          "uz": "Iltimos, juma kunigacha bajaring (boshliq)",
+          "tr": "ZDElayte paJAlusta da PYATnitsi",
+          "noteUz": "«Сделайте» — «bajaring, qiling»."
+        },
+        {
+          "id": "9-do-pyatnicy",
+          "kind": "phrase",
+          "ru": "До пятницы",
+          "uz": "juma kunigacha",
+          "tr": "da PYATnitsi"
+        },
+        {
+          "id": "9-eto-srochno",
+          "kind": "phrase",
+          "ru": "Это срочно",
+          "uz": "Bu shoshilinch",
+          "tr": "Eta SROchna"
+        },
+        {
+          "id": "9-ya-sdelayu",
+          "kind": "phrase",
+          "ru": "Я сделаю",
+          "uz": "Men bajaraman",
+          "tr": "ya ZDElayu",
+          "noteUz": "«Сделаю» — «bajaraman, qilaman»."
+        }
+      ],
+      "sentences": [
+        {
+          "ru": "Срок до пятницы.",
+          "uz": "Muddat juma kunigacha.",
+          "words": [
+            "Срок",
+            "до",
+            "пятницы"
+          ]
+        },
+        {
+          "ru": "Я сделаю это до пятницы.",
+          "uz": "Men buni juma kunigacha bajaraman.",
+          "words": [
+            "Я",
+            "сделаю",
+            "это",
+            "до",
+            "пятницы"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "9-3",
+      "titleUz": "Yig'ilish",
+      "tipUz": "«Я согласна» — ayol jinsida. Erkak kishi: «Я согласен».",
+      "items": [
+        {
+          "id": "9-planyorka",
+          "kind": "word",
+          "ru": "Планёрка",
+          "uz": "planyorka (qisqa yig'ilish)",
+          "tr": "plaNYORka",
+          "noteUz": "Odatda har kuni bo'ladigan qisqa jamoa yig'ilishi."
+        },
+        {
+          "id": "9-soveshchanie",
+          "kind": "word",
+          "ru": "Совещание",
+          "uz": "majlis (rasmiy yig'ilish)",
+          "tr": "saviSHAniye",
+          "noteUz": "Uzoqroq va rasmiyroq yig'ilish. Uchrashuv — «встреча»."
+        },
+        {
+          "id": "9-davayte-nachnyom",
+          "kind": "phrase",
+          "ru": "Давайте начнём",
+          "uz": "Keling, boshlaylik",
+          "tr": "daVAYte nachNYOM",
+          "noteUz": "«Начнём» — «boshlaymiz»."
+        },
+        {
+          "id": "9-u-menya-vopros",
+          "kind": "phrase",
+          "ru": "У меня вопрос",
+          "uz": "Menda savol bor",
+          "tr": "u miNYA vapROS",
+          "noteUz": "Gapirishdan oldin shunday deyish — muloyim."
+        },
+        {
+          "id": "9-ya-soglasna",
+          "kind": "phrase",
+          "ru": "Я согласна",
+          "uz": "Men roziman",
+          "tr": "ya saGLASna"
+        },
+        {
+          "id": "9-ya-ne-soglasna",
+          "kind": "phrase",
+          "ru": "Я не согласна",
+          "uz": "Men rozi emasman",
+          "tr": "ya ne saGLASna"
+        }
+      ],
+      "sentences": [
+        {
+          "ru": "Планёрка в десять часов.",
+          "uz": "Planyorka soat o'nda.",
+          "words": [
+            "Планёрка",
+            "в",
+            "десять",
+            "часов"
+          ]
+        },
+        {
+          "ru": "Совещание завтра в одиннадцать часов.",
+          "uz": "Majlis ertaga soat o'n birda.",
+          "words": [
+            "Совещание",
+            "завтра",
+            "в",
+            "одиннадцать",
+            "часов"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "9-4",
+      "titleUz": "Yordam so'rash",
+      "tipUz": "Yordam so'raganda «пожалуйста», yordamdan keyin «спасибо» deyish — ish odobining asosi.",
+      "items": [
+        {
+          "id": "9-vy-mozhete-mne-pomoch",
+          "kind": "phrase",
+          "ru": "Вы можете мне помочь?",
+          "uz": "Menga yordam bera olasizmi?",
+          "tr": "vi MOjite mne paMOCH",
+          "noteUz": "«Можете» — «qila olasiz»."
+        },
+        {
+          "id": "9-obyasnite-pozhaluysta",
+          "kind": "phrase",
+          "ru": "Объясните, пожалуйста",
+          "uz": "Iltimos, tushuntirib bering",
+          "tr": "abyisNIte paJAlusta",
+          "noteUz": "«Ъ» — ajratish belgisi: ab-yis-ni-te."
+        },
+        {
+          "id": "9-kak-eto-sdelat",
+          "kind": "phrase",
+          "ru": "Как это сделать?",
+          "uz": "Buni qanday qilish kerak?",
+          "tr": "kak Eta ZDElat"
+        },
+        {
+          "id": "9-ya-ne-znayu",
+          "kind": "phrase",
+          "ru": "Я не знаю",
+          "uz": "Men bilmayman",
+          "tr": "ya ne ZNAyu"
+        },
+        {
+          "id": "9-spasibo-za-pomoshch",
+          "kind": "phrase",
+          "ru": "Спасибо за помощь",
+          "uz": "Yordam uchun rahmat",
+          "tr": "spaSIba za POmash",
+          "noteUz": "«Помощь» — yordam. Oxiridagi «щ» — uzun «sh»."
+        },
+        {
+          "id": "9-bez-problem",
+          "kind": "phrase",
+          "ru": "Без проблем",
+          "uz": "Muammo yo'q",
+          "tr": "bes prabLEM",
+          "noteUz": "«Проблема» — muammo, «без» — «-siz»."
+        }
+      ],
+      "sentences": [
+        {
+          "ru": "Я не знаю, как это сделать.",
+          "uz": "Men buni qanday qilishni bilmayman.",
+          "words": [
+            "Я",
+            "не",
+            "знаю,",
+            "как",
+            "это",
+            "сделать"
+          ]
+        },
+        {
+          "ru": "Вы можете помочь?",
+          "uz": "Yordam bera olasizmi?",
+          "words": [
+            "Вы",
+            "можете",
+            "помочь"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "9-5",
+      "titleUz": "Hisobot",
+      "tipUz": "«Отправила», «сделала», «успела» — ayol jinsida (o'tgan zamon). Erkak kishi: «отправил», «сделал», «успел».",
+      "items": [
+        {
+          "id": "9-otchyot",
+          "kind": "word",
+          "ru": "Отчёт",
+          "uz": "hisobot",
+          "tr": "atCHOT"
+        },
+        {
+          "id": "9-ya-otpravila-otchyot",
+          "kind": "phrase",
+          "ru": "Я отправила отчёт",
+          "uz": "Men hisobotni yubordim",
+          "tr": "ya atPRAvila atCHOT"
+        },
+        {
+          "id": "9-ya-uzhe-sdelala",
+          "kind": "phrase",
+          "ru": "Я уже сделала",
+          "uz": "Men allaqachon qildim",
+          "tr": "ya uJE ZDElala"
+        },
+        {
+          "id": "9-otchyot-gotov",
+          "kind": "phrase",
+          "ru": "Отчёт готов",
+          "uz": "Hisobot tayyor",
+          "tr": "atCHOT gaTOF",
+          "noteUz": "«Готов» — erkak jinsidagi ot bilan. «Работа готова» — ayol jinsida."
+        },
+        {
+          "id": "9-ya-ne-uspela",
+          "kind": "phrase",
+          "ru": "Я не успела",
+          "uz": "Men ulgurmadim",
+          "tr": "ya ne uSPEla"
+        },
+        {
+          "id": "9-proverte-pozhaluysta",
+          "kind": "phrase",
+          "ru": "Проверьте, пожалуйста",
+          "uz": "Iltimos, tekshiring",
+          "tr": "praVERte paJAlusta"
+        }
+      ],
+      "sentences": [
+        {
+          "ru": "Я не успела сделать отчёт.",
+          "uz": "Men hisobotni tayyorlab ulgurmadim.",
+          "words": [
+            "Я",
+            "не",
+            "успела",
+            "сделать",
+            "отчёт"
+          ]
+        },
+        {
+          "ru": "Я отправила отчёт вчера.",
+          "uz": "Men hisobotni kecha yubordim.",
+          "words": [
+            "Я",
+            "отправила",
+            "отчёт",
+            "вчера"
+          ]
+        }
+      ]
+    }
+  ]
+}
