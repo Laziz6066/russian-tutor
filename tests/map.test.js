@@ -59,14 +59,30 @@ describe("render", () => {
     expect(app.go).toHaveBeenCalledWith("lesson", { levelId: 1, lessonId: "1-2" });
   });
 
-  test("Takrorlash is enabled only when something is due", () => {
-    const none = mount(render(fakeApp({ levels })));
-    expect(none.querySelector(".dock__btn--review").disabled).toBe(true);
+  describe("Takrorlash (the dock)", () => {
     const today = new Date();
     const day = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
-    const due = { ...emptyState(), srs: { "1-a": { box: 1, due: day } } };
-    const some = mount(render(fakeApp({ levels, state: due })));
-    expect(some.querySelector(".dock__btn--review").disabled).toBe(false);
-    expect(some.querySelector(".dock__btn--review").textContent).toContain("1 ta so'z");
+    const item = { id: "1-a", kind: "word", ru: "а", uz: "va", tr: "a" };
+    const withItem = [{ ...fakeLevel(1), lessons: [{ id: "1-1", titleUz: "Dars", items: [item], sentences: [] }] }, ...levels.slice(1)];
+    const srsOf = (srs) => ({ ...emptyState(), srs });
+    const button = (screen) => screen.querySelector(".dock__btn--review");
+
+    test("is enabled only when something is due", () => {
+      expect(button(mount(render(fakeApp({ levels })))).disabled).toBe(true);
+      const some = mount(render(fakeApp({ levels: withItem, state: srsOf({ "1-a": { box: 1, due: day } }) })));
+      expect(button(some).disabled).toBe(false);
+      expect(button(some).textContent).toContain("1 ta so'z");
+    });
+
+    test("does not count an id that no loaded level contains", () => {
+      const state = srsOf({ "1-a": { box: 1, due: day }, "9-gone": { box: 1, due: day }, "8-old": { box: 2, due: day } });
+      const screen = mount(render(fakeApp({ levels: withItem, state })));
+      expect(button(screen).textContent).toContain("1 ta so'z");
+    });
+
+    test("an SRS holding only unknown ids leaves the button disabled", () => {
+      const screen = mount(render(fakeApp({ levels: withItem, state: srsOf({ "9-gone": { box: 1, due: day } }) })));
+      expect(button(screen).disabled).toBe(true);
+    });
   });
 });

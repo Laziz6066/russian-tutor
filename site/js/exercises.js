@@ -234,6 +234,20 @@ function buildReviewExercises(reviewItems, lessonItems, limit, ctx) {
   return exercises;
 }
 
+/**
+ * Review mode: one recognition exercise per due item, in the given order
+ * (letters: pick the sound, words and phrases: pick the Uzbek). Distractors
+ * come from `items`, then `poolItems`; an item with fewer than 2 possible
+ * options is dropped.
+ * @param {Item[]} items
+ * @param {{hasVoice?: boolean, rng?: () => number, poolItems?: Item[]}} [options]
+ * @returns {Exercise[]}
+ */
+export function buildReviewDrill(items, options = {}) {
+  const { hasVoice = false, rng = Math.random, poolItems = [] } = options;
+  return buildReviewExercises(items, [], items.length, { hasVoice, rng, tiers: [items, poolItems] });
+}
+
 /** The right half of a pair: letters match their sound, words their Uzbek. */
 const pairRight = (item) => (item.kind === "letter" ? item.sound : item.uz);
 

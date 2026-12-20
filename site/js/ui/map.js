@@ -4,7 +4,7 @@
 
 import { DAILY_GOAL_XP } from "../config.js";
 import { currentStreak, dailyXp, localDay } from "../progress.js";
-import { dueItems } from "../srs.js";
+import { reviewQueue } from "../review-queue.js";
 import { lockedHint, stationStates } from "../stations.js";
 import { band } from "./band.js";
 import { h } from "./dom.js";
@@ -195,7 +195,7 @@ function levelSheetBody(app, level) {
 }
 
 function dock(app, now) {
-  const dueCount = dueItems(app.state.srs, localDay(now), MAX_DUE_SHOWN).length;
+  const dueCount = reviewQueue(app.state, app.levels, localDay(now), MAX_DUE_SHOWN).length;
   const countText = dueCount >= MAX_DUE_SHOWN ? `${MAX_DUE_SHOWN}+ ta so'z` : `${dueCount} ta so'z`;
   return h(
     "nav",
