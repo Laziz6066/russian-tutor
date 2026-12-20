@@ -34,6 +34,9 @@ const MAX_LEVEL = 10;
 const MIN_SCENE_LEVEL = 2; // level 1 is the alphabet: it has no scene
 
 const MODES = ["scene", "ask"];
+// Known words are Russian items from the game (letters, spaces, . , ! ? … - —).
+// Anything else is refused, so the list cannot carry instructions into the prompt.
+const KNOWN_WORD_PATTERN = /^[А-Яа-яЁё .,!?…\-—]+$/;
 const QUOTA_OBJECT_NAME = "daily"; // one counter for the whole service
 
 function jsonResponse(status, body, headers = {}) {
@@ -103,7 +106,9 @@ function isKnownWords(value) {
   return (
     Array.isArray(value) &&
     value.length <= MAX_KNOWN_WORDS &&
-    value.every((word) => typeof word === "string" && word.length >= 1 && word.length <= MAX_WORD_CHARS)
+    value.every(
+      (word) => typeof word === "string" && word.length >= 1 && word.length <= MAX_WORD_CHARS && KNOWN_WORD_PATTERN.test(word),
+    )
   );
 }
 
