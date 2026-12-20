@@ -242,8 +242,8 @@ describe("request validation", () => {
     ["knownWords not an array", { knownWords: "привет" }],
     ["a knownWords item that is not a string", { knownWords: ["привет", 7] }],
     ["an empty knownWords item", { knownWords: ["привет", ""] }],
-    ["a knownWords item over 60 chars", { knownWords: [long(61)] }],
-    ["more than 600 knownWords", { knownWords: Array.from({ length: 601 }, () => "да") }],
+    ["a knownWords item over 40 chars", { knownWords: [long(41)] }],
+    ["more than 150 knownWords", { knownWords: Array.from({ length: 151 }, () => "да") }],
     ["messages missing", { messages: undefined }],
     ["messages empty", { messages: [] }],
     ["messages not an array", { messages: "salom" }],
@@ -266,13 +266,13 @@ describe("request validation", () => {
     expect(env.USAGE.puts).toHaveLength(0);
   });
 
-  test("the limits themselves are accepted: 19 messages (20 cannot end on a user turn), 800 chars, 600 words, a 60-char word", async () => {
+  test("the limits themselves are accepted: 19 messages (20 cannot end on a user turn), 800 chars, 150 words, a 40-char word", async () => {
     const nineteenMessages = [...turns(18), { role: "user", content: long(800) }];
     expect(nineteenMessages).toHaveLength(19);
     expect((await chat(validBody({ messages: nineteenMessages }))).status).toBe(200);
-    const sixHundredWords = Array.from({ length: 600 }, (_, i) => `слово${i}`);
-    expect((await chat(validBody({ knownWords: sixHundredWords }))).status).toBe(200);
-    expect((await chat(validBody({ knownWords: [long(60)] }))).status).toBe(200);
+    const hundredFiftyWords = Array.from({ length: 150 }, (_, i) => `слово${i}`);
+    expect((await chat(validBody({ knownWords: hundredFiftyWords }))).status).toBe(200);
+    expect((await chat(validBody({ knownWords: [long(40)] }))).status).toBe(200);
   });
 
   test("scene mode accepts the START opener at levels 2..10", async () => {
