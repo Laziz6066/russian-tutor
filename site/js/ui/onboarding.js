@@ -110,7 +110,7 @@ function voiceView(status, actions) {
     "button",
     { class: `btn btn--${missing ? "primary" : "accent btn--big"}`, type: "button", onclick: actions.listen },
     speakerIcon(24),
-    missing ? "Qayta tinglash" : "Tinglash",
+    status.played ? "Qayta tinglash" : "Tinglash",
   );
   const parts = [h("h2", { class: "step-title" }, "Ovozni tekshiramiz")];
   if (missing) {

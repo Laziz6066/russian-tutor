@@ -53,16 +53,23 @@ describe("voice check", () => {
   test("an empty voice list still offers 'Tinglash' and 'Eshitdingizmi?', next to the instructions", async () => {
     const { screen } = await openVoiceStep({ voiceList: false });
     expect(screen.querySelector(".warn__title").textContent).toBe("Rus ovozi topilmadi");
-    const listen = buttonByText(screen, "Tinglash") ?? buttonByText(screen, "Qayta tinglash");
-    expect(listen).toBeDefined();
-    listen.click();
+    buttonByText(screen, "Tinglash").click();
     expect(speak).toHaveBeenCalledWith("Привет!");
     expect(screen.querySelector(".ask__q").textContent).toBe("Eshitdingizmi?");
   });
 
+  test("the first button reads 'Tinglash' until she has listened once, then 'Qayta tinglash'", async () => {
+    const { screen } = await openVoiceStep({ voiceList: false });
+    expect(buttonByText(screen, "Qayta tinglash")).toBeUndefined();
+    expect(buttonByText(screen, "Tinglash")).toBeDefined();
+    buttonByText(screen, "Tinglash").click();
+    expect(buttonByText(screen, "Tinglash")).toBeUndefined();
+    expect(buttonByText(screen, "Qayta tinglash")).toBeDefined();
+  });
+
   test("an empty voice list but she hears Russian: 'Ha' sets voiceOk true (listening exercises stay)", async () => {
     const { app, screen } = await openVoiceStep({ voiceList: false });
-    (buttonByText(screen, "Tinglash") ?? buttonByText(screen, "Qayta tinglash")).click();
+    buttonByText(screen, "Tinglash").click();
     buttonByText(screen, "Ha").click();
     expect(app.setState.mock.calls[0][0].settings.voiceOk).toBe(true);
     expect(app.go).toHaveBeenCalledWith("map", {}, { replace: true });
