@@ -1,5 +1,8 @@
-/* Lesson and review: header with progress, intro cards, the exercises, the
-   on-screen Cyrillic keyboard, the answer panel and the end screen.
+/* The lesson and review screen: the shell and its colour tokens, the header
+   with the progress bar, intro cards, the answer panel (verdict), and the
+   overrides for short screens. The rest of the screen lives next to it:
+   exercises.css (the games), keyboard.css (the on-screen Cyrillic keyboard)
+   and lesson-end.css (the end screen); all four load after screens.css.
    Right answers are turquoise, mistakes garnet (tokens in app.css). */
 
 .lesson {
