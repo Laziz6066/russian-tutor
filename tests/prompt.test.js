@@ -2,21 +2,11 @@ import { describe, expect, test } from "vitest";
 import { buildSystemPrompt } from "../worker/src/prompt.js";
 import { SCENES } from "../worker/src/scenes.js";
 
-const GLOSSARY = [
-  "ot",
-  "fe'l",
-  "sifat",
-  "olmosh",
-  "kelishik",
-  "jins",
-  "birlik",
-  "ko'plik",
-  "zamon",
-  "urg'u",
-  "bo'g'in",
-  "harf",
-  "tovush",
-];
+const GLOSSARY =
+  "ot (noun), fe'l (verb), sifat (adjective), olmosh (pronoun), kelishik (case), jins (gender), " +
+  "birlik / ko'plik (singular / plural), zamon (verb tense), urg'u (stress), bo'g'in (syllable), " +
+  "harf (letter), tovush (sound)";
+const REFUSAL = "Men faqat rus tilini o'rganishda yordam bera olaman.";
 
 const scene = (levelId, knownWords = ["привет"]) => buildSystemPrompt({ mode: "scene", levelId, knownWords });
 const ask = (levelId, knownWords = ["привет"]) => buildSystemPrompt({ mode: "ask", levelId, knownWords });
@@ -71,6 +61,19 @@ describe("buildSystemPrompt: scene", () => {
     expect(prompt).toMatch(/feminine/i);
   });
 
+  test("an off-topic request in a scene keeps the three lines: the refusal goes into FIX", () => {
+    const prompt = scene(8);
+    expect(prompt).toMatch(/off-topic[^\n]*keep the three lines: FIX carries the refusal line[^\n]*RU repeats your last question/);
+    expect(prompt).toContain(REFUSAL);
+    expect(prompt).not.toContain("answer with one short line in Uzbek");
+  });
+
+  test("a scene asks her for practice data and tells her in the UZ line she may invent it", () => {
+    const prompt = scene(7);
+    expect(prompt).toMatch(/UZ line that she may invent practice data/);
+    expect(prompt).toContain("FIX may repeat her corrected sentence");
+  });
+
   test("a level without a scene is an error, not a silent fallback", () => {
     expect(() => scene(1)).toThrow();
     expect(() => scene(11)).toThrow();
@@ -87,17 +90,25 @@ describe("buildSystemPrompt: ask", () => {
     expect(prompt).not.toContain("START");
   });
 
+  test("an off-topic request gets one short Uzbek line", () => {
+    expect(ask(3)).toContain(`answer with one short line in Uzbek: ${REFUSAL}`);
+  });
+
   test("works for level 1, the alphabet", () => {
     expect(() => ask(1)).not.toThrow();
   });
 });
 
 describe("buildSystemPrompt: both modes", () => {
-  test.each([["scene", scene], ["ask", ask]])("%s has the whole grammar glossary, kelishik included", (_mode, build) => {
-    const prompt = build(5);
-    expect(prompt).toContain("kelishik");
-    for (const term of GLOSSARY) expect(prompt).toContain(term);
-  });
+  test.each([["scene", scene], ["ask", ask]])(
+    "%s carries the whole glossary, the Uzbek refusal line and the ASCII apostrophe instruction",
+    (_mode, build) => {
+      const prompt = build(5);
+      expect(prompt).toContain(GLOSSARY);
+      expect(prompt).toContain(REFUSAL);
+      expect(prompt).toContain("plain ASCII apostrophe (o', g')");
+    },
+  );
 
   test.each([["scene", scene], ["ask", ask]])("%s lists the known words", (_mode, build) => {
     const prompt = build(4, ["здравствуйте", "сколько стоит"]);
@@ -113,6 +124,16 @@ describe("buildSystemPrompt: both modes", () => {
     expect(prompt).toMatch(/never reveal/i);
     expect(prompt).toMatch(/personal/i);
   });
+
+  test.each([["scene", scene], ["ask", ask]])(
+    "%s lets her invent practice data and asks for no real personal data beyond the exercise",
+    (_mode, build) => {
+      const prompt = build(3);
+      expect(prompt).toContain("Never ask for real personal data beyond what the exercise or role-play needs");
+      expect(prompt).toContain("she may invent it");
+      expect(prompt).toContain("Invented practice data may be repeated");
+    },
+  );
 
   test.each([["scene", scene], ["ask", ask]])("%s never uses a typographic apostrophe", (_mode, build) => {
     expect(build(3)).not.toMatch(/[\u02BB\u02BC\u2018\u2019]/);
