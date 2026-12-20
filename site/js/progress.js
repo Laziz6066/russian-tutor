@@ -144,6 +144,29 @@ export function applyReviewResult(state, result, now) {
 }
 
 /**
+ * Streak to show right now. The stored count only changes on activity, so a
+ * streak whose last day is before yesterday has ended and is shown as 0.
+ * @param {ProgressState} state
+ * @param {Date} now
+ * @returns {number}
+ */
+export function currentStreak(state, now) {
+  const { count, lastDay } = state.streak;
+  const alive = lastDay === localDay(now) || lastDay === previousLocalDay(now);
+  return alive ? count : 0;
+}
+
+/**
+ * XP earned today (0 if the stored day is an earlier one).
+ * @param {ProgressState} state
+ * @param {Date} now
+ * @returns {number}
+ */
+export function dailyXp(state, now) {
+  return state.daily.day === localDay(now) ? state.daily.xp : 0;
+}
+
+/**
  * Minimum stars over the lessons of a level; 0 unless every lesson is passed.
  * @param {LevelMeta} level
  * @param {ProgressState} state

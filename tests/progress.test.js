@@ -2,6 +2,8 @@ import { describe, expect, test } from "vitest";
 import {
   applyLessonResult,
   applyReviewResult,
+  currentStreak,
+  dailyXp,
   emptyState,
   isLevelUnlocked,
   levelStars,
@@ -314,5 +316,37 @@ describe("isLevelUnlocked / levelStars", () => {
     const allThree = stateWith({ lessons: { l1a: { stars: 3 }, l1b: { stars: 3 } } });
     expect(levelStars(levels[0], allThree)).toBe(3);
     expect(levelStars({ id: 9, approved: true, lessonIds: [] }, emptyState())).toBe(0);
+  });
+});
+
+describe("currentStreak / dailyXp (what the map header shows)", () => {
+  const noon = (day) => new Date(2026, 11, day, 12, 0);
+
+  test("a streak that includes today or yesterday is still alive", () => {
+    const state = stateWith({ streak: { count: 4, lastDay: "2026-12-20" } });
+    expect(currentStreak(state, noon(20))).toBe(4);
+    expect(currentStreak(state, noon(21))).toBe(4);
+  });
+
+  test("a streak older than yesterday has ended: shown as 0", () => {
+    const state = stateWith({ streak: { count: 4, lastDay: "2026-12-20" } });
+    expect(currentStreak(state, noon(22))).toBe(0);
+    expect(currentStreak(state, noon(30))).toBe(0);
+  });
+
+  test("a new learner has no streak", () => {
+    expect(currentStreak(emptyState(), noon(21))).toBe(0);
+  });
+
+  test("yesterday is judged by the local date at 00:30, not by UTC", () => {
+    const state = stateWith({ streak: { count: 2, lastDay: "2026-12-20" } });
+    expect(currentStreak(state, new Date(2026, 11, 21, 0, 30))).toBe(2);
+  });
+
+  test("dailyXp counts only XP earned today", () => {
+    const state = stateWith({ daily: { day: "2026-12-20", xp: 25 } });
+    expect(dailyXp(state, noon(20))).toBe(25);
+    expect(dailyXp(state, noon(21))).toBe(0);
+    expect(dailyXp(emptyState(), noon(21))).toBe(0);
   });
 });
