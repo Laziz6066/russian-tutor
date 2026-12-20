@@ -1,15 +1,44 @@
 // Tiny element builder. Text always goes in as text nodes and attributes via
 // setAttribute, so data can never become markup (no innerHTML anywhere).
+// Two attribute routes that would still run script are closed: an `on*` prop
+// must be a function (a string would become an inline handler), and URL
+// attributes may not hold javascript:, data: or vbscript: addresses. Both
+// throw, so a mistake is loud instead of silently unsafe.
 
 const SVG_NS = "http://www.w3.org/2000/svg";
+
+const EVENT_PROP = /^on[a-z]+$/i;
+/** Attributes that take an address (or, for srcdoc, a whole document). */
+const URL_ATTRIBUTES = new Set(["href", "src", "action", "formaction", "xlink:href"]);
+const NEVER_ALLOWED = new Set(["srcdoc"]);
+const UNSAFE_SCHEME = /^(?:javascript|data|vbscript):/;
+/** Browsers ignore control characters and whitespace around and inside a scheme. */
+const IGNORED_BY_URL_PARSER = /[\u0000-\u0020\u007f-\u009f]+/g;
 
 const isProps = (value) =>
   typeof value === "object" && value !== null && !Array.isArray(value) && !(value instanceof Node);
 
+/** True if a URL attribute value could run script when followed or loaded. */
+function isUnsafeUrl(value) {
+  return UNSAFE_SCHEME.test(String(value).replace(IGNORED_BY_URL_PARSER, "").toLowerCase());
+}
+
+/** Throws for the props that must never be set from data. */
+function assertSafeProp(name, value) {
+  if (EVENT_PROP.test(name) && typeof value !== "function") {
+    throw new TypeError(`h(): "${name}" must be a function, not a string (inline handlers are not allowed)`);
+  }
+  if (NEVER_ALLOWED.has(name)) throw new TypeError(`h(): "${name}" is not allowed`);
+  if (URL_ATTRIBUTES.has(name) && isUnsafeUrl(value)) {
+    throw new TypeError(`h(): unsafe URL in "${name}" (javascript:, data: and vbscript: are not allowed)`);
+  }
+}
+
 /** Sets one prop: onclick handlers, dataset, style objects, plain attributes. */
 function setProp(el, name, value) {
   if (value === null || value === undefined || value === false) return;
-  if (name.startsWith("on") && typeof value === "function") {
+  assertSafeProp(name, value);
+  if (EVENT_PROP.test(name)) {
     el.addEventListener(name.slice(2).toLowerCase(), value);
   } else if (name === "dataset") {
     Object.assign(el.dataset, value);
