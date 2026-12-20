@@ -4,6 +4,9 @@
   "private": true,
   "type": "module",
   "description": "Mobile PWA game that teaches Russian to an Uzbek-speaking learner",
+  "engines": {
+    "node": ">=22.12"
+  },
   "scripts": {
     "test": "vitest run"
   },
