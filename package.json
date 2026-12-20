@@ -1,0 +1,13 @@
+{
+  "name": "russian-tutor",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Mobile PWA game that teaches Russian to an Uzbek-speaking learner",
+  "scripts": {
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.2"
+  }
+}
