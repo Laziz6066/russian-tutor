@@ -9,6 +9,8 @@ const RATE = 0.85;
 const VOICES_WAIT_MS = 1500;
 /** The browser sometimes never reports the end of an utterance (iOS). */
 const SPEAK_FALLBACK_MS = 10000;
+/** Some browsers fire neither `end` nor `error` for a stuck microphone session. */
+const RECOGNITION_TIMEOUT_MS = 10000;
 
 /** @returns {SpeechSynthesis|null} */
 function synth() {
@@ -111,8 +113,10 @@ export function canRecognize() {
 
 /**
  * Listens once and resolves with the recognized Russian text ("" if nothing
- * was heard). Rejects with Error("unsupported"), or with an Error whose
- * message is the browser's error code ("not-allowed", "no-speech", ...).
+ * was heard). Rejects with Error("unsupported"), with an Error whose message
+ * is the browser's error code ("not-allowed", "no-speech", ...), or with
+ * Error("timeout") when the browser reports nothing for 10 s (the session
+ * is aborted first; speech that was already heard is returned instead).
  * @returns {Promise<string>}
  */
 export function recognizeOnce() {
@@ -122,9 +126,14 @@ export function recognizeOnce() {
       reject(new Error("unsupported"));
       return;
     }
+    let timer = null;
     try {
       const recognition = new Recognition();
       let heard = "";
+      const settle = (done) => {
+        clearTimeout(timer);
+        done();
+      };
       recognition.lang = LANG;
       recognition.interimResults = false;
       recognition.continuous = false;
@@ -132,10 +141,20 @@ export function recognizeOnce() {
       recognition.onresult = (event) => {
         heard = Array.from(event.results, (result) => result[0].transcript).join(" ").trim();
       };
-      recognition.onerror = (event) => reject(new Error(event?.error || "speech_error"));
-      recognition.onend = () => resolve(heard);
+      recognition.onerror = (event) => settle(() => reject(new Error(event?.error || "speech_error")));
+      recognition.onend = () => settle(() => resolve(heard));
+      timer = setTimeout(() => {
+        try {
+          recognition.abort();
+        } catch {
+          // The session is dropped below either way.
+        }
+        if (heard) resolve(heard);
+        else reject(new Error("timeout"));
+      }, RECOGNITION_TIMEOUT_MS);
       recognition.start();
     } catch (error) {
+      clearTimeout(timer);
       reject(error instanceof Error ? error : new Error("speech_error"));
     }
   });

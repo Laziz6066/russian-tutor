@@ -145,6 +145,9 @@ describe("recognition", () => {
     start() {
       this.started = true;
     }
+    abort() {
+      this.aborted = true;
+    }
   }
 
   test("canRecognize is false without the API and true with a prefixed one", () => {
@@ -173,5 +176,44 @@ describe("recognition", () => {
 
   test("recognizeOnce rejects when unsupported", async () => {
     await expect(recognizeOnce()).rejects.toThrow("unsupported");
+  });
+
+  test("recognizeOnce aborts and rejects with timeout when the browser never answers", async () => {
+    vi.stubGlobal("webkitSpeechRecognition", FakeRecognition);
+    const heard = recognizeOnce();
+    const outcome = expect(heard).rejects.toThrow("timeout");
+    await vi.advanceTimersByTimeAsync(9999);
+    expect(FakeRecognition.last.aborted).toBeUndefined();
+    await vi.advanceTimersByTimeAsync(1);
+    await outcome;
+    expect(FakeRecognition.last.aborted).toBe(true);
+  });
+
+  test("on timeout, speech already heard is still returned", async () => {
+    vi.stubGlobal("webkitSpeechRecognition", FakeRecognition);
+    const heard = recognizeOnce();
+    FakeRecognition.last.onresult({ results: [[{ transcript: "здравствуйте" }]] });
+    await vi.advanceTimersByTimeAsync(10000);
+    await expect(heard).resolves.toBe("здравствуйте");
+    expect(FakeRecognition.last.aborted).toBe(true);
+  });
+
+  test("a normal end cancels the timeout: no abort afterwards", async () => {
+    vi.stubGlobal("webkitSpeechRecognition", FakeRecognition);
+    const heard = recognizeOnce();
+    FakeRecognition.last.onresult({ results: [[{ transcript: "да" }]] });
+    FakeRecognition.last.onend();
+    await expect(heard).resolves.toBe("да");
+    await vi.advanceTimersByTimeAsync(20000);
+    expect(FakeRecognition.last.aborted).toBeUndefined();
+  });
+
+  test("an error cancels the timeout too", async () => {
+    vi.stubGlobal("webkitSpeechRecognition", FakeRecognition);
+    const heard = recognizeOnce();
+    FakeRecognition.last.onerror({ error: "no-speech" });
+    await expect(heard).rejects.toThrow("no-speech");
+    await vi.advanceTimersByTimeAsync(20000);
+    expect(FakeRecognition.last.aborted).toBeUndefined();
   });
 });
