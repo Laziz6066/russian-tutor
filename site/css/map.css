@@ -161,6 +161,11 @@
   background: var(--rail-dim);
 }
 
+/* scrollIntoView({block: "center"}) should centre above the sticky dock */
+.stop--current {
+  scroll-margin-bottom: 96px;
+}
+
 .stop:first-child::before {
   top: 50%;
   border-radius: 5px 5px 0 0;

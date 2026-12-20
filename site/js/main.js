@@ -3,12 +3,17 @@
 // render(app, params) -> Element, registered in ROUTES below. Later tasks
 // replace the `soon(...)` entries with the real lesson / review / tutor.
 //
-//   app = {state, store, levels, go(screen, params, {replace}), setState(next)}
+//   app = {state, store, levels, go(screen, params, {replace}), back(fallback), setState(next)}
 //
 // app.state is never changed in place: screens call app.setState(next),
 // which keeps it in memory and saves it (a failed save shows the banner).
+// app.go pushes a history entry; app.back() returns to the previous in-app
+// screen (or to `fallback`, default the map, when there is none). A screen
+// module may also export afterShow(element), called once it is in the page.
 
 import { isDevRequest, loadAllLevels } from "./load-levels.js";
+import { createNavigation, shouldRefreshOnResume } from "./navigation.js";
+import { localDay } from "./progress.js";
 import { createStore, requestPersist } from "./storage.js";
 import { h } from "./ui/dom.js";
 import { failureCard } from "./ui/failure.js";
@@ -29,15 +34,14 @@ const ROUTES = {
 
 const SHEET_OPEN_CLASS = "has-sheet";
 
-
 const root = document.getElementById("app");
 const banner = document.getElementById("banner");
 
-/** @type {{screen: string, params: object}} */
-let current = { screen: "map", params: {} };
 /** @type {object|null} */
 let app = null;
 let saveFailed = false;
+/** Local day ("YYYY-MM-DD") when the screen on display was drawn. */
+let renderedDay = localDay(new Date());
 
 function updateBanner(store) {
   banner.hidden = store.available && !saveFailed;
@@ -54,30 +58,22 @@ function show(screen, params) {
     console.error(`Screen "${screen}" failed to render`, error);
     element = failureCard("crash", () => location.reload());
   }
-  current = { screen, params };
+  renderedDay = localDay(new Date());
   root.replaceChildren(element);
   window.scrollTo(0, 0);
+  route.afterShow?.(element);
   element.querySelector("[data-focus]")?.focus({ preventScroll: true });
 }
 
-/** Navigation with browser history, so the Back button and swipe-back work. */
-function go(screen, params = {}, { replace = false } = {}) {
-  try {
-    const entry = { screen, params };
-    if (replace) history.replaceState(entry, "");
-    else history.pushState(entry, "");
-  } catch (error) {
-    console.error("History is not available", error);
-  }
-  show(screen, params);
-}
+const navigation = createNavigation({ history, show });
 
 function createApp(store, levels) {
   const created = {
     state: store.load(),
     store,
     levels,
-    go,
+    go: navigation.go,
+    back: navigation.back,
     setState(next) {
       created.state = next;
       saveFailed = !store.save(next);
@@ -107,20 +103,25 @@ async function boot() {
   updateBanner(store);
   requestPersist();
   const first = app.state.settings.onboarded ? "map" : "onboarding";
-  go(first, {}, { replace: true });
+  navigation.go(first, {}, { replace: true });
 }
 
 window.addEventListener("popstate", (event) => {
-  if (app === null) return;
-  show(event.state?.screen ?? "map", event.state?.params ?? {});
+  if (app !== null) navigation.pop(event.state);
 });
 
 // Coming back to the app after midnight: refresh the streak and daily goal.
+// Not on every resume: that would reset the scroll position and replay the
+// entrance animation.
 document.addEventListener("visibilitychange", () => {
-  const sheetOpen = document.documentElement.classList.contains(SHEET_OPEN_CLASS);
-  if (app !== null && document.visibilityState === "visible" && current.screen === "map" && !sheetOpen) {
-    show("map", {});
-  }
+  if (app === null || document.visibilityState !== "visible") return;
+  const situation = {
+    screen: navigation.current.screen,
+    renderedDay,
+    today: localDay(new Date()),
+    sheetOpen: document.documentElement.classList.contains(SHEET_OPEN_CLASS),
+  };
+  if (shouldRefreshOnResume(situation)) show(navigation.current.screen, navigation.current.params);
 });
 
 boot();

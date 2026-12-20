@@ -38,6 +38,17 @@ export function render(app) {
   );
 }
 
+/**
+ * Called by main.js once the map is in the page: puts the current station in
+ * the middle of the screen, so "Siz shu yerdasiz" is not below the fold from
+ * about station 6 on (also when coming back from a lesson). Instant, never
+ * smooth, so it is fine with prefers-reduced-motion.
+ * @param {HTMLElement} element the rendered map screen
+ */
+export function afterShow(element) {
+  element.querySelector(".stop--current")?.scrollIntoView({ block: "center", behavior: "auto" });
+}
+
 function header(app, now) {
   return band(
     "map",
