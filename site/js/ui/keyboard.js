@@ -17,6 +17,9 @@ const BACKSPACE_LABEL = "O'chirish";
 const LETTER_KEY = /^[\p{Script=Cyrillic}\p{Script=Latin}]$/u;
 const NAMED_KEYS = new Set([" ", "Backspace", "Enter"]);
 
+/** The `stop` of every exercise element that is listening, for releaseKeys. */
+const stops = new WeakMap();
+
 const letterKey = (letter, onKey) =>
   h("button", { class: "kbd__key", type: "button", lang: "ru", onclick: () => onKey(letter) }, letter);
 
@@ -57,15 +60,20 @@ function keyFor(event) {
  * "write in Russian letters" hint. `onKey` returns true when it used the key;
  * only then the browser's own action (page scroll on space) is cancelled.
  *
- * The listener sits on `document`, so it removes itself on the first key
- * after `owner` has left the page; nothing is left behind by a screen that
- * was replaced.
+ * The listener sits on `document`. The exercise ends it itself (`stop`, or
+ * `releaseKeys(owner)` from the screen that shows it) as soon as it locks or
+ * the lesson is left. As a safety net it also removes itself on the first key
+ * after `owner` has left the page: a phone without a hardware keyboard never
+ * sends that key, so this alone would keep the exercise in memory.
  * @param {Element} owner the exercise element; the listener lives while it is on the page
  * @param {(key: string) => boolean} onKey
  * @returns {() => void} stop listening now
  */
 export function listenToPhysicalKeys(owner, onKey) {
-  const stop = () => document.removeEventListener("keydown", listener);
+  const stop = () => {
+    document.removeEventListener("keydown", listener);
+    stops.delete(owner);
+  };
   function listener(event) {
     if (!owner.isConnected) {
       stop();
@@ -76,5 +84,15 @@ export function listenToPhysicalKeys(owner, onKey) {
     if (onKey(key)) event.preventDefault();
   }
   document.addEventListener("keydown", listener);
+  stops.set(owner, stop);
   return stop;
+}
+
+/**
+ * Stops the physical-key listener of `owner` (an exercise element) now. Does
+ * nothing if it has none or already stopped.
+ * @param {Element|null} owner
+ */
+export function releaseKeys(owner) {
+  if (owner) stops.get(owner)?.();
 }

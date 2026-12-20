@@ -266,6 +266,44 @@ describe("type", () => {
     expect(removed).toContain(added[0]);
     expect(onAnswer).not.toHaveBeenCalled();
   });
+
+  test("once the exercise locks, its keyboard listener is removed at once (not on some later key)", () => {
+    const added = [];
+    const removed = [];
+    const realAdd = document.addEventListener.bind(document);
+    const realRemove = document.removeEventListener.bind(document);
+    vi.spyOn(document, "addEventListener").mockImplementation((type, fn, options) => {
+      if (type === "keydown") added.push(fn);
+      realAdd(type, fn, options);
+    });
+    vi.spyOn(document, "removeEventListener").mockImplementation((type, fn, options) => {
+      if (type === "keydown") removed.push(fn);
+      realRemove(type, fn, options);
+    });
+    const onAnswer = grader(ex);
+    const el = mount(renderType(ex, onAnswer));
+    expect(added).toHaveLength(1);
+    typeWith(el, "вод");
+    expect(removed).toHaveLength(0);
+    checkButton(el).click();
+    expect(removed).toEqual(added);
+    press("а");
+    press("Enter");
+    expect(shown(el)).toBe("вод");
+    expect(onAnswer).toHaveBeenCalledOnce();
+  });
+
+  test("a hint is not an answer: the listener stays, so the text can still be fixed", () => {
+    const onAnswer = grader(ex);
+    const el = mount(renderType(ex, onAnswer));
+    for (const key of ["v", "o"]) press(key);
+    press("Enter");
+    expect(onAnswer).toHaveBeenCalledOnce();
+    press("Backspace");
+    press("Backspace");
+    for (const key of ["в", "о"]) press(key);
+    expect(shown(el)).toBe("во");
+  });
 });
 
 describe("pairs", () => {

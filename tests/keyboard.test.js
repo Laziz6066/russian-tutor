@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { KEYBOARD_ROWS, createCyrillicKeyboard, listenToPhysicalKeys, setKeyboardEnabled } from "../site/js/ui/keyboard.js";
+import { KEYBOARD_ROWS, createCyrillicKeyboard, listenToPhysicalKeys, releaseKeys, setKeyboardEnabled } from "../site/js/ui/keyboard.js";
 
 const ALPHABET = "абвгдеёжзийклмнопрстуфхцчшщъыьэюя";
 
@@ -154,5 +154,30 @@ describe("listenToPhysicalKeys", () => {
     expect(removed).toEqual(added);
     press("б");
     expect(onKey).not.toHaveBeenCalled();
+  });
+
+  test("releaseKeys(owner) stops that owner's listener at once, while its screen is still on the page", () => {
+    const onKey = vi.fn(() => true);
+    const element = owner();
+    listenToPhysicalKeys(element, onKey);
+    press("а");
+    expect(onKey).toHaveBeenCalledOnce();
+    releaseKeys(element);
+    press("б");
+    expect(onKey).toHaveBeenCalledOnce();
+  });
+
+  test("releaseKeys leaves the listeners of other owners alone and ignores an owner that has none", () => {
+    const first = vi.fn(() => true);
+    const second = vi.fn(() => true);
+    const one = owner();
+    listenToPhysicalKeys(one, first);
+    listenToPhysicalKeys(owner(), second);
+    releaseKeys(document.createElement("div"));
+    releaseKeys(one);
+    releaseKeys(one);
+    press("в");
+    expect(first).not.toHaveBeenCalled();
+    expect(second).toHaveBeenCalledOnce();
   });
 });

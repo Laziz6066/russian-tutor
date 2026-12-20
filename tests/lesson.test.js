@@ -462,6 +462,59 @@ describe("after the lesson", () => {
     press("а");
     for (const listener of added) expect(removed).toContain(listener);
   });
+
+  /** Records every keydown listener added to / removed from the document. */
+  function trackKeyListeners() {
+    const added = [];
+    const removed = [];
+    const realAdd = document.addEventListener.bind(document);
+    const realRemove = document.removeEventListener.bind(document);
+    vi.spyOn(document, "addEventListener").mockImplementation((type, fn, options) => {
+      if (type === "keydown") added.push(fn);
+      realAdd(type, fn, options);
+    });
+    vi.spyOn(document, "removeEventListener").mockImplementation((type, fn, options) => {
+      if (type === "keydown") removed.push(fn);
+      realRemove(type, fn, options);
+    });
+    return { added, removed };
+  }
+
+  /** Plays up to (not including) the first typing exercise; returns its position. */
+  function playUntilType(screen, planned) {
+    const typeIndex = planned.findIndex((ex) => ex.type === "type");
+    for (let i = 0; i < typeIndex; i += 1) {
+      answerOnScreen(screen, planned[i], true);
+      byText(screen, "Davom etish").click();
+    }
+    return typeIndex;
+  }
+
+  test("pressing Chiqish in the middle of a typing exercise stops its listener right away", () => {
+    const keys = trackKeyListeners();
+    const app = open();
+    const planned = expectedExercises(app.state, params);
+    const screen = mount(renderLesson(app, params));
+    skipIntro(screen);
+    playUntilType(screen, planned);
+    expect(screen.querySelector(".ex").getAttribute("data-type")).toBe("type");
+    expect(keys.added.length).toBeGreaterThan(0);
+    buttons(screen, ".lesson__close")[0].click();
+    expect(app.back).toHaveBeenCalledOnce();
+    for (const listener of keys.added) expect(keys.removed).toContain(listener);
+  });
+
+  test("an answered typing exercise has no listener left while the verdict is on screen", () => {
+    const keys = trackKeyListeners();
+    const app = open();
+    const planned = expectedExercises(app.state, params);
+    const screen = mount(renderLesson(app, params));
+    skipIntro(screen);
+    const typeIndex = playUntilType(screen, planned);
+    answerOnScreen(screen, planned[typeIndex], true);
+    expect(byText(screen, "Davom etish")).toBeDefined();
+    for (const listener of keys.added) expect(keys.removed).toContain(listener);
+  });
 });
 
 describe("review", () => {

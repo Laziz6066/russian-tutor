@@ -5,7 +5,7 @@
 // text stays editable, and the right answer is never shown.
 
 import { h } from "./dom.js";
-import { createCyrillicKeyboard, listenToPhysicalKeys, setKeyboardEnabled } from "./keyboard.js";
+import { createCyrillicKeyboard, listenToPhysicalKeys, releaseKeys, setKeyboardEnabled } from "./keyboard.js";
 import { ask, checkButton, exercise, fit } from "./widget-parts.js";
 
 /** Shown when Latin letters were typed; the exact text is part of the spec. */
@@ -50,6 +50,7 @@ export function renderType(ex, onAnswer) {
       return;
     }
     locked = true;
+    releaseKeys(root);
     setKeyboardEnabled(keyboard, false);
     check.disabled = true;
     line.classList.add(result.status === "correct" ? "typed--right" : "typed--wrong");

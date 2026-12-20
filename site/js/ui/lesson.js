@@ -15,6 +15,7 @@ import { finishSession, planSession } from "../session-plan.js";
 import { band, topBar } from "./band.js";
 import { h } from "./dom.js";
 import { closeIcon } from "./icons.js";
+import { releaseKeys } from "./keyboard.js";
 import { endView } from "./lesson-end.js";
 import { introActions, introCard } from "./lesson-intro.js";
 import { verdictPanel } from "./lesson-verdict.js";
@@ -77,13 +78,23 @@ function lessonScreen(app, plan) {
   const progress = progressBar(plan.exercises.length);
   const body = h("main", { class: "lesson__body" });
   const foot = h("div", { class: "lesson__foot" });
-  const close = h("button", { class: "icon-btn icon-btn--light lesson__close", type: "button", "aria-label": "Chiqish", onclick: () => app.back() }, closeIcon());
+  const close = h("button", { class: "icon-btn icon-btn--light lesson__close", type: "button", "aria-label": "Chiqish", onclick: () => leave() }, closeIcon());
   const top = band("lesson", h("div", { class: "lesson__row" }, close, progress.element));
   const screen = h("div", { class: `screen lesson lesson--${plan.mode}` }, top, body, foot);
   let saved = false;
   let summary = null;
+  /** The view on screen; a typing exercise in it owns a keyboard listener. */
+  let shown = null;
+
+  /** Goes back to the map; the exercise on screen stops listening to the keyboard first. */
+  function leave() {
+    releaseKeys(shown);
+    app.back();
+  }
 
   function show(view, actions = []) {
+    releaseKeys(shown);
+    shown = view;
     body.replaceChildren(view);
     foot.replaceChildren(...actions);
     window.scrollTo(0, 0);
@@ -150,7 +161,7 @@ function lessonScreen(app, plan) {
 
   function showEnd() {
     progress.set(plan.exercises.length);
-    const view = endView(summary, () => app.back());
+    const view = endView(summary, leave);
     show(view);
     view.querySelector("[data-focus]")?.focus({ preventScroll: true });
   }
