@@ -6,9 +6,12 @@
 #   npx wrangler secret put ACCESS_CODE         (the code the learner types in the game)
 # For local `wrangler dev`, copy .dev.vars.example to .dev.vars (it is git-ignored).
 #
-# Before the first deploy (Task 12): create the KV namespace with
-#   npx wrangler kv namespace create USAGE
-# and put the returned id below, and add the GitHub Pages address of the game to
+# The daily message counter is a SQLite-backed Durable Object (class QuotaCounter,
+# binding QUOTA). There is nothing to create by hand: the [[migrations]] entry
+# below creates the class on the first deploy. (SQLite-backed Durable Objects work
+# on the Workers Free plan.)
+#
+# Before the first deploy (Task 12): add the GitHub Pages address of the game to
 # ALLOWED_ORIGINS (a comma-separated list, exact origins, no trailing slash).
 
 name = "russian-tutor"
@@ -19,6 +22,10 @@ compatibility_date = "2026-12-01"
 ALLOWED_ORIGINS = "http://localhost:8080"
 DAILY_LIMIT = "150"
 
-[[kv_namespaces]]
-binding = "USAGE"
-id = "REPLACE_IN_TASK_12"
+[[durable_objects.bindings]]
+name = "QUOTA"
+class_name = "QuotaCounter"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["QuotaCounter"]

@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import worker from "../worker/src/index.js";
-import { takeQuota, tashkentDay } from "../worker/src/limits.js";
+import { tashkentDay } from "../worker/src/limits.js";
 import { buildSystemPrompt } from "../worker/src/prompt.js";
+import { fakeQuotaNamespace } from "./quota-helpers.js";
 
 const ORIGIN = "http://localhost:8080";
 const OTHER_ORIGIN = "https://owner.github.io";
@@ -10,28 +11,13 @@ const CODE = "correct-horse-battery";
 const SSE = 'event: message_start\ndata: {"type":"message_start"}\n\n';
 const ANTHROPIC_URL = "https://api.anthropic.com/v1/messages";
 
-/** Fake Workers KV: a Map plus a record of every put. */
-function fakeKV(initial = {}) {
-  const store = new Map(Object.entries(initial));
-  const puts = [];
-  return {
-    store,
-    puts,
-    get: async (key) => (store.has(key) ? store.get(key) : null),
-    put: async (key, value, options) => {
-      store.set(key, value);
-      puts.push({ key, value, options });
-    },
-  };
-}
-
 function makeEnv(overrides = {}) {
   return {
     ANTHROPIC_API_KEY: API_KEY,
     ACCESS_CODE: CODE,
     ALLOWED_ORIGINS: `${ORIGIN}, ${OTHER_ORIGIN}`,
     DAILY_LIMIT: "150",
-    USAGE: fakeKV(),
+    QUOTA: fakeQuotaNamespace(),
     ...overrides,
   };
 }
@@ -89,36 +75,12 @@ afterEach(() => {
 
 const loggedText = () => consoleSpies.flatMap((spy) => spy.mock.calls.flat()).map(String).join("\n");
 
-describe("tashkentDay and takeQuota", () => {
-  test("tashkentDay turns UTC evening into the next Tashkent day", () => {
+describe("tashkentDay", () => {
+  test("turns UTC evening into the next Tashkent day", () => {
     expect(tashkentDay(new Date("2026-12-20T19:30:00Z"))).toBe("2026-12-21");
     expect(tashkentDay(new Date("2026-12-20T18:59:59Z"))).toBe("2026-12-20");
     expect(tashkentDay(new Date("2026-12-31T19:00:00Z"))).toBe("2027-01-01");
     expect(tashkentDay(new Date("2026-07-01T00:00:00Z"))).toBe("2026-07-01");
-  });
-
-  test("takeQuota counts per Tashkent day with a two-day expiry", async () => {
-    const kv = fakeKV();
-    const now = new Date("2026-12-20T19:30:00Z");
-    expect(await takeQuota(kv, now, 2)).toBe(true);
-    expect(await takeQuota(kv, now, 2)).toBe(true);
-    expect(await takeQuota(kv, now, 2)).toBe(false);
-    expect(kv.store.get("count:2026-12-21")).toBe("2");
-    expect(kv.puts.every((put) => put.options.expirationTtl === 172800)).toBe(true);
-    expect(kv.puts).toHaveLength(2);
-  });
-
-  test("takeQuota starts a fresh count on the next Tashkent day", async () => {
-    const kv = fakeKV({ "count:2026-12-20": "150" });
-    expect(await takeQuota(kv, new Date("2026-12-20T18:59:00Z"), 150)).toBe(false);
-    expect(await takeQuota(kv, new Date("2026-12-20T19:01:00Z"), 150)).toBe(true);
-    expect(kv.store.get("count:2026-12-21")).toBe("1");
-  });
-
-  test("takeQuota treats an unreadable stored value as zero", async () => {
-    const kv = fakeKV({ "count:2026-12-21": "oops" });
-    expect(await takeQuota(kv, new Date("2026-12-21T05:00:00Z"), 5)).toBe(true);
-    expect(kv.store.get("count:2026-12-21")).toBe("1");
   });
 });
 
@@ -263,7 +225,7 @@ describe("request validation", () => {
     expect(res.status).toBe(400);
     expect(await res.json()).toEqual({ error: "bad_request" });
     expect(fetchMock).not.toHaveBeenCalled();
-    expect(env.USAGE.puts).toHaveLength(0);
+    expect(env.QUOTA.takes).toHaveLength(0);
   });
 
   test("the limits themselves are accepted: 19 messages (20 cannot end on a user turn), 800 chars, 150 words, a 40-char word", async () => {
@@ -312,7 +274,7 @@ describe("request validation", () => {
     await chat(validBody({ code: "wrong" }), { env });
     await chat(validBody({ messages: [] }), { env });
     await chat(validBody(), { env, origin: "https://evil.example" });
-    expect(env.USAGE.puts).toHaveLength(0);
+    expect(env.QUOTA.takes).toHaveLength(0);
   });
 });
 
@@ -385,13 +347,23 @@ describe("daily quota", () => {
     expect(await res.json()).toEqual({ error: "limit" });
     expect(res.headers.get("access-control-allow-origin")).toBe(ORIGIN);
     expect(fetchMock).toHaveBeenCalledTimes(150);
-    expect(env.USAGE.store.get("count:2026-12-21")).toBe("150");
+    expect(env.QUOTA.takes).toHaveLength(151);
+  });
+
+  test("asks the one counter named daily for today's Tashkent day and the limit", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-20T19:30:00Z"));
+    const env = makeEnv({ DAILY_LIMIT: "7" });
+    await chat(validBody(), { env });
+    expect(env.QUOTA.names).toEqual(["daily"]);
+    expect(env.QUOTA.takes).toEqual([{ day: "2026-12-21", limit: 7 }]);
   });
 
   test("the next Tashkent day starts a new count", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-12-20T18:59:00Z"));
-    const env = makeEnv({ USAGE: fakeKV({ "count:2026-12-20": "150" }) });
+    const env = makeEnv();
+    env.QUOTA.prefill("2026-12-20", 150);
     expect((await chat(validBody(), { env })).status).toBe(429);
     vi.setSystemTime(new Date("2026-12-20T19:01:00Z"));
     expect((await chat(validBody(), { env })).status).toBe(200);
@@ -406,17 +378,38 @@ describe("daily quota", () => {
     expect((await chat(validBody(), { env: small })).status).toBe(429);
 
     for (const bad of [undefined, "", "abc", "-5", "1.5"]) {
-      const env = makeEnv({ DAILY_LIMIT: bad, USAGE: fakeKV({ [`count:${tashkentDay(new Date())}`]: "149" }) });
+      const env = makeEnv({ DAILY_LIMIT: bad });
+      env.QUOTA.prefill(tashkentDay(new Date()), 149);
       expect((await chat(validBody(), { env })).status).toBe(200);
       expect((await chat(validBody(), { env })).status).toBe(429);
     }
   });
 
-  test("a broken KV fails closed with 502 upstream and no upstream call", async () => {
-    const env = makeEnv({ USAGE: { get: async () => { throw new Error("kv down"); }, put: async () => {} } });
-    const res = await chat(validBody(), { env });
+  test("when the counter says no, the Worker answers 429 and never calls upstream", async () => {
+    const denied = { idFromName: () => "id", get: () => ({ fetch: async () => Response.json({ allowed: false }) }) };
+    const res = await chat(validBody(), { env: makeEnv({ QUOTA: denied }) });
+    expect(res.status).toBe(429);
+    expect(await res.json()).toEqual({ error: "limit" });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  test.each([
+    ["throws", { fetch: async () => { throw new Error("do down SECRET-DETAIL"); } }],
+    ["answers with an error status", { fetch: async () => new Response("boom", { status: 500 }) }],
+    ["answers with something that is not {allowed: boolean}", { fetch: async () => Response.json({ allowed: "yes" }) }],
+  ])("a counter that %s fails closed: 502 upstream, a fixed log line, no upstream call", async (_name, stub) => {
+    const broken = { idFromName: () => "id", get: () => stub };
+    const res = await chat(validBody(), { env: makeEnv({ QUOTA: broken }) });
     expect(res.status).toBe(502);
     expect(await res.json()).toEqual({ error: "upstream" });
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(loggedText()).toContain("quota counter failed");
+    expect(loggedText()).not.toContain("SECRET-DETAIL");
+  });
+
+  test("a missing QUOTA binding fails closed the same way", async () => {
+    const res = await chat(validBody(), { env: makeEnv({ QUOTA: undefined }) });
+    expect(res.status).toBe(502);
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });
@@ -455,7 +448,7 @@ describe("upstream failures", () => {
       expect(res.status).toBe(502);
       expect(await res.json()).toEqual({ error: "upstream" });
       expect(fetchMock).not.toHaveBeenCalled();
-      expect(env.USAGE.puts).toHaveLength(0);
+      expect(env.QUOTA.takes).toHaveLength(0);
       expect(loggedText()).toContain("ANTHROPIC_API_KEY");
     },
   );

@@ -9,11 +9,14 @@
 //
 // Errors are JSON {error}: 403 origin, 401 code, 400 bad_request, 429 limit,
 // 502 upstream. Order of checks: origin, JSON, access code, body shape, key,
-// daily quota, upstream. A request that fails an earlier check never costs
-// quota.
+// daily quota (QuotaCounter Durable Object), upstream. A request that fails an
+// earlier check never costs quota.
 
-import { takeQuota } from "./limits.js";
+import { tashkentDay } from "./limits.js";
 import { buildSystemPrompt } from "./prompt.js";
+
+// The counter class has to be exported from the main module for Cloudflare to find it.
+export { QuotaCounter } from "./quota.js";
 
 const ANTHROPIC_URL = "https://api.anthropic.com/v1/messages";
 const ANTHROPIC_VERSION = "2023-06-01";
@@ -31,6 +34,7 @@ const MAX_LEVEL = 10;
 const MIN_SCENE_LEVEL = 2; // level 1 is the alphabet: it has no scene
 
 const MODES = ["scene", "ask"];
+const QUOTA_OBJECT_NAME = "daily"; // one counter for the whole service
 
 function jsonResponse(status, body, headers = {}) {
   return new Response(JSON.stringify(body), {
@@ -174,12 +178,24 @@ async function callAnthropic(env, { mode, levelId, knownWords, messages }) {
   return upstream;
 }
 
-/** "ok", "limit" (today's quota is used up) or "error" (KV unusable: fail closed, no free messages). */
+/**
+ * Takes one message from today's quota in the QuotaCounter Durable Object.
+ * Returns "ok", "limit" (today's quota is used up) or "error" (the counter is
+ * unusable: fail closed, no free messages). Nothing but a fixed line is logged.
+ */
 async function takeDailyQuota(env) {
   try {
-    return (await takeQuota(env.USAGE, new Date(), dailyLimit(env))) ? "ok" : "limit";
+    const counter = env.QUOTA.get(env.QUOTA.idFromName(QUOTA_OBJECT_NAME));
+    const answer = await counter.fetch("https://quota.internal/take", {
+      method: "POST",
+      body: JSON.stringify({ day: tashkentDay(new Date()), limit: dailyLimit(env) }),
+    });
+    if (!answer.ok) throw new Error("quota counter answered with an error status");
+    const { allowed } = await answer.json();
+    if (typeof allowed !== "boolean") throw new Error("quota counter answered with an unexpected body");
+    return allowed ? "ok" : "limit";
   } catch {
-    console.error("quota store USAGE failed");
+    console.error("quota counter failed");
     return "error";
   }
 }
