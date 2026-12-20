@@ -1,0 +1,80 @@
+/* Bottom dock on the home screen: Takrorlash and Ustoz. */
+
+.dock {
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  display: flex;
+  gap: 12px;
+  padding: 12px max(16px, env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  border-top: 1px solid var(--hairline);
+  background: var(--bg-glass);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.dock__btn {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  gap: 10px;
+  min-width: 0;
+  min-height: 60px;
+  padding: 8px 14px;
+  border: 2px solid transparent;
+  border-radius: 18px;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.12s var(--ease-out), box-shadow 0.12s var(--ease-out);
+}
+
+.dock__btn:active:not(:disabled) {
+  transform: translateY(3px);
+}
+
+.dock__btn > svg {
+  flex: none;
+}
+
+.dock__text strong {
+  display: block;
+  font: 800 16px/1.2 var(--font-body);
+}
+
+.dock__text small {
+  display: block;
+  font: 700 12px/1.25 var(--font-body);
+  opacity: 0.78;
+}
+
+.dock__btn--review {
+  border-color: var(--hairline);
+  background: var(--surface);
+  box-shadow: 0 4px 0 var(--hairline);
+  color: var(--ink);
+  --icon-hole: var(--surface);
+}
+
+.dock__btn--review > svg {
+  color: var(--turquoise);
+}
+
+.dock__btn--review:active:not(:disabled) {
+  box-shadow: 0 1px 0 var(--hairline);
+}
+
+.dock__btn--review:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.dock__btn--tutor {
+  background: var(--saffron);
+  box-shadow: 0 4px 0 var(--saffron-edge);
+  color: #14213d;
+  --icon-hole: var(--saffron);
+}
+
+.dock__btn--tutor:active {
+  box-shadow: 0 1px 0 var(--saffron-edge);
+}

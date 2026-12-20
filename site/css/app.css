@@ -1,0 +1,384 @@
+/* Ruscha: tokens, base, shared components (buttons, cards, fields, banner, sheet).
+   Style: Tashkent metro signage + Uzbek tile ornament. Map in map.css,
+   onboarding / settings in screens.css. */
+
+:root {
+  --cobalt: #1d3f8f;
+  --cobalt-deep: #14307a;
+  --turquoise: #17a2a8;
+  --saffron: #f4b324;
+  --saffron-edge: #c88f0c;
+  --garnet: #d2394a;
+
+  --bg: #ffffff;
+  --bg-glass: rgba(255, 255, 255, 0.9);
+  --surface: #ffffff;
+  --surface-2: #eef2fb;
+  --ink: #14213d;
+  --ink-muted: #56648a;
+  --hairline: #d5ddf1;
+  --star-off: #c9d3ec;
+  --rail: #1d3f8f;
+  --rail-dim: #b9c6e6;
+  --band: #1d3f8f;
+  --sign-bg: #1d3f8f;
+  --sign-edge: #14307a;
+  --btn-primary: #1d3f8f;
+  --btn-primary-edge: #14307a;
+  --focus: #1d3f8f;
+  --error-ink: #b72d3e;
+  --ok-ink: #0d7d83;
+  --warn-bg: #fff7e2;
+  --overlay: rgba(8, 16, 40, 0.55);
+
+  --font-head: "Unbounded", "Nunito", system-ui, sans-serif;
+  --font-body: "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e1b3d;
+    --bg-glass: rgba(14, 27, 61, 0.9);
+    --surface: #16275a;
+    --surface-2: #1c3170;
+    --ink: #eef2ff;
+    --ink-muted: #a9b6dc;
+    --hairline: #2c4283;
+    --star-off: #3a5099;
+    --rail: #5b83f0;
+    --rail-dim: #2c4283;
+    --band: #16296b;
+    --sign-bg: #2a50b8;
+    --sign-edge: #1b3a8c;
+    --btn-primary: #3b66d8;
+    --btn-primary-edge: #24449a;
+    --focus: #ffd36b;
+    --error-ink: #ff8f9b;
+    --ok-ink: #4fd1d7;
+    --warn-bg: #2b3563;
+    --overlay: rgba(2, 6, 20, 0.7);
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  background: var(--bg);
+}
+
+html.has-sheet {
+  overflow: hidden;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  font: 400 16px/1.45 var(--font-body);
+  color: var(--ink);
+  background: var(--bg);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Keeps the iPhone status area (home-screen app) in the band colour while scrolling. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: env(safe-area-inset-top);
+  background: var(--band);
+  z-index: 60;
+}
+
+#app {
+  max-width: 520px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0 auto;
+  background: var(--bg);
+}
+
+@media (min-width: 560px) {
+  body {
+    background: var(--surface-2);
+  }
+  #app {
+    box-shadow: 0 0 0 1px var(--hairline);
+  }
+}
+
+h1,
+h2,
+h3,
+p {
+  overflow-wrap: anywhere;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+[data-focus]:focus {
+  outline: none;
+}
+
+.screen {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* ---------- banner: progress cannot be saved ---------- */
+
+.banner {
+  position: relative;
+  z-index: 70;
+  padding: calc(env(safe-area-inset-top) + 10px) max(16px, env(safe-area-inset-right)) 10px max(16px, env(safe-area-inset-left));
+  background: var(--garnet);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.banner:not([hidden]) ~ #app .band {
+  padding-top: 14px;
+}
+
+/* ---------- band (top of every screen) ---------- */
+
+.band {
+  position: relative;
+  overflow: hidden;
+  padding: calc(env(safe-area-inset-top) + 14px) max(16px, env(safe-area-inset-right)) 24px max(16px, env(safe-area-inset-left));
+  background: var(--band);
+  color: #fff;
+  border-radius: 0 0 24px 24px;
+}
+
+.band__tiles {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.band__frieze {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 8px;
+}
+
+.band__inner {
+  position: relative;
+}
+
+.band__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.band__title {
+  margin: 0;
+  flex: 1;
+  font: 700 19px/1.2 var(--font-head);
+}
+
+/* ---------- buttons ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 20px;
+  border: 2px solid transparent;
+  border-radius: 16px;
+  font: 800 17px/1.2 var(--font-body);
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.12s var(--ease-out), box-shadow 0.12s var(--ease-out);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(3px);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn--primary {
+  background: var(--btn-primary);
+  color: #fff;
+  box-shadow: 0 4px 0 var(--btn-primary-edge);
+}
+
+.btn--primary:active:not(:disabled) {
+  box-shadow: 0 1px 0 var(--btn-primary-edge);
+}
+
+.btn--accent {
+  background: var(--saffron);
+  color: #14213d;
+  box-shadow: 0 4px 0 var(--saffron-edge);
+}
+
+.btn--accent:active:not(:disabled) {
+  box-shadow: 0 1px 0 var(--saffron-edge);
+}
+
+.btn--danger {
+  background: var(--garnet);
+  color: #fff;
+  box-shadow: 0 4px 0 #9f2636;
+}
+
+.btn--danger:active:not(:disabled) {
+  box-shadow: 0 1px 0 #9f2636;
+}
+
+.btn--ghost {
+  background: transparent;
+  border-color: var(--hairline);
+  color: var(--ink);
+}
+
+.btn--big {
+  min-height: 64px;
+  font-size: 19px;
+  border-radius: 20px;
+}
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.icon-btn--light {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+
+.icon-btn--light:active {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.icon-btn--light:focus-visible,
+.band :focus-visible {
+  outline-color: #fff;
+}
+
+/* ---------- cards and fields ---------- */
+
+.card {
+  padding: 16px;
+  border: 2px solid var(--hairline);
+  border-radius: 18px;
+  background: var(--surface);
+}
+
+.field {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 2px solid var(--hairline);
+  border-radius: 12px;
+  background: var(--surface);
+  font: 600 16px/1.4 var(--font-body);
+  color: var(--ink);
+}
+
+.field:focus {
+  border-color: var(--rail);
+  outline: none;
+}
+
+.field--code {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 16px;
+  word-break: break-all;
+  resize: vertical;
+}
+
+.star--on {
+  color: var(--saffron);
+}
+
+.star--off {
+  color: var(--star-off);
+}
+
+.icon-hole {
+  fill: var(--icon-hole, #fff);
+}
+
+.stars {
+  display: inline-flex;
+  gap: 2px;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ping {
+  from {
+    opacity: 0.9;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
