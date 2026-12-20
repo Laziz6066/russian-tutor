@@ -66,6 +66,14 @@
       "tipUz": "«С» + ism = «… bilan»: «с Мадиной» — Madina bilan. Ism oxiri o'zgaradi.",
       "items": [
         {
+          "id": "7-ya-iz-kompanii",
+          "kind": "phrase",
+          "ru": "Я из компании…",
+          "uz": "Men … kompaniyasidanman",
+          "tr": "ya is kamPAnii",
+          "noteUz": "O'zingizni tanishtirish: «Меня зовут Мадина. Я из компании…». «Компания» — «из компании»: so'z oxiri o'zgaradi."
+        },
+        {
           "id": "7-mozhno-pogovorit",
           "kind": "phrase",
           "ru": "Можно поговорить с…?",

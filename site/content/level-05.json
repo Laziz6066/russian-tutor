@@ -3,7 +3,7 @@
   "titleUz": "Do'kon va kafe",
   "titleRu": "Магазин и кафе",
   "approved": false,
-  "goalUz": "Do'kon va bozorda narx so'raysiz, kafede buyurtma berasiz va to'lov usulini aytasiz.",
+  "goalUz": "Do'kon va bozorda narx va o'lchamni so'raysiz, kafede buyurtma berasiz va to'lov usulini aytasiz.",
   "lessons": [
     {
       "id": "5-1",
@@ -22,9 +22,9 @@
           "id": "5-rynok",
           "kind": "word",
           "ru": "Рынок",
-          "uz": "bozor",
+          "uz": "bozor (rynok)",
           "tr": "RInak",
-          "noteUz": "Toshkentda «базар» ham deyiladi: bozorni shunday ham ayta olasiz."
+          "noteUz": "Toshkentda «базар» ham deyiladi. Masalan: «рынок Чорсу» yoki «базар Чорсу» — Chorsu bozori."
         },
         {
           "id": "5-prodavec",
@@ -168,6 +168,14 @@
           "noteUz": "«Принесите чай, пожалуйста» — «Iltimos, choy olib keling»."
         },
         {
+          "id": "5-mne-chay-pozhaluysta",
+          "kind": "phrase",
+          "ru": "Мне чай, пожалуйста",
+          "uz": "Menga choy, iltimos",
+          "tr": "mne chay paJAlusta",
+          "noteUz": "Buyurtma berishning eng qisqa usuli: «Мне» + nima kerakligi + «пожалуйста». «Чай» o'rniga boshqa so'z qo'ying."
+        },
+        {
           "id": "5-bez-sahara",
           "kind": "phrase",
           "ru": "Без сахара",
@@ -303,6 +311,65 @@
           "words": ["Плов", "стоит", "сорок", "тысяч", "сумов"]
         },
         { "ru": "Сколько стоит лепёшка?", "uz": "Non qancha turadi?", "words": ["Сколько", "стоит", "лепёшка"] }
+      ]
+    },
+    {
+      "id": "5-6",
+      "titleUz": "O'lcham",
+      "tipUz": "Sifat otning jinsiga mos keladi: «размер» erkak jinsida, shuning uchun «большой», «маленький». Ayol jinsida: «большая», «маленькая».",
+      "items": [
+        {
+          "id": "5-razmer",
+          "kind": "word",
+          "ru": "Размер",
+          "uz": "o'lcham",
+          "tr": "razMER",
+          "noteUz": "Kiyim, oyoq kiyim va boshqa narsalarning o'lchami."
+        },
+        {
+          "id": "5-kakoy-razmer",
+          "kind": "phrase",
+          "ru": "Какой размер?",
+          "uz": "Qanday o'lcham?",
+          "tr": "kaKOY razMER",
+          "noteUz": "Sotuvchi ham, siz ham so'rashingiz mumkin."
+        },
+        {
+          "id": "5-est-drugoy-razmer",
+          "kind": "phrase",
+          "ru": "Есть другой размер?",
+          "uz": "Boshqa o'lcham bormi?",
+          "tr": "yest druGOY razMER",
+          "noteUz": "«Другой» — «boshqa»."
+        },
+        {
+          "id": "5-bolshoy",
+          "kind": "word",
+          "ru": "Большой",
+          "uz": "katta",
+          "tr": "balSHOY",
+          "noteUz": "Erkak jinsi: «большой размер». «Ь» faqat «л» ni yumshatadi."
+        },
+        {
+          "id": "5-malenkiy",
+          "kind": "word",
+          "ru": "Маленький",
+          "uz": "kichik",
+          "tr": "MAlinkiy",
+          "noteUz": "Erkak jinsi: «маленький размер»."
+        },
+        {
+          "id": "5-mozhno-primerit",
+          "kind": "phrase",
+          "ru": "Можно примерить?",
+          "uz": "Kiyib ko'rsam bo'ladimi?",
+          "tr": "MOJna priMErit",
+          "noteUz": "Kiyimni kiyib ko'rishdan oldin so'raladi."
+        }
+      ],
+      "sentences": [
+        { "ru": "Какой у вас размер?", "uz": "Sizning o'lchamingiz qanday?", "words": ["Какой", "у", "вас", "размер"] },
+        { "ru": "Это маленький размер.", "uz": "Bu kichik o'lcham.", "words": ["Это", "маленький", "размер"] }
       ]
     }
   ]

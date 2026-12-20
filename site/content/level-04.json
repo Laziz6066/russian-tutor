@@ -197,7 +197,7 @@
           "ru": "Такси",
           "uz": "taksi",
           "tr": "takSI",
-          "noteUz": "Urg'u oxirgi bo'g'inda. So'z o'zgarmaydi: «в такси»."
+          "noteUz": "Toshkentda taksi odatda Yandex Go ilovasi orqali chaqiriladi. So'z o'zgarmaydi: «в такси»."
         },
         {
           "id": "4-voditel",
@@ -230,6 +230,14 @@
           "uz": "Iltimos, shu yerda to'xtang",
           "tr": "astanaVItis zdes paJAlusta",
           "noteUz": "Taksida yoki marshrutkada to'xtashni so'rash uchun."
+        },
+        {
+          "id": "4-ya-podehal",
+          "kind": "phrase",
+          "ru": "Я подъехал",
+          "uz": "Men yetib keldim",
+          "tr": "ya padYEhal",
+          "noteUz": "Yandex Go haydovchisi shunday xabar beradi. Ayol haydovchi: «Я подъехала». «Ъ» — ajratish belgisi."
         }
       ],
       "sentences": [
