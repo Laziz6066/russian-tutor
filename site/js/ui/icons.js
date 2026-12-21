@@ -139,3 +139,30 @@ export function trainIcon(size = 34) {
     s("path", { class: "train__wheels", d: "M8 37.5h4M20 37.5h4", "stroke-width": 2.5, "stroke-linecap": "round" }),
   );
 }
+
+/** A keyboard: switches the tutor's input to the on-screen Russian keys. */
+export function keyboardIcon(size = 24) {
+  return svg(
+    size,
+    "0 0 24 24",
+    {},
+    s("rect", { x: 2.5, y: 6, width: 19, height: 12, rx: 3, fill: "none", stroke: "currentColor", "stroke-width": 2.2 }),
+    s("path", { d: "M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M7 14h10", fill: "none", stroke: "currentColor", "stroke-width": 2.4, "stroke-linecap": "round" }),
+  );
+}
+
+/** A microphone: speak the answer. */
+export function micIcon(size = 24) {
+  return svg(
+    size,
+    "0 0 24 24",
+    {},
+    s("rect", { x: 9, y: 3, width: 6, height: 11, rx: 3, fill: "currentColor" }),
+    s("path", { d: "M5.5 11.5a6.5 6.5 0 0013 0M12 18v3", fill: "none", stroke: "currentColor", "stroke-width": 2.2, "stroke-linecap": "round" }),
+  );
+}
+
+/** A paper plane: send the message. */
+export function sendIcon(size = 22) {
+  return svg(size, "0 0 24 24", {}, s("path", { d: "M3.5 11.2L20.5 3.5l-6.8 17-2.6-7.1z", fill: "currentColor" }));
+}

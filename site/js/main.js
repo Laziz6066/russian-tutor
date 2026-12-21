@@ -1,7 +1,6 @@
 // App start and routing. Loads the course, creates `app`, and shows one
 // screen at a time. Every screen is a module exporting
-// render(app, params) -> Element, registered in ROUTES below. Later tasks
-// replace the remaining `soon(...)` entry (the tutor).
+// render(app, params) -> Element, registered in ROUTES below.
 //
 //   app = {state, store, levels, go(screen, params, {replace}), back(fallback), setState(next)}
 //
@@ -22,7 +21,7 @@ import * as map from "./ui/map.js";
 import * as onboarding from "./ui/onboarding.js";
 import { closeSheet } from "./ui/sheet.js";
 import * as settings from "./ui/settings.js";
-import { soon } from "./ui/soon.js";
+import * as tutor from "./ui/tutor.js";
 
 const ROUTES = {
   map,
@@ -30,7 +29,7 @@ const ROUTES = {
   settings,
   lesson: { render: renderLesson },
   review: { render: renderReview },
-  tutor: soon("Ustoz"),
+  tutor,
 };
 
 const SHEET_OPEN_CLASS = "has-sheet";

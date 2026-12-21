@@ -1,0 +1,400 @@
+/* The Ustoz screen: tabs, the role-play card, free-question bubbles, the message box.
+   Colours come from the tokens in app.css; the speaker button is styled in exercises.css. */
+
+.tutor {
+  --tint-bad: rgba(210, 57, 74, 0.1);
+  --tint-ok: rgba(23, 162, 168, 0.12);
+  --side: max(16px, env(safe-area-inset-left));
+}
+
+@media (prefers-color-scheme: dark) {
+  .tutor {
+    --tint-bad: rgba(255, 143, 155, 0.14);
+    --tint-ok: rgba(79, 209, 215, 0.16);
+  }
+}
+
+/* A rule like `display: grid` on a component must not beat the hidden attribute. */
+.tutor [hidden] {
+  display: none !important;
+}
+
+.tutor__main,
+.tutor__chat,
+.tpanel,
+.tscene {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.tutor__center {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  padding: 22px var(--side) calc(28px + env(safe-area-inset-bottom));
+}
+
+.tutor__card .step-title {
+  margin-bottom: 8px;
+}
+
+.tutor__card .msg {
+  margin: 0 0 10px;
+}
+
+/* ---------- tabs ---------- */
+
+.ttabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin: 16px var(--side) 0;
+  padding: 4px;
+  border-radius: 18px;
+  background: var(--surface-2);
+}
+
+.ttab {
+  min-height: 46px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--ink-muted);
+  font: 800 16px/1.2 var(--font-body);
+  cursor: pointer;
+  transition: background-color 0.15s var(--ease-out), color 0.15s var(--ease-out);
+}
+
+.ttab[aria-selected="true"] {
+  background: var(--btn-primary);
+  box-shadow: 0 3px 0 var(--btn-primary-edge);
+  color: #fff;
+}
+
+/* ---------- scene picker ---------- */
+
+.tpick {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  padding: 20px var(--side) 0;
+}
+
+.tpick__list {
+  display: grid;
+  gap: 10px;
+}
+
+.tlevel {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 60px;
+  padding: 8px 14px;
+  border: 2px solid var(--hairline);
+  border-radius: 16px;
+  background: var(--surface);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s var(--ease-out), background-color 0.15s var(--ease-out);
+}
+
+.tlevel[aria-pressed="true"] {
+  border-color: var(--saffron);
+  background: var(--surface-2);
+  box-shadow: 0 0 0 2px var(--saffron);
+}
+
+.tlevel__num {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--sign-bg);
+  color: #fff;
+  font: 700 16px/1 var(--font-head);
+}
+
+.tlevel__text {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+
+.tlevel__ru {
+  color: var(--ink-muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* ---------- scene header ---------- */
+
+.tscene__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px var(--side) 0;
+}
+
+.tscene__title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font: 700 14px/1.3 var(--font-head);
+}
+
+.tscene__new {
+  width: auto;
+  min-height: 44px;
+  padding: 6px 14px;
+  font-size: 15px;
+}
+
+/* ---------- chat ---------- */
+
+.tintro {
+  margin: 14px var(--side) 0;
+  color: var(--ink-muted);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.tlog {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px var(--side) 12px;
+}
+
+.tmsg {
+  max-width: 88%;
+  padding: 10px 14px;
+  border-radius: 18px;
+  font-weight: 600;
+}
+
+.tmsg__text {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+}
+
+.tmsg--user {
+  align-self: flex-end;
+  border-bottom-right-radius: 5px;
+  background: var(--btn-primary);
+  color: #fff;
+  font-weight: 700;
+}
+
+.tmsg--bot {
+  align-self: flex-start;
+  max-width: 94%;
+  border: 2px solid var(--hairline);
+  border-bottom-left-radius: 5px;
+  background: var(--surface);
+}
+
+.tmsg--waiting .tmsg__text {
+  color: var(--ink-muted);
+  font-style: italic;
+  animation: tpulse 1.4s ease-in-out infinite;
+}
+
+@keyframes tpulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* ---------- a scene reply: RU with speaker, UZ, FIX, summary ---------- */
+
+.tcard {
+  align-self: stretch;
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border: 2px solid var(--hairline);
+  border-left: 6px solid var(--rail);
+  border-radius: 18px;
+  background: var(--surface);
+}
+
+.tcard__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.tcard__ru {
+  min-width: 0;
+  margin: 0;
+  font: 600 20px/1.35 var(--font-head);
+}
+
+.tcard__uz {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 16px;
+  font-weight: 700;
+  white-space: pre-wrap;
+}
+
+.tcard__fix {
+  padding: 10px 12px;
+  border-left: 5px solid var(--saffron);
+  border-radius: 6px 12px 12px 6px;
+  background: var(--warn-bg);
+}
+
+.tcard__label {
+  margin: 0 0 2px;
+  font: 800 12px/1.2 var(--font-body);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.tcard__fix-text {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  white-space: pre-wrap;
+}
+
+.tcard__summary {
+  padding: 12px 14px;
+  border: 2px solid var(--turquoise);
+  border-radius: 14px;
+  background: var(--tint-ok);
+}
+
+.tcard__summary-title {
+  margin: 0 0 6px;
+  font: 700 15px/1.2 var(--font-head);
+}
+
+.tcard__summary-text {
+  margin: 0 0 6px;
+  font-weight: 700;
+}
+
+.tcard__tips {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 20px;
+  font-weight: 600;
+}
+
+/* ---------- notes ---------- */
+
+.tnote {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.tnote--ai {
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+.tnote--error {
+  padding: 10px 12px;
+  border-left: 5px solid var(--garnet);
+  border-radius: 6px 12px 12px 6px;
+  background: var(--tint-bad);
+  color: var(--error-ink);
+  font-size: 15px;
+}
+
+/* ---------- the message box ---------- */
+
+/* The bottom bar stays in reach: the message box, or the start button under a long list. */
+.tfoot,
+.tpick__foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  display: grid;
+  gap: 8px;
+  padding: 10px var(--side) calc(10px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--hairline);
+  background: var(--bg-glass);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.tpick__foot {
+  margin: 0 calc(-1 * var(--side));
+}
+
+.tinput {
+  display: grid;
+  gap: 8px;
+}
+
+.tinput__field {
+  min-height: 78px;
+  resize: none;
+}
+
+.tinput__field:read-only {
+  background: var(--surface-2);
+}
+
+.tinput__bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tinput__tool {
+  background: var(--surface-2);
+  color: var(--rail);
+}
+
+.tinput__tool[aria-pressed="true"] {
+  background: var(--saffron);
+  color: #14213d;
+}
+
+.tinput__send {
+  width: auto;
+  min-height: 48px;
+  margin-left: auto;
+  padding: 8px 18px;
+  font-size: 16px;
+}
+
+.tinput__count {
+  margin: -2px 2px 0 0;
+  color: var(--ink-muted);
+  font-size: 13px;
+  font-weight: 800;
+  text-align: right;
+}
+
+.tinput__count--full {
+  color: var(--error-ink);
+}
+
+.tinput__status {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.tinput__status:empty {
+  display: none;
+}
