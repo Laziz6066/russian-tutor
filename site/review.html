@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Проверка содержания</title>
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#1d3f8f" />
+
+    <!-- The owner's page: not for search engines, not part of the app (no manifest, not cached for offline). -->
+    <meta name="robots" content="noindex, nofollow" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'none'"
+    />
+
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Unbounded:wght@500;600;700&display=swap"
+      crossorigin="anonymous"
+    />
+    <link rel="stylesheet" href="css/app.css" />
+    <link rel="stylesheet" href="css/review.css" />
+  </head>
+  <body>
+    <main id="review" class="review">
+      <p class="review__loading" role="status">Загрузка…</p>
+    </main>
+    <noscript><p class="review__error">Для этой страницы нужен JavaScript.</p></noscript>
+    <script type="module" src="js/review-page.js"></script>
+  </body>
+</html>

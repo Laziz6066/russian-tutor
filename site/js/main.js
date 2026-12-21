@@ -13,6 +13,7 @@
 import { isDevRequest, loadAllLevels } from "./load-levels.js";
 import { createNavigation, shouldRefreshOnResume } from "./navigation.js";
 import { localDay } from "./progress.js";
+import { registerServiceWorker } from "./register-sw.js";
 import { createStore, requestPersist } from "./storage.js";
 import { h } from "./ui/dom.js";
 import { failureCard } from "./ui/failure.js";
@@ -124,4 +125,5 @@ document.addEventListener("visibilitychange", () => {
   if (shouldRefreshOnResume(situation)) show(navigation.current.screen, navigation.current.params);
 });
 
-boot();
+// Offline support is registered after the first screen is up, so it never slows the start.
+boot().finally(registerServiceWorker);
