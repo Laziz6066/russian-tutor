@@ -2,7 +2,7 @@
   "id": 5,
   "titleUz": "Do'kon va kafe",
   "titleRu": "Магазин и кафе",
-  "approved": false,
+  "approved": true,
   "goalUz": "Do'kon va bozorda narx va o'lchamni so'raysiz, kafeda buyurtma berasiz va to'lov usulini aytasiz.",
   "lessons": [
     {
