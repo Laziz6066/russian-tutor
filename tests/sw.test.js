@@ -1,6 +1,12 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { loadServiceWorker, requestFor } from "./sw-helpers.js";
 
+// The name of the app cache, read from site/sw.js itself: a release bumps it (rt-v1 -> rt-v2 ...)
+// and the tests must follow, so no fixture spells it out.
+const CACHE = loadServiceWorker().cacheName();
+// A cache left behind by an older release. It can never be the current one (see the format test).
+const STALE_CACHE = "rt-v0";
+
 const ok = (body = "network") => new Response(body, { status: 200 });
 const serving = (map) => async (url) => (url in map ? new Response(map[url], { status: 200 }) : new Response("missing", { status: 404 }));
 const text = async (response) => response.text();
@@ -25,18 +31,21 @@ describe("install", () => {
     expect(sw.worker.skippedWaiting).toBe(false);
   });
 
-  test("the cache is called rt-v1", () => {
-    expect(loadServiceWorker().cacheName()).toBe("rt-v1");
+  test("the cache name is rt-v<number> and is not the stale name the activate test uses", () => {
+    expect(CACHE).toMatch(/^rt-v\d+$/);
+    expect(CACHE).not.toBe(STALE_CACHE);
   });
 });
 
 describe("activate", () => {
   test("deletes older rt- caches, keeps the current one and other apps' caches, and claims the page", async () => {
     const sw = loadServiceWorker({
-      caches: { "rt-v0": {}, "rt-v1": {}, "other-app-v3": {}, "workbox-precache": {} },
+      caches: { [STALE_CACHE]: {}, [CACHE]: {}, "other-app-v3": {}, "workbox-precache": {} },
     });
+    expect(sw.caches.stores.has(STALE_CACHE)).toBe(true);
     await sw.activate();
-    expect([...sw.caches.stores.keys()].sort()).toEqual(["other-app-v3", "rt-v1", "workbox-precache"]);
+    expect(sw.caches.stores.has(STALE_CACHE)).toBe(false);
+    expect([...sw.caches.stores.keys()].sort()).toEqual(["other-app-v3", CACHE, "workbox-precache"].sort());
     expect(sw.worker.claimed).toBe(true);
   });
 });
@@ -83,13 +92,13 @@ describe("network first: JS, CSS, content, manifest", () => {
   test.each(files)("%s: online, the network answer wins and refreshes the cache", async (path) => {
     const url = (sw) => sw.url(path);
     const sw = loadServiceWorker({ network: async () => ok("fresh") });
-    await sw.caches.open("rt-v1").then((cache) => cache.put(url(sw), new Response("old")));
+    await sw.caches.open(CACHE).then((cache) => cache.put(url(sw), new Response("old")));
 
     const { handled, response } = await sw.dispatchFetch(requestFor(url(sw)));
 
     expect(handled).toBe(true);
     expect(await text(response)).toBe("fresh");
-    expect(await text(sw.caches.stores.get("rt-v1").get(url(sw)))).toBe("fresh");
+    expect(await text(sw.caches.stores.get(CACHE).get(url(sw)))).toBe("fresh");
   });
 
   test("asks the network to revalidate instead of trusting the HTTP cache", async () => {
@@ -99,8 +108,8 @@ describe("network first: JS, CSS, content, manifest", () => {
   });
 
   test.each(files)("%s: offline, the cached copy is served", async (path) => {
-    const sw = loadServiceWorker({ caches: { "rt-v1": {} } });
-    sw.caches.stores.get("rt-v1").set(sw.url(path), new Response("from cache"));
+    const sw = loadServiceWorker({ caches: { [CACHE]: {} } });
+    sw.caches.stores.get(CACHE).set(sw.url(path), new Response("from cache"));
     const { response } = await sw.dispatchFetch(requestFor(sw.url(path)));
     expect(await text(response)).toBe("from cache");
   });
@@ -111,8 +120,8 @@ describe("network first: JS, CSS, content, manifest", () => {
   });
 
   test("a server error falls back to the cached copy", async () => {
-    const sw = loadServiceWorker({ network: async () => new Response("boom", { status: 503 }), caches: { "rt-v1": {} } });
-    sw.caches.stores.get("rt-v1").set(sw.url("js/main.js"), new Response("good copy"));
+    const sw = loadServiceWorker({ network: async () => new Response("boom", { status: 503 }), caches: { [CACHE]: {} } });
+    sw.caches.stores.get(CACHE).set(sw.url("js/main.js"), new Response("good copy"));
     const { response } = await sw.dispatchFetch(requestFor(sw.url("js/main.js")));
     expect(await text(response)).toBe("good copy");
   });
@@ -121,14 +130,14 @@ describe("network first: JS, CSS, content, manifest", () => {
     const sw = loadServiceWorker({ network: async () => new Response("gone", { status: 404 }) });
     const { response } = await sw.dispatchFetch(requestFor(sw.url("js/gone.js")));
     expect(response.status).toBe(404);
-    expect(sw.caches.stores.get("rt-v1")?.size ?? 0).toBe(0);
+    expect(sw.caches.stores.get(CACHE)?.size ?? 0).toBe(0);
   });
 
   test("a partial (206) answer is passed on but never stored", async () => {
     const sw = loadServiceWorker({ network: async () => new Response("part", { status: 206 }) });
     const { response } = await sw.dispatchFetch(requestFor(sw.url("content/level-01.json")));
     expect(response.status).toBe(206);
-    expect(sw.caches.stores.get("rt-v1")?.size ?? 0).toBe(0);
+    expect(sw.caches.stores.get(CACHE)?.size ?? 0).toBe(0);
   });
 });
 
@@ -141,20 +150,20 @@ describe("app navigation", () => {
     ["the folder with ?dev=1", "?dev=1"],
     ["a dev request with a worker address", "?dev=1&worker=http://localhost:8788"],
   ])("offline, %s opens the cached index.html", async (_name, path) => {
-    const sw = loadServiceWorker({ caches: { "rt-v1": {} } });
-    sw.caches.stores.get("rt-v1").set(shell(sw), new Response("<html>shell</html>"));
+    const sw = loadServiceWorker({ caches: { [CACHE]: {} } });
+    sw.caches.stores.get(CACHE).set(shell(sw), new Response("<html>shell</html>"));
     const { handled, response } = await sw.dispatchFetch(requestFor(sw.url(path), { mode: "navigate" }));
     expect(handled).toBe(true);
     expect(await text(response)).toBe("<html>shell</html>");
   });
 
   test("online, the network page is shown and the cached shell is refreshed", async () => {
-    const sw = loadServiceWorker({ network: async () => ok("<html>new</html>"), caches: { "rt-v1": {} } });
-    sw.caches.stores.get("rt-v1").set(shell(sw), new Response("<html>old</html>"));
+    const sw = loadServiceWorker({ network: async () => ok("<html>new</html>"), caches: { [CACHE]: {} } });
+    sw.caches.stores.get(CACHE).set(shell(sw), new Response("<html>old</html>"));
     const { response } = await sw.dispatchFetch(requestFor(sw.url("?dev=1"), { mode: "navigate" }));
     expect(await text(response)).toBe("<html>new</html>");
-    expect(await text(sw.caches.stores.get("rt-v1").get(shell(sw)))).toBe("<html>new</html>");
-    expect([...sw.caches.stores.get("rt-v1").keys()]).toEqual([shell(sw)]);
+    expect(await text(sw.caches.stores.get(CACHE).get(shell(sw)))).toBe("<html>new</html>");
+    expect([...sw.caches.stores.get(CACHE).keys()]).toEqual([shell(sw)]);
   });
 });
 
@@ -170,21 +179,21 @@ describe("cached copies that carry a Vary header (GitHub Pages sends Vary: Accep
   const varied = (body) => new Response(body, { headers: { vary: "Accept-Encoding" } });
 
   test("a file is still found offline", async () => {
-    const sw = loadServiceWorker({ caches: { "rt-v1": {} } });
-    sw.caches.stores.get("rt-v1").set(sw.url("js/main.js"), varied("varied copy"));
+    const sw = loadServiceWorker({ caches: { [CACHE]: {} } });
+    sw.caches.stores.get(CACHE).set(sw.url("js/main.js"), varied("varied copy"));
     const { response } = await sw.dispatchFetch(requestFor(sw.url("js/main.js")));
     expect(await text(response)).toBe("varied copy");
   });
 
   test("the app page is still found offline", async () => {
-    const sw = loadServiceWorker({ caches: { "rt-v1": {} } });
-    sw.caches.stores.get("rt-v1").set(sw.url("index.html"), varied("<html>varied</html>"));
+    const sw = loadServiceWorker({ caches: { [CACHE]: {} } });
+    sw.caches.stores.get(CACHE).set(sw.url("index.html"), varied("<html>varied</html>"));
     const { response } = await sw.dispatchFetch(requestFor(sw.url(""), { mode: "navigate" }));
     expect(await text(response)).toBe("<html>varied</html>");
   });
 
   test("every lookup in the cache ignores Vary", async () => {
-    const sw = loadServiceWorker({ network: async () => ok(), caches: { "rt-v1": {} } });
+    const sw = loadServiceWorker({ network: async () => ok(), caches: { [CACHE]: {} } });
     await sw.dispatchFetch(requestFor(sw.url("js/main.js")));
     await sw.dispatchFetch(requestFor(sw.url(""), { mode: "navigate" }));
     expect(sw.matchCalls.length).toBeGreaterThan(0);
@@ -200,8 +209,8 @@ describe("network first on a weak connection (4 s, then the cached copy)", () =>
   const neverAnswering = () => new Promise(() => {});
 
   function withCachedMain(network) {
-    const sw = loadServiceWorker({ network, caches: { "rt-v1": {} } });
-    sw.caches.stores.get("rt-v1").set(sw.url("js/main.js"), new Response("cached copy"));
+    const sw = loadServiceWorker({ network, caches: { [CACHE]: {} } });
+    sw.caches.stores.get(CACHE).set(sw.url("js/main.js"), new Response("cached copy"));
     return sw;
   }
 
@@ -234,7 +243,7 @@ describe("network first on a weak connection (4 s, then the cached copy)", () =>
     expect(await text(result.response)).toBe("fresh");
     await result.background;
     expect(vi.getTimerCount()).toBe(0);
-    expect(await text(sw.caches.stores.get("rt-v1").get(sw.url("js/main.js")))).toBe("fresh");
+    expect(await text(sw.caches.stores.get(CACHE).get(sw.url("js/main.js")))).toBe("fresh");
   });
 
   test("after the cached copy was served, the late network answer still refreshes the cache", async () => {
@@ -244,11 +253,11 @@ describe("network first on a weak connection (4 s, then the cached copy)", () =>
     await vi.advanceTimersByTimeAsync(4000);
     const result = await pending;
     expect(await text(result.response)).toBe("cached copy");
-    expect(await text(sw.caches.stores.get("rt-v1").get(sw.url("js/main.js")))).toBe("cached copy");
+    expect(await text(sw.caches.stores.get(CACHE).get(sw.url("js/main.js")))).toBe("cached copy");
 
     await vi.advanceTimersByTimeAsync(2000);
     await result.background;
-    expect(await text(sw.caches.stores.get("rt-v1").get(sw.url("js/main.js")))).toBe("late fresh");
+    expect(await text(sw.caches.stores.get(CACHE).get(sw.url("js/main.js")))).toBe("late fresh");
   });
 
   test("the late answer is handed to waitUntil before the page got its answer (the worker must not be stopped early)", async () => {
@@ -289,8 +298,8 @@ describe("network first on a weak connection (4 s, then the cached copy)", () =>
 
   test("the app page gets the same 4 s rule", async () => {
     vi.useFakeTimers();
-    const sw = loadServiceWorker({ network: neverAnswering, caches: { "rt-v1": {} } });
-    sw.caches.stores.get("rt-v1").set(sw.url("index.html"), new Response("<html>shell</html>"));
+    const sw = loadServiceWorker({ network: neverAnswering, caches: { [CACHE]: {} } });
+    sw.caches.stores.get(CACHE).set(sw.url("index.html"), new Response("<html>shell</html>"));
     const pending = sw.dispatchFetch(requestFor(sw.url(""), { mode: "navigate" }), { settle: false });
     await vi.advanceTimersByTimeAsync(4000);
     expect(await text((await pending).response)).toBe("<html>shell</html>");
@@ -299,8 +308,8 @@ describe("network first on a weak connection (4 s, then the cached copy)", () =>
 
 describe("cache first: icons and Google fonts", () => {
   test("an icon already in the cache never touches the network", async () => {
-    const sw = loadServiceWorker({ network: async () => ok("new icon"), caches: { "rt-v1": {} } });
-    sw.caches.stores.get("rt-v1").set(sw.url("icons/icon-192.png"), new Response("cached icon"));
+    const sw = loadServiceWorker({ network: async () => ok("new icon"), caches: { [CACHE]: {} } });
+    sw.caches.stores.get(CACHE).set(sw.url("icons/icon-192.png"), new Response("cached icon"));
     const { response } = await sw.dispatchFetch(requestFor(sw.url("icons/icon-192.png")));
     expect(await text(response)).toBe("cached icon");
     expect(sw.networkCalls).toEqual([]);
@@ -329,6 +338,6 @@ describe("cache first: icons and Google fonts", () => {
   test("a failed font answer is not stored", async () => {
     const sw = loadServiceWorker({ network: serving({}) });
     await sw.dispatchFetch(requestFor("https://fonts.gstatic.com/s/missing.woff2"));
-    expect(sw.caches.stores.get("rt-v1")?.size ?? 0).toBe(0);
+    expect(sw.caches.stores.get(CACHE)?.size ?? 0).toBe(0);
   });
 });

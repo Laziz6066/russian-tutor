@@ -110,7 +110,7 @@ describe("release routine", () => {
   test("the generator reminds of it and names the current cache", () => {
     const reminder = releaseReminder(source);
     expect(reminder).toMatch(/bump CACHE .* on every release/i);
-    expect(reminder).toContain('"rt-v1"');
+    expect(reminder).toMatch(/"rt-v\d+"/);
     expect(releaseReminder('const CACHE = "rt-v7";')).toContain('"rt-v7"');
   });
 });
