@@ -55,7 +55,7 @@ function header(app, now) {
     h(
       "div",
       { class: "band__row" },
-      h("div", { class: "brand" }, h("span", { class: "brand__name" }, "Ruscha"), h("span", { class: "brand__ru", lang: "ru" }, "Русский язык")),
+      h("div", { class: "brand" }, h("span", { class: "brand__name" }, "Rus tili"), h("span", { class: "brand__ru", lang: "ru" }, "Русский язык")),
       h("button", { class: "icon-btn icon-btn--light", type: "button", "aria-label": "Sozlamalar", onclick: () => app.go("settings") }, gearIcon()),
     ),
     h(

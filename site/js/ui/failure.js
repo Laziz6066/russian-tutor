@@ -23,7 +23,7 @@ export function failureCard(kind, onRetry) {
   return h(
     "div",
     { class: "screen boot-error" },
-    band("fail", h("p", { class: "hero__brand" }, "Ruscha")),
+    band("fail", h("p", { class: "hero__brand" }, "Rus tili")),
     h(
       "main",
       { class: "boot-error__body" },

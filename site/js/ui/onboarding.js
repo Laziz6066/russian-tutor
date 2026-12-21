@@ -46,7 +46,7 @@ function hero(app, params) {
     h(
       "div",
       { class: "hero" },
-      h("p", { class: "hero__brand" }, "Ruscha"),
+      h("p", { class: "hero__brand" }, "Rus tili"),
       h("h1", { class: "hero__title", tabindex: -1, "data-focus": "" }, fromSettings ? "Ovozni tekshirish" : "Xush kelibsiz!"),
       h("p", { class: "hero__sub" }, "Rus tilini noldan o'rganamiz. Har kuni bir oz."),
     ),

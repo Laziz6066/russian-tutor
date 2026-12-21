@@ -31,3 +31,9 @@ describe("failureCard", () => {
     expect(retry).toHaveBeenCalledOnce();
   });
 });
+
+describe("brand", () => {
+  test("the failure card names the app \"Rus tili\"", () => {
+    expect(failureCard("load", () => {}).querySelector(".hero__brand").textContent).toBe("Rus tili");
+  });
+});

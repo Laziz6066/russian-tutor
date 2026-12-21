@@ -101,3 +101,10 @@ describe("render", () => {
     });
   });
 });
+
+describe("brand", () => {
+  test("the header names the app \"Rus tili\"", () => {
+    const screen = mount(render(fakeApp({ levels })));
+    expect(screen.querySelector(".brand__name").textContent).toBe("Rus tili");
+  });
+});

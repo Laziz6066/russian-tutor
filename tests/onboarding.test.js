@@ -130,3 +130,10 @@ describe("voice check opened from Settings", () => {
     expect(app.setState).not.toHaveBeenCalled();
   });
 });
+
+describe("brand", () => {
+  test("the welcome screen names the app \"Rus tili\"", () => {
+    const screen = mount(render(fakeApp()));
+    expect(screen.querySelector(".hero__brand").textContent).toBe("Rus tili");
+  });
+});
