@@ -2,7 +2,7 @@
   "id": 4,
   "titleUz": "Shahar",
   "titleRu": "Город",
-  "approved": false,
+  "approved": true,
   "goalUz": "Shaharda yo'l so'raysiz, taksi chaqirib manzilni aytasiz va yo'l ko'rsatilganda tushunasiz.",
   "lessons": [
     {
