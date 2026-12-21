@@ -198,7 +198,12 @@ export async function showReview(root, fetchFn) {
     root.replaceChildren(h("p", { class: "review__error", role: "alert" }, `Не удалось загрузить список уровней: ${error.message}`));
     return;
   }
-  root.replaceChildren(renderReview(rows));
+  try {
+    root.replaceChildren(renderReview(rows));
+  } catch (error) {
+    console.error("Review page: could not show the course", error);
+    root.replaceChildren(h("p", { class: "review__error", role: "alert" }, `Не удалось показать страницу: ${error.message}`));
+  }
 }
 
 const root = document.getElementById("review");

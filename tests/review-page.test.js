@@ -179,6 +179,23 @@ describe("showReview", () => {
     expect(root.querySelectorAll("section[data-level]")).toHaveLength(10);
   });
 
+  test("a levels.json entry that is not an object: the error line replaces \"Загрузка…\", it does not stay", async () => {
+    root.replaceChildren(document.createElement("p"));
+    root.firstChild.textContent = "Загрузка…";
+    await showReview(root, fakeFetch({ "content/levels.json": [null] }));
+    expect(root.textContent).not.toContain("Загрузка");
+    expect(root.querySelector(".review__error").textContent).toContain("Не удалось");
+    expect(root.querySelectorAll("section[data-level]")).toHaveLength(0);
+  });
+
+  test("entries that are objects without a file or id still draw, each as an error section", async () => {
+    await showReview(root, fakeFetch({ "content/levels.json": [{}, 7] }));
+    expect(root.querySelector(".review__error")).toBeNull();
+    const sections = root.querySelectorAll("section.level");
+    expect(sections).toHaveLength(2);
+    for (const section of sections) expect(section.querySelector(".level__error")).not.toBeNull();
+  });
+
   test("when levels.json cannot be loaded, says so", async () => {
     await showReview(root, fakeFetch({}));
     expect(root.querySelector(".review__error").textContent).toContain("levels.json");
