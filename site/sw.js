@@ -21,7 +21,7 @@
 // cache-first icons and fonts would never be refreshed. The bump also deletes the
 // old cache. tests/sw-precache.test.js fails when the PRECACHE list is out of date.
 
-const CACHE = "rt-v3";
+const CACHE = "rt-v4";
 /** Only caches with this prefix are ours: other projects share the github.io origin. */
 const CACHE_PREFIX = "rt-";
 
