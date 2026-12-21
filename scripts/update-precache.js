@@ -52,6 +52,16 @@ export function renderServiceWorker(source, files) {
   return source.replace(LIST_PATTERN, (_match, begin, end) => `${begin}${list}${end}`);
 }
 
+/**
+ * What to do besides regenerating the list, for the console.
+ * @param {string} source site/sw.js
+ * @returns {string}
+ */
+export function releaseReminder(source) {
+  const current = source.match(/const CACHE = ("[^"]*")/)?.[1] ?? "(not found)";
+  return `Reminder: bump CACHE in site/sw.js (now ${current}) on every release. If sw.js stays byte-for-byte the same, installed copies never update.`;
+}
+
 function main(args) {
   const swPath = join(SITE, "sw.js");
   const current = readFileSync(swPath, "utf8");
@@ -59,6 +69,7 @@ function main(args) {
   const next = renderServiceWorker(current, files);
   if (next === current) {
     console.log(`PRECACHE is up to date (${files.length} files).`);
+    console.log(releaseReminder(current));
     return 0;
   }
   if (args.includes("--check")) {
@@ -67,6 +78,7 @@ function main(args) {
   }
   writeFileSync(swPath, next);
   console.log(`PRECACHE updated (${files.length} files).`);
+  console.log(releaseReminder(next));
   return 0;
 }
 

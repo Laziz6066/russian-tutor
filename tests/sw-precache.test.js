@@ -6,7 +6,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
-import { buildPrecache } from "../scripts/update-precache.js";
+import { buildPrecache, releaseReminder } from "../scripts/update-precache.js";
 import { loadServiceWorker } from "./sw-helpers.js";
 
 const SITE = fileURLToPath(new URL("../site/", import.meta.url));
@@ -95,5 +95,22 @@ describe("site/sw.js PRECACHE", () => {
 
   test("is exactly what scripts/update-precache.js generates (run it after changing site files)", () => {
     expect(precache).toEqual(buildPrecache(SITE));
+  });
+});
+
+describe("release routine", () => {
+  const source = readFileSync(join(SITE, "sw.js"), "utf8");
+
+  test("sw.js tells whoever releases to bump CACHE every time, then regenerate the list", () => {
+    const header = source.slice(0, source.indexOf("const CACHE"));
+    expect(header).toMatch(/bump `CACHE` on every release/);
+    expect(header).toContain("node scripts/update-precache.js");
+  });
+
+  test("the generator reminds of it and names the current cache", () => {
+    const reminder = releaseReminder(source);
+    expect(reminder).toMatch(/bump CACHE .* on every release/i);
+    expect(reminder).toContain('"rt-v1"');
+    expect(releaseReminder('const CACHE = "rt-v7";')).toContain('"rt-v7"');
   });
 });

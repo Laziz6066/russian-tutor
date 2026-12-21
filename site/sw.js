@@ -4,8 +4,9 @@
 //   activate  removes caches of older versions and takes over open pages.
 //   fetch     only the app's own files and Google Fonts are handled:
 //               - the page itself, JS, CSS, content/*.json, the manifest:
-//                 network first (a release reaches her at the next launch),
-//                 the cached copy when the network fails;
+//                 network first (a release reaches her at the next launch);
+//                 on a weak connection the cached copy is used after 4 s while
+//                 the network answer still refreshes the cache in the background;
 //               - icons and Google Fonts: cache first.
 //             Everything else (the tutor Worker on workers.dev, localhost:8787,
 //             Anthropic, POST requests, other projects on the same github.io
@@ -14,10 +15,11 @@
 // The site lives in a sub-folder (https://<user>.github.io/russian-tutor/), so
 // every address here is derived from where sw.js itself is served from.
 //
-// New release: edit CACHE only when files are removed or renamed (the old
-// cache is deleted when the name changes; network-first already delivers
-// changed files). When files are added or removed under site/, run
-// `node scripts/update-precache.js`; tests/sw-precache.test.js fails otherwise.
+// New release: bump `CACHE` on every release (rt-v1 -> rt-v2 ...), then run
+// `node scripts/update-precache.js`. A release that leaves this file byte-for-byte
+// the same is invisible to the browser: no new install, no fresh precache, and the
+// cache-first icons and fonts would never be refreshed. The bump also deletes the
+// old cache. tests/sw-precache.test.js fails when the PRECACHE list is out of date.
 
 const CACHE = "rt-v1";
 /** Only caches with this prefix are ours: other projects share the github.io origin. */
@@ -98,6 +100,11 @@ const PRECACHE = [
 ];
 // PRECACHE:END
 
+/** On a weak connection the cached copy is used after this long. */
+const NETWORK_TIMEOUT_MS = 4000;
+/** Ask the server whether the file changed: GitHub Pages lets the HTTP cache keep files for 10 minutes. */
+const REVALIDATE = Object.freeze({ cache: "no-cache" });
+
 const FONT_ORIGINS = ["https://fonts.googleapis.com", "https://fonts.gstatic.com"];
 
 const SCOPE = new URL("./", self.location).href;
@@ -146,29 +153,47 @@ function isAppPage(url) {
   return path === SCOPE || path === SHELL;
 }
 
-const openApp = (event) => networkFirst(event, SHELL, undefined);
-const networkFirstFile = (event) => networkFirst(event, event.request.url, { cache: "no-cache" });
+// The page is fetched by its address, not by re-using the navigate request: options
+// for a request of mode "navigate" are handled differently by different browsers.
+const openApp = (event) => networkFirst(event, SHELL, SHELL, REVALIDATE);
+const networkFirstFile = (event) => networkFirst(event, event.request.url, event.request, REVALIDATE);
 
 /**
- * Network first, cached copy when the network fails or answers with an error.
- * `key` is the cache entry (the page is always stored as index.html, so
- * `?dev=1` and friends share one entry); `init` is passed to fetch.
+ * Network first with a time limit. With a cached copy: the network answer if it
+ * is a 200 within NETWORK_TIMEOUT_MS, otherwise (slow, failing or an error
+ * status) the cached copy. Without one: whatever the network does, however long.
+ * A slow answer that arrives after the cached copy was served still refreshes
+ * the cache: it is handed to waitUntil at once, while the response is pending.
+ * `key` is the cache entry (the page is always stored as index.html, so `?dev=1`
+ * and friends share one entry); `target` and `init` go to fetch.
  */
-async function networkFirst(event, key, init) {
+async function networkFirst(event, key, target, init) {
   const cache = await caches.open(CACHE);
-  let response;
-  try {
-    response = await fetch(event.request, init);
-  } catch (error) {
-    const cached = await cache.match(key);
-    if (cached !== undefined) return cached;
-    throw error;
-  }
-  if (response.status === 200) {
-    keepCopy(event, cache, key, response);
-    return response;
-  }
-  return (await cache.match(key)) ?? response;
+  const cached = await cache.match(key, { ignoreVary: true });
+  const attempt = fetchAndKeep(cache, key, target, init);
+  event.waitUntil(attempt.then((result) => result.stored, () => undefined));
+  if (cached === undefined) return (await attempt).response;
+
+  const limit = timeLimit(NETWORK_TIMEOUT_MS);
+  const response = await Promise.race([attempt.then((result) => result.response, () => null), limit.expired]);
+  limit.cancel();
+  return response !== null && response.status === 200 ? response : cached;
+}
+
+/** Fetches; a 200 answer is copied into the cache (`stored` settles when that is done). */
+async function fetchAndKeep(cache, key, target, init) {
+  const response = await fetch(target, init);
+  const stored = response.status === 200 ? cache.put(key, response.clone()).catch(logCacheError) : Promise.resolve();
+  return { response, stored };
+}
+
+/** Resolves with null after `ms`; `cancel` drops the timer when it is no longer needed. */
+function timeLimit(ms) {
+  let timer;
+  const expired = new Promise((resolve) => {
+    timer = setTimeout(() => resolve(null), ms);
+  });
+  return { expired, cancel: () => clearTimeout(timer) };
 }
 
 /** Cache first for things that do not change under the same address. */
@@ -183,5 +208,9 @@ async function cacheFirst(event) {
 
 /** Stores a copy without delaying the answer; a full disk must not break the app. */
 function keepCopy(event, cache, key, response) {
-  event.waitUntil(cache.put(key, response.clone()).catch((error) => console.error("Could not cache", error)));
+  event.waitUntil(cache.put(key, response.clone()).catch(logCacheError));
+}
+
+function logCacheError(error) {
+  console.error("Could not cache", error);
 }

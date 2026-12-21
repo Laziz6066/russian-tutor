@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import { loadServiceWorker, requestFor } from "./sw-helpers.js";
 
 const ok = (body = "network") => new Response(body, { status: 200 });
@@ -15,6 +15,14 @@ describe("install", () => {
     expect(sw.networkCalls.length).toBe(sw.precache().length);
     expect(sw.networkCalls.every((call) => call.requestCache === "reload")).toBe(true);
     expect(sw.worker.skippedWaiting).toBe(true);
+  });
+
+  test("fails (and does not take over) when one listed file answers 404, like the real addAll", async () => {
+    const sw = loadServiceWorker({
+      network: async (url) => (url.endsWith("js/main.js") ? new Response("missing", { status: 404 }) : ok()),
+    });
+    await expect(sw.install()).rejects.toThrow("js/main.js answered 404");
+    expect(sw.worker.skippedWaiting).toBe(false);
   });
 
   test("the cache is called rt-v1", () => {
@@ -147,6 +155,145 @@ describe("app navigation", () => {
     expect(await text(response)).toBe("<html>new</html>");
     expect(await text(sw.caches.stores.get("rt-v1").get(shell(sw)))).toBe("<html>new</html>");
     expect([...sw.caches.stores.get("rt-v1").keys()]).toEqual([shell(sw)]);
+  });
+});
+
+describe("app navigation, freshness", () => {
+  test("fetches index.html by address and asks the network to revalidate (GitHub Pages allows 10 minutes of HTTP caching)", async () => {
+    const sw = loadServiceWorker({ network: async () => ok("<html>new</html>") });
+    await sw.dispatchFetch(requestFor(sw.url("?dev=1"), { mode: "navigate" }));
+    expect(sw.networkCalls).toEqual([{ url: sw.url("index.html"), init: { cache: "no-cache" }, requestCache: undefined }]);
+  });
+});
+
+describe("cached copies that carry a Vary header (GitHub Pages sends Vary: Accept-Encoding)", () => {
+  const varied = (body) => new Response(body, { headers: { vary: "Accept-Encoding" } });
+
+  test("a file is still found offline", async () => {
+    const sw = loadServiceWorker({ caches: { "rt-v1": {} } });
+    sw.caches.stores.get("rt-v1").set(sw.url("js/main.js"), varied("varied copy"));
+    const { response } = await sw.dispatchFetch(requestFor(sw.url("js/main.js")));
+    expect(await text(response)).toBe("varied copy");
+  });
+
+  test("the app page is still found offline", async () => {
+    const sw = loadServiceWorker({ caches: { "rt-v1": {} } });
+    sw.caches.stores.get("rt-v1").set(sw.url("index.html"), varied("<html>varied</html>"));
+    const { response } = await sw.dispatchFetch(requestFor(sw.url(""), { mode: "navigate" }));
+    expect(await text(response)).toBe("<html>varied</html>");
+  });
+
+  test("every lookup in the cache ignores Vary", async () => {
+    const sw = loadServiceWorker({ network: async () => ok(), caches: { "rt-v1": {} } });
+    await sw.dispatchFetch(requestFor(sw.url("js/main.js")));
+    await sw.dispatchFetch(requestFor(sw.url(""), { mode: "navigate" }));
+    expect(sw.matchCalls.length).toBeGreaterThan(0);
+    expect(sw.matchCalls.every((call) => call.options?.ignoreVary === true)).toBe(true);
+  });
+});
+
+describe("network first on a weak connection (4 s, then the cached copy)", () => {
+  afterEach(() => vi.useRealTimers());
+
+  /** A network that answers after `ms` of (fake) time. */
+  const answeringAfter = (ms, body) => () => new Promise((resolve) => setTimeout(() => resolve(ok(body)), ms));
+  const neverAnswering = () => new Promise(() => {});
+
+  function withCachedMain(network) {
+    const sw = loadServiceWorker({ network, caches: { "rt-v1": {} } });
+    sw.caches.stores.get("rt-v1").set(sw.url("js/main.js"), new Response("cached copy"));
+    return sw;
+  }
+
+  /** Starts a request for js/main.js and records the moment it is answered. */
+  function startRequest(sw) {
+    const state = { answered: false };
+    const pending = sw.dispatchFetch(requestFor(sw.url("js/main.js")), { settle: false }).then((result) => {
+      state.answered = true;
+      return result;
+    });
+    return { state, pending };
+  }
+
+  test("a network that never answers: the cached copy comes at 4000 ms, not before", async () => {
+    vi.useFakeTimers();
+    const sw = withCachedMain(neverAnswering);
+    const { state, pending } = startRequest(sw);
+    await vi.advanceTimersByTimeAsync(3999);
+    expect(state.answered).toBe(false);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(await text((await pending).response)).toBe("cached copy");
+  });
+
+  test("a network that answers at 3999 ms wins, and the timer is cleaned up", async () => {
+    vi.useFakeTimers();
+    const sw = withCachedMain(answeringAfter(3999, "fresh"));
+    const { pending } = startRequest(sw);
+    await vi.advanceTimersByTimeAsync(3999);
+    const result = await pending;
+    expect(await text(result.response)).toBe("fresh");
+    await result.background;
+    expect(vi.getTimerCount()).toBe(0);
+    expect(await text(sw.caches.stores.get("rt-v1").get(sw.url("js/main.js")))).toBe("fresh");
+  });
+
+  test("after the cached copy was served, the late network answer still refreshes the cache", async () => {
+    vi.useFakeTimers();
+    const sw = withCachedMain(answeringAfter(6000, "late fresh"));
+    const { pending } = startRequest(sw);
+    await vi.advanceTimersByTimeAsync(4000);
+    const result = await pending;
+    expect(await text(result.response)).toBe("cached copy");
+    expect(await text(sw.caches.stores.get("rt-v1").get(sw.url("js/main.js")))).toBe("cached copy");
+
+    await vi.advanceTimersByTimeAsync(2000);
+    await result.background;
+    expect(await text(sw.caches.stores.get("rt-v1").get(sw.url("js/main.js")))).toBe("late fresh");
+  });
+
+  test("the late answer is handed to waitUntil before the page got its answer (the worker must not be stopped early)", async () => {
+    vi.useFakeTimers();
+    const sw = withCachedMain(answeringAfter(6000, "late fresh"));
+    const { state, pending } = startRequest(sw);
+    await vi.advanceTimersByTimeAsync(4000);
+    const result = await pending;
+    expect(state.answered).toBe(true);
+    let backgroundDone = false;
+    result.background.then(() => {
+      backgroundDone = true;
+    });
+    await vi.advanceTimersByTimeAsync(1999);
+    expect(backgroundDone).toBe(false);
+    await vi.advanceTimersByTimeAsync(1);
+    await result.background;
+    expect(backgroundDone).toBe(true);
+  });
+
+  test("with no cached copy the worker waits for the network as long as it takes", async () => {
+    vi.useFakeTimers();
+    const sw = loadServiceWorker({ network: answeringAfter(10_000, "slow fresh") });
+    const pending = sw.dispatchFetch(requestFor(sw.url("js/main.js")), { settle: false });
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(await text((await pending).response)).toBe("slow fresh");
+  });
+
+  test("a network that fails at once gives the cached copy at once, without waiting for the timer", async () => {
+    vi.useFakeTimers();
+    const sw = withCachedMain(() => Promise.reject(new TypeError("Failed to fetch")));
+    const { state, pending } = startRequest(sw);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(state.answered).toBe(true);
+    expect(await text((await pending).response)).toBe("cached copy");
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  test("the app page gets the same 4 s rule", async () => {
+    vi.useFakeTimers();
+    const sw = loadServiceWorker({ network: neverAnswering, caches: { "rt-v1": {} } });
+    sw.caches.stores.get("rt-v1").set(sw.url("index.html"), new Response("<html>shell</html>"));
+    const pending = sw.dispatchFetch(requestFor(sw.url(""), { mode: "navigate" }), { settle: false });
+    await vi.advanceTimersByTimeAsync(4000);
+    expect(await text((await pending).response)).toBe("<html>shell</html>");
   });
 });
 

@@ -8,31 +8,41 @@ const SW_SOURCE = readFileSync(new URL("../site/sw.js", import.meta.url), "utf8"
 
 const keyOf = (request) => (typeof request === "string" ? request : request.url);
 
-/** The part of the Cache API the service worker uses, backed by a Map. */
-function fakeCache(entries, fetchFn) {
+/**
+ * The part of the Cache API the service worker uses, backed by a Map.
+ * Like the real one, `addAll` rejects when any answer is not OK, and `match`
+ * does not find an entry whose response has a `Vary` header unless the caller
+ * passes `ignoreVary` (the worst case: the stored request differs in a varied header).
+ */
+function fakeCache(entries, fetchFn, matchCalls) {
   return {
     entries,
     async put(request, response) {
       entries.set(keyOf(request), response);
     },
-    async match(request) {
+    async match(request, options) {
+      matchCalls.push({ key: keyOf(request), options });
       const found = entries.get(keyOf(request));
-      return found === undefined ? undefined : found.clone();
+      if (found === undefined) return undefined;
+      if (found.headers.has("vary") && options?.ignoreVary !== true) return undefined;
+      return found.clone();
     },
     async addAll(requests) {
       const responses = await Promise.all(requests.map((request) => fetchFn(request)));
+      const failed = responses.findIndex((response) => !response.ok);
+      if (failed !== -1) throw new TypeError(`addAll: ${keyOf(requests[failed])} answered ${responses[failed].status}`);
       requests.forEach((request, i) => entries.set(keyOf(request), responses[i]));
     },
   };
 }
 
-function fakeCacheStorage(initial, fetchFn) {
+function fakeCacheStorage(initial, fetchFn, matchCalls) {
   const stores = new Map(Object.entries(initial).map(([name, entries]) => [name, new Map(Object.entries(entries))]));
   return {
     stores,
     async open(name) {
       if (!stores.has(name)) stores.set(name, new Map());
-      return fakeCache(stores.get(name), fetchFn);
+      return fakeCache(stores.get(name), fetchFn, matchCalls);
     },
     async keys() {
       return [...stores.keys()];
@@ -69,7 +79,8 @@ export function loadServiceWorker({
     networkCalls.push({ url: keyOf(request), init, requestCache: request.cache });
     return network(keyOf(request), init);
   };
-  const cacheStorage = fakeCacheStorage(initialCaches, fetchFn);
+  const matchCalls = [];
+  const cacheStorage = fakeCacheStorage(initialCaches, fetchFn, matchCalls);
   const worker = {
     location: new URL(`${origin}${scopePath}sw.js`),
     addEventListener: (type, listener) => {
@@ -96,6 +107,9 @@ export function loadServiceWorker({
     Response,
     URL,
     console,
+    // Looked up at call time, so tests can install fake timers after loading.
+    setTimeout: (...args) => globalThis.setTimeout(...args),
+    clearTimeout: (...args) => globalThis.clearTimeout(...args),
   });
   vm.runInContext(SW_SOURCE, context, { filename: "sw.js" });
 
@@ -105,8 +119,14 @@ export function loadServiceWorker({
     await Promise.all(waits);
   }
 
-  /** @returns {Promise<{handled: boolean, response: Response|null}>} rejects when the handler's promise rejects */
-  async function dispatchFetch(request) {
+  /**
+   * @param {object} request
+   * @param {{settle?: boolean}} [options] settle: also wait for everything the worker passed to
+   *   waitUntil (default). With `settle: false` that is returned as `background` instead.
+   * @returns {Promise<{handled: boolean, response: Response|null, background: Promise<unknown>}>}
+   *   rejects when the handler's promise rejects
+   */
+  async function dispatchFetch(request, { settle = true } = {}) {
     let answer;
     const waits = [];
     listeners.fetch({
@@ -118,8 +138,9 @@ export function loadServiceWorker({
     });
     const handled = answer !== undefined;
     const response = handled ? await answer : null;
-    await Promise.all(waits);
-    return { handled, response };
+    const background = Promise.all(waits);
+    if (settle) await background;
+    return { handled, response, background };
   }
 
   return {
@@ -129,6 +150,8 @@ export function loadServiceWorker({
     worker,
     caches: cacheStorage,
     networkCalls,
+    /** Every cache.match(key, options) the worker made. */
+    matchCalls,
     /** The PRECACHE array of the worker (a copy). */
     precache: () => [...vm.runInContext("PRECACHE", context)],
     cacheName: () => vm.runInContext("CACHE", context),
