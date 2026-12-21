@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { Window } from "happy-dom";
 import { describe, expect, test } from "vitest";
+import { buildPrecache } from "../scripts/update-precache.js";
 
 const SITE = join(import.meta.dirname, "..", "site");
 const read = (path) => readFileSync(join(SITE, path));
@@ -116,6 +117,22 @@ describe("index.html", () => {
     expect(fonts.getAttribute("rel")).toBe("stylesheet");
     expect(fonts.getAttribute("crossorigin")).toBe("anonymous");
     expect(fonts.hasAttribute("media")).toBe(false);
+  });
+
+  test("preloads every module of the app in one round, before the main script (a slow connection finds the import graph level by level otherwise)", () => {
+    const preloads = [...doc.querySelectorAll('link[rel="modulepreload"]')];
+    const preloaded = new Set(preloads.map((link) => link.getAttribute("href")));
+    const modules = buildPrecache().filter((file) => file.startsWith("js/"));
+
+    const missing = modules.filter((file) => !preloaded.has(file));
+    const unknown = [...preloaded].filter((href) => !modules.includes(href));
+    expect({ missing, unknown }).toEqual({ missing: [], unknown: [] });
+    expect(preloads.length).toBe(modules.length);
+
+    const order = [...doc.querySelectorAll("link, script")];
+    const mainScript = order.findIndex((element) => element.getAttribute("src") === "js/main.js");
+    expect(mainScript).toBeGreaterThan(-1);
+    for (const link of preloads) expect(order.indexOf(link)).toBeLessThan(mainScript);
   });
 
   test("uses relative addresses for its own files", () => {
