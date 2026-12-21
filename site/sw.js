@@ -7,7 +7,9 @@
 //                 network first (a release reaches her at the next launch);
 //                 on a weak connection the cached copy is used after 4 s while
 //                 the network answer still refreshes the cache in the background;
-//               - icons and Google Fonts: cache first.
+//               - icons and font files (fonts.gstatic.com): cache first;
+//               - the font stylesheet blocks rendering, so it never holds the app up:
+//                 cached copy, else the network for 4 s, else an empty stylesheet.
 //             Everything else (the tutor Worker on workers.dev, localhost:8787,
 //             Anthropic, POST requests, other projects on the same github.io
 //             origin) is NOT intercepted: no respondWith, the browser does it.
@@ -21,7 +23,7 @@
 // cache-first icons and fonts would never be refreshed. The bump also deletes the
 // old cache. tests/sw-precache.test.js fails when the PRECACHE list is out of date.
 
-const CACHE = "rt-v7";
+const CACHE = "rt-v8";
 /** Only caches with this prefix are ours: other projects share the github.io origin. */
 const CACHE_PREFIX = "rt-";
 
@@ -104,7 +106,9 @@ const NETWORK_TIMEOUT_MS = 4000;
 /** Ask the server whether the file changed: GitHub Pages lets the HTTP cache keep files for 10 minutes. */
 const REVALIDATE = Object.freeze({ cache: "no-cache" });
 
-const FONT_ORIGINS = ["https://fonts.googleapis.com", "https://fonts.gstatic.com"];
+/** The stylesheet (render-blocking) and the font files it names. */
+const FONT_STYLES_ORIGIN = "https://fonts.googleapis.com";
+const FONT_ORIGINS = [FONT_STYLES_ORIGIN, "https://fonts.gstatic.com"];
 
 const SCOPE = new URL("./", self.location).href;
 const SHELL = new URL("index.html", SCOPE).href;
@@ -139,6 +143,7 @@ async function removeOldCaches() {
 function strategyFor(request) {
   if (request.method !== "GET") return null;
   const url = new URL(request.url);
+  if (url.origin === FONT_STYLES_ORIGIN) return fontStylesheet;
   if (FONT_ORIGINS.includes(url.origin)) return cacheFirst;
   if (url.origin !== self.location.origin || !url.href.startsWith(SCOPE)) return null;
   if (request.mode === "navigate") return isAppPage(url) ? openApp : null;
@@ -203,6 +208,33 @@ async function cacheFirst(event) {
   const response = await fetch(event.request);
   if (response.status === 200) keepCopy(event, cache, event.request, response);
   return response;
+}
+
+/**
+ * The Google Fonts stylesheet blocks the first paint, so it must never wait for a
+ * connection that hangs (connected, but no data). A cached copy is served at once.
+ * Otherwise the network gets NETWORK_TIMEOUT_MS: a 200 in time is passed on and
+ * stored; no answer, a failure (offline) or another status gives an empty
+ * stylesheet, which is never stored, and the page shows system fonts. A 200 that
+ * arrives after that is still cached (handed to waitUntil at once, while the
+ * answer is pending), so the next launch has the fonts.
+ */
+async function fontStylesheet(event) {
+  const cache = await caches.open(CACHE);
+  const cached = await cache.match(event.request, { ignoreVary: true });
+  if (cached !== undefined) return cached;
+
+  const attempt = fetchAndKeep(cache, event.request, event.request);
+  event.waitUntil(attempt.then((result) => result.stored, () => undefined));
+  const limit = timeLimit(NETWORK_TIMEOUT_MS);
+  const response = await Promise.race([attempt.then((result) => result.response, () => null), limit.expired]);
+  limit.cancel();
+  return response !== null && response.status === 200 ? response : emptyStylesheet();
+}
+
+/** A valid stylesheet with no rules: the page renders with system fonts. */
+function emptyStylesheet() {
+  return new Response("", { status: 200, headers: { "Content-Type": "text/css; charset=utf-8" } });
 }
 
 /** Stores a copy without delaying the answer; a full disk must not break the app. */

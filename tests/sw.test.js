@@ -341,3 +341,142 @@ describe("cache first: icons and Google fonts", () => {
     expect(sw.caches.stores.get(CACHE)?.size ?? 0).toBe(0);
   });
 });
+
+describe("the font stylesheet never blocks the app (a connection that hangs: lie-fi)", () => {
+  const STYLESHEET = "https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap";
+  const FONT_FILE = "https://fonts.gstatic.com/s/nunito/v26/abc.woff2";
+
+  afterEach(() => vi.useRealTimers());
+
+  /** A network that answers after `ms` of (fake) time. */
+  const answeringAfter = (ms, response) => () => new Promise((resolve) => setTimeout(() => resolve(response()), ms));
+  const neverAnswering = () => new Promise(() => {});
+  const css = (body = "@font-face{}") => new Response(body, { status: 200, headers: { "Content-Type": "text/css; charset=utf-8" } });
+
+  /** Starts a request and records the moment it is answered. */
+  function startRequest(sw, url = STYLESHEET) {
+    const state = { answered: false };
+    const pending = sw.dispatchFetch(requestFor(url), { settle: false }).then((result) => {
+      state.answered = true;
+      return result;
+    });
+    return { state, pending };
+  }
+
+  const storedCount = (sw) => sw.caches.stores.get(CACHE)?.size ?? 0;
+
+  async function expectEmptyStylesheet(response) {
+    expect(response.status).toBe(200);
+    expect(response.headers.get("content-type")).toBe("text/css; charset=utf-8");
+    expect(await text(response)).toBe("");
+  }
+
+  test("nothing cached, a network that never answers: nothing at 3999 ms, an empty stylesheet at 4000 ms, nothing stored", async () => {
+    vi.useFakeTimers();
+    const sw = loadServiceWorker({ network: neverAnswering });
+    const { state, pending } = startRequest(sw);
+    await vi.advanceTimersByTimeAsync(3999);
+    expect(state.answered).toBe(false);
+    await vi.advanceTimersByTimeAsync(1);
+    const { handled, response } = await pending;
+    expect(handled).toBe(true);
+    await expectEmptyStylesheet(response);
+    expect(storedCount(sw)).toBe(0);
+  });
+
+  test("nothing cached, the network answers 200 at 3999 ms: that answer is passed on and stored, and the timer is cleaned up", async () => {
+    vi.useFakeTimers();
+    const sw = loadServiceWorker({ network: answeringAfter(3999, () => css("real css")) });
+    const { pending } = startRequest(sw);
+    await vi.advanceTimersByTimeAsync(3999);
+    const result = await pending;
+    expect(await text(result.response)).toBe("real css");
+    await result.background;
+    expect(vi.getTimerCount()).toBe(0);
+    expect(await text(sw.caches.stores.get(CACHE).get(STYLESHEET))).toBe("real css");
+  });
+
+  test("nothing cached, offline (the fetch fails at once): an empty stylesheet at once, nothing stored, no timer left", async () => {
+    vi.useFakeTimers();
+    const sw = loadServiceWorker();
+    const { state, pending } = startRequest(sw);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(state.answered).toBe(true);
+    await expectEmptyStylesheet((await pending).response);
+    expect(storedCount(sw)).toBe(0);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  test.each([404, 500, 206])("nothing cached, the server answers %i: an empty stylesheet at once, nothing stored", async (status) => {
+    vi.useFakeTimers();
+    const sw = loadServiceWorker({ network: async () => new Response("not css", { status }) });
+    const { state, pending } = startRequest(sw);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(state.answered).toBe(true);
+    await expectEmptyStylesheet((await pending).response);
+    expect(storedCount(sw)).toBe(0);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  test("nothing cached, the network answers 200 after 6000 ms: the page got the empty stylesheet at 4000 ms, the real one is cached at 6000 ms", async () => {
+    vi.useFakeTimers();
+    const sw = loadServiceWorker({ network: answeringAfter(6000, () => css("late css")) });
+    const { pending } = startRequest(sw);
+    await vi.advanceTimersByTimeAsync(4000);
+    const result = await pending;
+    await expectEmptyStylesheet(result.response);
+    expect(storedCount(sw)).toBe(0);
+
+    await vi.advanceTimersByTimeAsync(2000);
+    await result.background;
+    expect(await text(sw.caches.stores.get(CACHE).get(STYLESHEET))).toBe("late css");
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  test("the late answer is handed to waitUntil before the page got its answer (the worker must not be stopped early)", async () => {
+    vi.useFakeTimers();
+    const sw = loadServiceWorker({ network: answeringAfter(6000, () => css("late css")) });
+    const { state, pending } = startRequest(sw);
+    await vi.advanceTimersByTimeAsync(4000);
+    const result = await pending;
+    expect(state.answered).toBe(true);
+    let backgroundDone = false;
+    result.background.then(() => {
+      backgroundDone = true;
+    });
+    await vi.advanceTimersByTimeAsync(1999);
+    expect(backgroundDone).toBe(false);
+    await vi.advanceTimersByTimeAsync(1);
+    await result.background;
+    expect(backgroundDone).toBe(true);
+  });
+
+  test("a cached copy is served at once without any network call, even when the network would hang", async () => {
+    vi.useFakeTimers();
+    const sw = loadServiceWorker({ network: neverAnswering, caches: { [CACHE]: {} } });
+    sw.caches.stores.get(CACHE).set(STYLESHEET, css("cached css"));
+    const { state, pending } = startRequest(sw);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(state.answered).toBe(true);
+    expect(await text((await pending).response)).toBe("cached css");
+    expect(sw.networkCalls).toEqual([]);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  test("a cached copy with a Vary header (Google sends Vary: User-Agent) is still found", async () => {
+    const sw = loadServiceWorker({ caches: { [CACHE]: {} } });
+    sw.caches.stores.get(CACHE).set(STYLESHEET, new Response("varied css", { headers: { vary: "User-Agent" } }));
+    const { response } = await sw.dispatchFetch(requestFor(STYLESHEET));
+    expect(await text(response)).toBe("varied css");
+    expect(sw.networkCalls).toEqual([]);
+  });
+
+  test("a font file with nothing cached and a network that never answers is still pending after 10 000 ms (plain cache first)", async () => {
+    vi.useFakeTimers();
+    const sw = loadServiceWorker({ network: neverAnswering });
+    const { state } = startRequest(sw, FONT_FILE);
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(state.answered).toBe(false);
+    expect(sw.networkCalls.map((call) => call.url)).toEqual([FONT_FILE]);
+  });
+});
