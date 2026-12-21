@@ -44,7 +44,7 @@ describe("no other level repeats those words", () => {
   const otherLevels = readJson("levels.json").filter((entry) => entry.file !== LEVEL_THREE);
 
   test("the scan covers the other levels", () => {
-    expect(otherLevels.length).toBeGreaterThan(0);
+    expect(otherLevels).toHaveLength(9);
   });
 
   test("no item of another level has one of those Russian words as its text", () => {

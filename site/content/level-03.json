@@ -77,7 +77,7 @@
     {
       "id": "3-3",
       "titleUz": "30 dan 100 gacha",
-      "tipUz": "Katta raqam oldin, kichigi keyin: двадцать пять = 20 + 5 = 25. 50 dan 80 gacha onliklar «-десят» bilan tugaydi: пятьдесят, шестьдесят, семьдесят, восемьдесят. «Сорок» va «девяносто» — alohida so'zlar.",
+      "tipUz": "Katta raqam oldin, kichigi keyin: двадцать пять = 20 + 5 = 25. 50 dan 80 gacha o'nliklar «-десят» bilan tugaydi: пятьдесят, шестьдесят, семьдесят, восемьдесят. «Сорок» va «девяносто» — alohida so'zlar.",
       "items": [
         { "id": "3-tridcat", "kind": "word", "ru": "Тридцать", "uz": "o'ttiz", "tr": "TRItsat" },
         {
@@ -86,7 +86,7 @@
           "ru": "Сорок",
           "uz": "qirq",
           "tr": "SOrak",
-          "noteUz": "40 uchun alohida so'z, boshqa onliklarga o'xshamaydi."
+          "noteUz": "40 uchun alohida so'z, boshqa o'nliklarga o'xshamaydi."
         },
         { "id": "3-pyatdesyat", "kind": "word", "ru": "Пятьдесят", "uz": "ellik", "tr": "pidiSYAT" },
         { "id": "3-shestdesyat", "kind": "word", "ru": "Шестьдесят", "uz": "oltmish", "tr": "shizdiSYAT" },
@@ -104,7 +104,7 @@
       ],
       "sentences": [
         { "ru": "Двадцать пять.", "uz": "Yigirma besh.", "words": ["Двадцать", "пять"] },
-        { "ru": "Сто двадцать.", "uz": "Yuz yigirma.", "words": ["Сто", "двадцать"] }
+        { "ru": "Сто сорок.", "uz": "Yuz qirq.", "words": ["Сто", "сорок"] }
       ]
     },
     {
