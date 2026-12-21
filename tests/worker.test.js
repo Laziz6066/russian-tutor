@@ -154,6 +154,105 @@ describe("CORS and origin", () => {
   });
 });
 
+describe("ALLOWED_ORIGINS entries are compared as origins, not as text", () => {
+  const PAGES = "https://laziz6066.github.io";
+
+  test.each([
+    ["capital letters", "https://Laziz6066.GitHub.io"],
+    ["a trailing slash", "https://laziz6066.github.io/"],
+    ["a path", "https://laziz6066.github.io/russian-tutor/"],
+    ["a path and a query", "https://laziz6066.github.io/russian-tutor/?x=1"],
+    ["spaces around it", "   https://laziz6066.github.io   "],
+    ["the default port spelled out", "https://laziz6066.github.io:443"],
+  ])("an entry with %s still allows the browser's origin", async (_name, entry) => {
+    const env = makeEnv({ ALLOWED_ORIGINS: entry });
+    const res = await chat(validBody(), { origin: PAGES, env });
+    expect(res.status).toBe(200);
+    expect(res.headers.get("access-control-allow-origin")).toBe(PAGES);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  test("the preflight accepts such an entry too", async () => {
+    const env = makeEnv({ ALLOWED_ORIGINS: "https://Laziz6066.github.io/russian-tutor/" });
+    const res = await call("/chat", { method: "OPTIONS", origin: PAGES, env });
+    expect(res.status).toBe(204);
+    expect(res.headers.get("access-control-allow-origin")).toBe(PAGES);
+  });
+
+  test("a list mixing messy entries allows each of them", async () => {
+    const env = makeEnv({ ALLOWED_ORIGINS: "  HTTP://LocalHost:8080/ ,https://Laziz6066.github.io/russian-tutor/ ,, " });
+    for (const origin of ["http://localhost:8080", PAGES]) {
+      const res = await chat(validBody(), { origin, env });
+      expect(res.status).toBe(200);
+      expect(res.headers.get("access-control-allow-origin")).toBe(origin);
+    }
+  });
+
+  test("the CORS header echoes the request's own Origin value, not the entry", async () => {
+    const env = makeEnv({ ALLOWED_ORIGINS: "https://LAZIZ6066.github.io/" });
+    const res = await chat(validBody(), { origin: PAGES, env });
+    expect(res.headers.get("access-control-allow-origin")).toBe(PAGES);
+  });
+
+  test("an entry that is not a URL is ignored (no throw) and the other entries still work", async () => {
+    const env = makeEnv({ ALLOWED_ORIGINS: `not a url, laziz6066.github.io, localhost:8080, ${PAGES}` });
+    const allowed = await chat(validBody(), { origin: PAGES, env });
+    expect(allowed.status).toBe(200);
+    for (const origin of ["laziz6066.github.io", "localhost:8080", "not a url"]) {
+      const res = await chat(validBody(), { origin, env });
+      expect(res.status).toBe(403);
+    }
+  });
+
+  test.each([
+    ["only unparsable entries", "not a url, laziz6066.github.io"],
+    ["an empty value", ""],
+    ["no value", undefined],
+  ])("%s allow nothing", async (_name, value) => {
+    const env = makeEnv({ ALLOWED_ORIGINS: value });
+    const res = await chat(validBody(), { origin: PAGES, env });
+    expect(res.status).toBe(403);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  test('an Origin of "null" is refused, even if the list says "null"', async () => {
+    for (const value of [`${PAGES}, ${ORIGIN}`, "null", `null, ${PAGES}`]) {
+      const res = await chat(validBody(), { origin: "null", env: makeEnv({ ALLOWED_ORIGINS: value }) });
+      expect(res.status).toBe(403);
+      expect(await res.json()).toEqual({ error: "origin" });
+      expect(res.headers.get("access-control-allow-origin")).toBeNull();
+    }
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  test("an opaque origin (file:, data:) never matches an entry of the same kind", async () => {
+    for (const opaque of ["file:///index.html", "data:text/plain,hi"]) {
+      const res = await chat(validBody(), { origin: opaque, env: makeEnv({ ALLOWED_ORIGINS: opaque }) });
+      expect(res.status).toBe(403);
+    }
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  test("an Origin that is not a URL is refused", async () => {
+    const res = await chat(validBody(), { origin: "garbage", env: makeEnv({ ALLOWED_ORIGINS: "garbage" }) });
+    expect(res.status).toBe(403);
+  });
+
+  test.each([
+    ["another host", "https://evil.example"],
+    ["a look-alike host", "https://laziz6066.github.io.evil.example"],
+    ["a user-info trick", "https://laziz6066.github.io@evil.example"],
+    ["the same host over http", "http://laziz6066.github.io"],
+    ["the same host on another port", "https://laziz6066.github.io:8443"],
+  ])("%s is refused even when the entry has a path", async (_name, origin) => {
+    const env = makeEnv({ ALLOWED_ORIGINS: "https://laziz6066.github.io/russian-tutor/" });
+    const res = await chat(validBody(), { origin, env });
+    expect(res.status).toBe(403);
+    expect(await res.json()).toEqual({ error: "origin" });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
 describe("access code", () => {
   test("the right code passes", async () => {
     expect((await chat(validBody())).status).toBe(200);

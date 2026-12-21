@@ -49,15 +49,35 @@ function jsonResponse(status, body, headers = {}) {
 
 const corsHeaders = (origin) => ({ "access-control-allow-origin": origin, vary: "Origin" });
 
-/** The request's Origin if it is in the ALLOWED_ORIGINS list (exact match), else null. */
+/**
+ * The origin (scheme://host[:port], lower case, no path or trailing slash) of a
+ * URL string, or null when it does not parse or has no usable origin ("null":
+ * file:, data:, the string "null" itself).
+ */
+function originOf(text) {
+  try {
+    const { origin } = new URL(text);
+    return origin === "null" ? null : origin;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The request's Origin value if it is one of the origins in the ALLOWED_ORIGINS
+ * list, else null. Both sides are reduced to their origin first, so case, a
+ * trailing slash, a path or spaces in the owner's entry do not matter; an entry
+ * that is not a URL is ignored.
+ */
 function allowedOrigin(request, env) {
   const origin = request.headers.get("origin");
-  if (!origin) return null;
+  const wanted = origin ? originOf(origin) : null;
+  if (!wanted) return null;
   const allowed = String(env.ALLOWED_ORIGINS ?? "")
     .split(",")
-    .map((entry) => entry.trim())
+    .map((entry) => originOf(entry.trim()))
     .filter(Boolean);
-  return allowed.includes(origin) ? origin : null;
+  return allowed.includes(wanted) ? origin : null;
 }
 
 function dailyLimit(env) {

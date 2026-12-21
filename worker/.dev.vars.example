@@ -4,3 +4,5 @@
 # `wrangler secret put`.
 ANTHROPIC_API_KEY=your-anthropic-api-key-here
 ACCESS_CODE=choose-an-access-code-here
+# Origin of the locally served game page; overrides ALLOWED_ORIGINS from wrangler.toml during `wrangler dev`.
+ALLOWED_ORIGINS=http://localhost:8080

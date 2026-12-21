@@ -11,15 +11,18 @@
 # below creates the class on the first deploy. (SQLite-backed Durable Objects work
 # on the Workers Free plan.)
 #
-# Before the first deploy (Task 12): add the GitHub Pages address of the game to
-# ALLOWED_ORIGINS (a comma-separated list, exact origins, no trailing slash).
+# ALLOWED_ORIGINS is a comma-separated list of the origins (scheme://host, no path)
+# that may call the Worker. Case and trailing slashes do not matter. The value below
+# is the production GitHub Pages origin. For local `wrangler dev`, .dev.vars sets
+# ALLOWED_ORIGINS=http://localhost:8080, which overrides [vars] locally (Cloudflare:
+# .dev.vars overrides the config's `vars` during local development).
 
 name = "russian-tutor"
 main = "src/index.js"
 compatibility_date = "2026-12-01"
 
 [vars]
-ALLOWED_ORIGINS = "http://localhost:8080"
+ALLOWED_ORIGINS = "https://laziz6066.github.io"
 DAILY_LIMIT = "150"
 
 [[durable_objects.bindings]]
