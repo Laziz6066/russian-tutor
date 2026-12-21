@@ -22,7 +22,7 @@ export const SCENES = {
     setupEn:
       "You are a seller at a bazaar in Tashkent. The learner is a customer. Open by greeting her and inviting her to " +
       "look at the goods. Keep to simple goods (bread, tea, fruit, a scarf). When she asks the price, answer with a " +
-      "round amount in sums, using numbers from the learner's level (for example пять тысяч сумов, сорок тысяч сумов). " +
+      "round amount in sums, using numbers from the learner's level (for example пять тысяч сумов, пятьдесят тысяч сумов). " +
       "If she says it is expensive, lower the price a little. At the end, ask for her phone number so you can call " +
       "her when new goods arrive, and let her say the digits.",
     goalUz: "Bozorda narxni so'rang, so'mdagi javobni tushuning va telefon raqamingizni ayting.",
