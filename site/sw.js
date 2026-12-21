@@ -1,6 +1,6 @@
 // Service worker: lets the app open and run without a network.
 //
-//   install   puts the whole app (PRECACHE) into the cache `rt-v1`.
+//   install   puts the whole app (PRECACHE) into the cache named by `CACHE`.
 //   activate  removes caches of older versions and takes over open pages.
 //   fetch     only the app's own files and Google Fonts are handled:
 //               - the page itself, JS, CSS, content/*.json, the manifest:
@@ -21,7 +21,7 @@
 // cache-first icons and fonts would never be refreshed. The bump also deletes the
 // old cache. tests/sw-precache.test.js fails when the PRECACHE list is out of date.
 
-const CACHE = "rt-v1";
+const CACHE = "rt-v2";
 /** Only caches with this prefix are ours: other projects share the github.io origin. */
 const CACHE_PREFIX = "rt-";
 
