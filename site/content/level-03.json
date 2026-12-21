@@ -45,7 +45,7 @@
     },
     {
       "id": "3-2",
-      "titleUz": "6 dan 10 gacha",
+      "titleUz": "6 dan 20 gacha",
       "items": [
         {
           "id": "3-shest",
@@ -58,17 +58,7 @@
         { "id": "3-sem", "kind": "word", "ru": "Семь", "uz": "yetti", "tr": "sem" },
         { "id": "3-vosem", "kind": "word", "ru": "Восемь", "uz": "sakkiz", "tr": "VOsim" },
         { "id": "3-devyat", "kind": "word", "ru": "Девять", "uz": "to'qqiz", "tr": "DEvit" },
-        { "id": "3-desyat", "kind": "word", "ru": "Десять", "uz": "o'n", "tr": "DEsit" }
-      ],
-      "sentences": [
-        { "ru": "Это номер семь.", "uz": "Bu — yettinchi raqam.", "words": ["Это", "номер", "семь"] }
-      ]
-    },
-    {
-      "id": "3-3",
-      "titleUz": "12 dan 100 gacha",
-      "tipUz": "Katta raqam oldin, kichigi keyin: двадцать пять = 20 + 5 = 25.",
-      "items": [
+        { "id": "3-desyat", "kind": "word", "ru": "Десять", "uz": "o'n", "tr": "DEsit" },
         { "id": "3-dvenadcat", "kind": "word", "ru": "Двенадцать", "uz": "o'n ikki", "tr": "dviNAtsat" },
         {
           "id": "3-pyatnadcat",
@@ -78,9 +68,38 @@
           "tr": "pitNAtsat",
           "noteUz": "«-надцать» — 11 dan 19 gacha bo'lgan raqamlarning oxiri."
         },
-        { "id": "3-dvadcat", "kind": "word", "ru": "Двадцать", "uz": "yigirma", "tr": "DVAtsat" },
+        { "id": "3-dvadcat", "kind": "word", "ru": "Двадцать", "uz": "yigirma", "tr": "DVAtsat" }
+      ],
+      "sentences": [
+        { "ru": "Это номер семь.", "uz": "Bu — yettinchi raqam.", "words": ["Это", "номер", "семь"] }
+      ]
+    },
+    {
+      "id": "3-3",
+      "titleUz": "30 dan 100 gacha",
+      "tipUz": "Katta raqam oldin, kichigi keyin: двадцать пять = 20 + 5 = 25. 50 dan 80 gacha onliklar «-десят» bilan tugaydi: пятьдесят, шестьдесят, семьдесят, восемьдесят. «Сорок» va «девяносто» — alohida so'zlar.",
+      "items": [
         { "id": "3-tridcat", "kind": "word", "ru": "Тридцать", "uz": "o'ttiz", "tr": "TRItsat" },
+        {
+          "id": "3-sorok",
+          "kind": "word",
+          "ru": "Сорок",
+          "uz": "qirq",
+          "tr": "SOrak",
+          "noteUz": "40 uchun alohida so'z, boshqa onliklarga o'xshamaydi."
+        },
         { "id": "3-pyatdesyat", "kind": "word", "ru": "Пятьдесят", "uz": "ellik", "tr": "pidiSYAT" },
+        { "id": "3-shestdesyat", "kind": "word", "ru": "Шестьдесят", "uz": "oltmish", "tr": "shizdiSYAT" },
+        { "id": "3-semdesyat", "kind": "word", "ru": "Семьдесят", "uz": "yetmish", "tr": "SEmdisit" },
+        { "id": "3-vosemdesyat", "kind": "word", "ru": "Восемьдесят", "uz": "sakson", "tr": "VOsimdisit" },
+        {
+          "id": "3-devyanosto",
+          "kind": "word",
+          "ru": "Девяносто",
+          "uz": "to'qson",
+          "tr": "diviNOsta",
+          "noteUz": "Alohida so'z: «девять» + «десят» emas."
+        },
         { "id": "3-sto", "kind": "word", "ru": "Сто", "uz": "yuz", "tr": "sto" }
       ],
       "sentences": [
@@ -90,7 +109,33 @@
     },
     {
       "id": "3-4",
-      "titleUz": "Ming va million",
+      "titleUz": "Yuzliklar",
+      "tipUz": "Yuzliklar: 200 — «двести», 300 va 400 — «-ста» bilan («триста», «четыреста»), 500 dan 900 gacha — «-сот» bilan («пятьсот», «шестьсот»…).",
+      "items": [
+        { "id": "3-dvesti", "kind": "word", "ru": "Двести", "uz": "ikki yuz", "tr": "DVEsti" },
+        { "id": "3-trista", "kind": "word", "ru": "Триста", "uz": "uch yuz", "tr": "TRIsta" },
+        { "id": "3-chetyresta", "kind": "word", "ru": "Четыреста", "uz": "to'rt yuz", "tr": "chiTIrista" },
+        {
+          "id": "3-pyatsot",
+          "kind": "word",
+          "ru": "Пятьсот",
+          "uz": "besh yuz",
+          "tr": "pitSOT",
+          "noteUz": "«Пять» + «сот» = 500. «Ь» «т» ni yumshatadi."
+        },
+        { "id": "3-shestsot", "kind": "word", "ru": "Шестьсот", "uz": "olti yuz", "tr": "shisSOT" },
+        { "id": "3-semsot", "kind": "word", "ru": "Семьсот", "uz": "yetti yuz", "tr": "simSOT" },
+        { "id": "3-vosemsot", "kind": "word", "ru": "Восемьсот", "uz": "sakkiz yuz", "tr": "vasimSOT" },
+        { "id": "3-devyatsot", "kind": "word", "ru": "Девятьсот", "uz": "to'qqiz yuz", "tr": "divitSOT" }
+      ],
+      "sentences": [
+        { "ru": "Двести пятьдесят.", "uz": "Ikki yuz ellik.", "words": ["Двести", "пятьдесят"] },
+        { "ru": "Семьсот двадцать пять.", "uz": "Yetti yuz yigirma besh.", "words": ["Семьсот", "двадцать", "пять"] }
+      ]
+    },
+    {
+      "id": "3-5",
+      "titleUz": "Ming, million va so'm",
       "tipUz": "«Тысяча» — ayol jinsidagi ot, shuning uchun «одна тысяча», «две тысячи». Erkak jinsida esa «один», «два»: один сум, два сума.",
       "items": [
         { "id": "3-tysyacha", "kind": "word", "ru": "Тысяча", "uz": "ming", "tr": "TIsicha" },
@@ -111,18 +156,7 @@
           "noteUz": "1, 2, 3, 4 dan boshqa sonlardan keyin «тысяч» aytiladi: пять тысяч, сто тысяч."
         },
         { "id": "3-sto-tysyach", "kind": "phrase", "ru": "Сто тысяч", "uz": "yuz ming", "tr": "sto TIsich" },
-        { "id": "3-million", "kind": "word", "ru": "Миллион", "uz": "million", "tr": "miliON" }
-      ],
-      "sentences": [
-        { "ru": "Пятнадцать тысяч.", "uz": "O'n besh ming.", "words": ["Пятнадцать", "тысяч"] },
-        { "ru": "Двадцать пять тысяч.", "uz": "Yigirma besh ming.", "words": ["Двадцать", "пять", "тысяч"] }
-      ]
-    },
-    {
-      "id": "3-5",
-      "titleUz": "So'mda narx",
-      "tipUz": "Bitta narsa uchun «Сколько стоит?», bir nechta narsa uchun «Сколько стоят?» deyiladi.",
-      "items": [
+        { "id": "3-million", "kind": "word", "ru": "Миллион", "uz": "million", "tr": "miliON" },
         {
           "id": "3-sum",
           "kind": "word",
@@ -139,23 +173,25 @@
           "uz": "besh ming so'm",
           "tr": "pyat TIsich SUmaf",
           "noteUz": "«тысяча», «тысячи», «тысяч» va «миллион» so'zlaridan keyin doim «сумов» deyiladi: «пять тысяч сумов»."
-        },
-        { "id": "3-dorogo", "kind": "word", "ru": "Дорого", "uz": "qimmat", "tr": "DOraga" },
-        { "id": "3-deshevo", "kind": "word", "ru": "Дёшево", "uz": "arzon", "tr": "DYOshiva" }
+        }
       ],
       "sentences": [
+        { "ru": "Пятнадцать тысяч.", "uz": "O'n besh ming.", "words": ["Пятнадцать", "тысяч"] },
+        { "ru": "Двадцать пять тысяч.", "uz": "Yigirma besh ming.", "words": ["Двадцать", "пять", "тысяч"] },
         {
           "ru": "Это стоит десять тысяч сумов.",
           "uz": "Bu o'n ming so'm turadi.",
           "words": ["Это", "стоит", "десять", "тысяч", "сумов"]
-        },
-        { "ru": "Сколько это стоит?", "uz": "Bu qancha turadi?", "words": ["Сколько", "это", "стоит"] }
+        }
       ]
     },
     {
       "id": "3-6",
-      "titleUz": "Telefon raqami",
+      "titleUz": "Narx va telefon raqami",
+      "tipUz": "Bitta narsa uchun «Сколько стоит?», bir nechta narsa uchun «Сколько стоят?» deyiladi.",
       "items": [
+        { "id": "3-dorogo", "kind": "word", "ru": "Дорого", "uz": "qimmat", "tr": "DOraga" },
+        { "id": "3-deshevo", "kind": "word", "ru": "Дёшево", "uz": "arzon", "tr": "DYOshiva" },
         { "id": "3-nomer-telefona", "kind": "phrase", "ru": "Номер телефона", "uz": "telefon raqami", "tr": "NOmir tiliFOna" },
         { "id": "3-kakoy-u-vas-nomer", "kind": "phrase", "ru": "Какой у вас номер?", "uz": "Raqamingiz qanday?", "tr": "kaKOY u vas NOmir" },
         { "id": "3-moy-nomer", "kind": "phrase", "ru": "Мой номер", "uz": "Mening raqamim", "tr": "moy NOmir" },
@@ -169,6 +205,7 @@
         }
       ],
       "sentences": [
+        { "ru": "Сколько это стоит?", "uz": "Bu qancha turadi?", "words": ["Сколько", "это", "стоит"] },
         { "ru": "Какой у вас номер телефона?", "uz": "Telefon raqamingiz qanday?", "words": ["Какой", "у", "вас", "номер", "телефона"] },
         {
           "ru": "Мой номер девять восемь семь.",

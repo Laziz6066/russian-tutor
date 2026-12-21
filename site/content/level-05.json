@@ -258,22 +258,6 @@
       "tipUz": "Avval sonni, keyin «тысяч сумов» deysiz: «сорок тысяч сумов», «пятьсот тысяч сумов».",
       "items": [
         {
-          "id": "5-sorok",
-          "kind": "word",
-          "ru": "Сорок",
-          "uz": "qirq",
-          "tr": "SOrak",
-          "noteUz": "40 uchun alohida so'z, boshqa onliklarga o'xshamaydi."
-        },
-        {
-          "id": "5-pyatsot",
-          "kind": "word",
-          "ru": "Пятьсот",
-          "uz": "besh yuz",
-          "tr": "pitSOT",
-          "noteUz": "«Пять» + «сот» = 500. «Ь» «т» ni yumshatadi."
-        },
-        {
           "id": "5-sorok-tysyach-sumov",
           "kind": "phrase",
           "ru": "Сорок тысяч сумов",

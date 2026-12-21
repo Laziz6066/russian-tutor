@@ -141,7 +141,6 @@
     {
       "id": "10-3",
       "titleUz": "Narx va chegirma",
-      "tipUz": "50 dan 80 gacha onliklar «-десят» bilan tugaydi: пятьдесят, шестьдесят, семьдесят, восемьдесят. «Сорок» va «девяносто» — alohida so'zlar.",
       "items": [
         {
           "id": "10-kakaya-cena",
@@ -174,35 +173,6 @@
           "uz": "Yetkazib berish bepul",
           "tr": "dasTAFka bisPLATnaya",
           "noteUz": "«Доставка» — yetkazib berish."
-        },
-        {
-          "id": "10-shestdesyat",
-          "kind": "word",
-          "ru": "Шестьдесят",
-          "uz": "oltmish",
-          "tr": "shizdiSYAT"
-        },
-        {
-          "id": "10-semdesyat",
-          "kind": "word",
-          "ru": "Семьдесят",
-          "uz": "yetmish",
-          "tr": "SEmdisit"
-        },
-        {
-          "id": "10-vosemdesyat",
-          "kind": "word",
-          "ru": "Восемьдесят",
-          "uz": "sakson",
-          "tr": "VOsimdisit"
-        },
-        {
-          "id": "10-devyanosto",
-          "kind": "word",
-          "ru": "Девяносто",
-          "uz": "to'qson",
-          "tr": "diviNOsta",
-          "noteUz": "Alohida so'z: «девять» + «десят» emas."
         }
       ],
       "sentences": [
@@ -225,65 +195,7 @@
             "тысяч",
             "сумов"
           ]
-        }
-      ]
-    },
-    {
-      "id": "10-4",
-      "titleUz": "Yuzliklar",
-      "tipUz": "Yuzliklar: 200 — «двести», 300 va 400 — «-ста» bilan («триста», «четыреста»), 500 dan 900 gacha — «-сот» bilan («пятьсот», «шестьсот»…).",
-      "items": [
-        {
-          "id": "10-dvesti",
-          "kind": "word",
-          "ru": "Двести",
-          "uz": "ikki yuz",
-          "tr": "DVEsti"
         },
-        {
-          "id": "10-trista",
-          "kind": "word",
-          "ru": "Триста",
-          "uz": "uch yuz",
-          "tr": "TRIsta"
-        },
-        {
-          "id": "10-chetyresta",
-          "kind": "word",
-          "ru": "Четыреста",
-          "uz": "to'rt yuz",
-          "tr": "chiTIrista"
-        },
-        {
-          "id": "10-shestsot",
-          "kind": "word",
-          "ru": "Шестьсот",
-          "uz": "olti yuz",
-          "tr": "shisSOT"
-        },
-        {
-          "id": "10-semsot",
-          "kind": "word",
-          "ru": "Семьсот",
-          "uz": "yetti yuz",
-          "tr": "simSOT"
-        },
-        {
-          "id": "10-vosemsot",
-          "kind": "word",
-          "ru": "Восемьсот",
-          "uz": "sakkiz yuz",
-          "tr": "vasimSOT"
-        },
-        {
-          "id": "10-devyatsot",
-          "kind": "word",
-          "ru": "Девятьсот",
-          "uz": "to'qqiz yuz",
-          "tr": "divitSOT"
-        }
-      ],
-      "sentences": [
         {
           "ru": "Цена — двести тысяч сумов.",
           "uz": "Narxi ikki yuz ming so'm.",
@@ -308,7 +220,7 @@
       ]
     },
     {
-      "id": "10-5",
+      "id": "10-4",
       "titleUz": "Kelishuv",
       "tipUz": "«Давайте» + fe'l — «keling, …-aylik»: «давайте обсудим», «давайте подпишем».",
       "items": [
@@ -372,7 +284,7 @@
       ]
     },
     {
-      "id": "10-6",
+      "id": "10-5",
       "titleUz": "Telegramda",
       "tipUz": "Xabarni «Добрый день!» bilan boshlang va «С уважением» bilan tugating.",
       "items": [
