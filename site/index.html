@@ -28,7 +28,8 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <!-- crossorigin: a CORS answer (not an opaque one) can be checked and cached by the service worker. System fonts show until the fonts arrive. -->
+    <!-- crossorigin: a CORS answer (not an opaque one) can be checked and cached by the service worker. If the network does not answer within 4 s
+         the service worker gives an empty stylesheet: system fonts show for that launch, the fonts come with a later one. -->
     <link
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Unbounded:wght@500;600;700&display=swap"

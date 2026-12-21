@@ -106,9 +106,10 @@ const NETWORK_TIMEOUT_MS = 4000;
 /** Ask the server whether the file changed: GitHub Pages lets the HTTP cache keep files for 10 minutes. */
 const REVALIDATE = Object.freeze({ cache: "no-cache" });
 
-/** The stylesheet (render-blocking) and the font files it names. */
+/** Where the Google Fonts stylesheet comes from (render-blocking, so it gets a time limit). */
 const FONT_STYLES_ORIGIN = "https://fonts.googleapis.com";
-const FONT_ORIGINS = [FONT_STYLES_ORIGIN, "https://fonts.gstatic.com"];
+/** Where the font files named by that stylesheet come from (cache first). */
+const FONT_FILES_ORIGIN = "https://fonts.gstatic.com";
 
 const SCOPE = new URL("./", self.location).href;
 const SHELL = new URL("index.html", SCOPE).href;
@@ -144,7 +145,7 @@ function strategyFor(request) {
   if (request.method !== "GET") return null;
   const url = new URL(request.url);
   if (url.origin === FONT_STYLES_ORIGIN) return fontStylesheet;
-  if (FONT_ORIGINS.includes(url.origin)) return cacheFirst;
+  if (url.origin === FONT_FILES_ORIGIN) return cacheFirst;
   if (url.origin !== self.location.origin || !url.href.startsWith(SCOPE)) return null;
   if (request.mode === "navigate") return isAppPage(url) ? openApp : null;
   if (url.href.startsWith(ICONS)) return cacheFirst;

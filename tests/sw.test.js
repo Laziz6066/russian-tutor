@@ -463,9 +463,10 @@ describe("the font stylesheet never blocks the app (a connection that hangs: lie
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  test("a cached copy with a Vary header (Google sends Vary: User-Agent) is still found", async () => {
+  test("a cached copy with a Vary header (Google sends Sec-Fetch-Dest, Sec-Fetch-Mode, Sec-Fetch-Site, Accept-Encoding) is still found", async () => {
     const sw = loadServiceWorker({ caches: { [CACHE]: {} } });
-    sw.caches.stores.get(CACHE).set(STYLESHEET, new Response("varied css", { headers: { vary: "User-Agent" } }));
+    const vary = "Sec-Fetch-Dest, Sec-Fetch-Mode, Sec-Fetch-Site, Accept-Encoding";
+    sw.caches.stores.get(CACHE).set(STYLESHEET, new Response("varied css", { headers: { vary } }));
     const { response } = await sw.dispatchFetch(requestFor(STYLESHEET));
     expect(await text(response)).toBe("varied css");
     expect(sw.networkCalls).toEqual([]);
