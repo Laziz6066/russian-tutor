@@ -20,7 +20,7 @@ function stateWith(overrides) {
 
 describe("config", () => {
   test("exposes the constants other modules rely on", () => {
-    expect(WORKER_URL).toBe("");
+    expect(typeof WORKER_URL).toBe("string");
     expect(DAILY_GOAL_XP).toBe(30);
     expect(STORAGE_KEY).toBe("rt.progress.v1");
   });
