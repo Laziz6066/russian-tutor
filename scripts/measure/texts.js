@@ -1,0 +1,168 @@
+// Everything the measurement tool says on the console. The owner reads it, so
+// it is Russian, and the wording is fixed: change a text here and nowhere else.
+// Pure: no output happens in this module.
+
+/** @typedef {"scene-open"|"scene-reply"|"scene-last"|"ask"} TurnKind */
+/** @typedef {{requests: number, failed: number, cut: number, thinking: number, cached: number}} Totals */
+
+// ---- banners and the hidden prompt ------------------------------------------------
+
+export const BANNER_LOCAL =
+  "Замер Ustoz. Режим: локальный. Код Worker работает на этом компьютере, запросы идут в Anthropic с вашим ключом.";
+export const BANNER_REHEARSAL =
+  "Репетиция замера. Сеть не используется, ключ не нужен: вместо Anthropic отвечает заготовка. Цифры ниже ненастоящие.";
+
+/** @param {string} origin the address of the deployed Worker */
+export const bannerWorker = (origin) => `Замер Ustoz. Режим: развёрнутый Worker ${origin}.`;
+
+/**
+ * @param {number} n requests when nothing fails
+ * @param {number} max requests when every turn uses all its attempts
+ */
+export const requestsNotice = (n, max) => `Запросов к модели: ${n}. При сбоях возможны повторы, не больше ${max}.`;
+
+export const PROMPT_API_KEY = "Ключ Anthropic (ввод скрыт; вставьте ключ и нажмите Enter): ";
+export const PROMPT_ACCESS_CODE = "Код доступа ученицы (ввод скрыт; вставьте код и нажмите Enter): ";
+export const PROMPT_REHEARSAL = "Проверка скрытого ввода: наберите любое слово и нажмите Enter (на экране оно не появится): ";
+
+/** @param {number} n the length of the value; the value itself is never shown */
+export const secretAccepted = (n) => `Принято, длина: ${n}. Значение нигде не печатается и не сохраняется.`;
+
+export const SECRET_EMPTY = "Пустое значение. Замер остановлен.";
+export const NOT_A_TERMINAL = "Скрытый ввод работает только в окне терминала. Запустите команду в PowerShell, без перенаправления ввода.";
+export const PASTE_HINT = "Ctrl+V здесь не сработал. Вставьте правой кнопкой мыши или сочетанием Ctrl+Shift+V.";
+export const CANCELLED = "Отменено.";
+
+// ---- probes of a deployed Worker --------------------------------------------------
+
+export const PROBES_HEADER = "Проверки без расхода лимита:";
+export const NOT_A_WORKER = "Адрес не отвечает как Worker репетитора. Замер остановлен.";
+
+/** The names of the four probes (as the report stores them) and how the console calls them. */
+export const PROBE_LABELS = Object.freeze({
+  health: "/health",
+  "preflight-site": "preflight с адреса сайта",
+  "preflight-foreign": "preflight с чужого адреса",
+  "wrong-code": "неверный код",
+});
+
+export const UNKNOWN = "—";
+const PROBE_OK = "ок";
+const PROBE_FAILED = "не прошла";
+
+/**
+ * One line under PROBES_HEADER.
+ * @param {{name: string, ok: boolean, status: number|null}} probe `name` is a key of PROBE_LABELS
+ */
+export const probeLine = ({ name, ok, status }) =>
+  `  ${PROBE_LABELS[name] ?? name}: ${ok ? PROBE_OK : PROBE_FAILED} (HTTP ${status ?? UNKNOWN})`;
+
+// ---- one variant: the head line, the table, the totals ----------------------------
+
+const VARIANT_DEPLOYED = "deployed";
+
+/**
+ * The line above the table of a variant.
+ * @param {{name: string, label: string, body: object, headers: object}} variant
+ */
+export function variantHead({ name, label, body, headers }) {
+  if (name === VARIANT_DEPLOYED) return `Вариант «${label}»: ответы настоящего Worker.`;
+  const added = [
+    ...(Object.keys(body ?? {}).length > 0 ? [JSON.stringify(body)] : []),
+    ...(Object.keys(headers ?? {}).length > 0 ? [`заголовки ${JSON.stringify(headers)}`] : []),
+  ];
+  if (added.length === 0) return `Вариант «${label}»: запрос без изменений, как у Worker сегодня.`;
+  return `Вариант «${label}»: в запрос добавлено ${added.join(", ")}.`;
+}
+
+/** The column titles of the table, in order. */
+export const TABLE_TITLES = Object.freeze(["№", "ход", "HTTP", "до текста", "всего", "вход", "кэш зап/чт", "выход", "размышл.", "конец", "формат"]);
+
+/** The header line of the table when no cell is wider than its column. */
+export const TABLE_HEADER = " №  ход                     HTTP  до текста   всего   вход  кэш зап/чт  выход  размышл.  конец        формат";
+
+export const YES = "да";
+export const NO = "нет";
+
+/** The turn numbers of the conversation: 1 opens the scene, 2..9 are her answers 1..8, 10 and 11 are the questions. */
+const FIRST_REPLY_INDEX = 2;
+const FIRST_ASK_INDEX = 10;
+
+const TURN_NAMES = Object.freeze({
+  "scene-open": () => "сцена: начало",
+  "scene-reply": (index) => `сцена: ответ ${index - FIRST_REPLY_INDEX + 1}`,
+  "scene-last": () => "сцена: ответ 8, итог",
+  ask: (index) => `вопрос ${index - FIRST_ASK_INDEX + 1}`,
+});
+
+/**
+ * The name of a turn in the table. `index` is the turn number of the
+ * conversation (1..11); a second or third attempt says so.
+ * @param {{kind: TurnKind, index: number, attempt?: number}} turn
+ */
+export function turnName({ kind, index, attempt = 1 }) {
+  const name = TURN_NAMES[kind]?.(index) ?? String(kind);
+  return attempt > 1 ? `${name}, попытка ${attempt}` : name;
+}
+
+/** Problem code of the format check -> the words of the table. */
+export const FORMAT_LABELS = Object.freeze({
+  empty: "пустой ответ",
+  preamble: "текст до RU:",
+  no_uz: "нет UZ",
+  no_fix: "нет FIX",
+  no_summary: "нет SUMMARY",
+  extra_summary: "лишний SUMMARY",
+  markdown: "есть Markdown",
+});
+
+export const FORMAT_OK = "ок";
+
+/**
+ * The "формат" cell: "ок", or the problems in words. No check (an attempt
+ * without a reply) is a dash.
+ * @param {{ok: boolean, problems: string[]}|null|undefined} format
+ */
+export function formatCell(format) {
+  if (!format) return UNKNOWN;
+  if (format.ok || format.problems.length === 0) return FORMAT_OK;
+  return format.problems.map((code) => FORMAT_LABELS[code] ?? code).join(", ");
+}
+
+const MS_PER_SECOND = 1000;
+
+/** @param {number|null|undefined} ms */
+export const seconds = (ms) => (typeof ms === "number" ? `${(ms / MS_PER_SECOND).toFixed(1)} с` : UNKNOWN);
+
+/**
+ * The line under a table row whose attempt got no reply.
+ * @param {{code: string|null, status: number|null, upstream?: {status: number, type?: string, message?: string}|null}} failure
+ *   `upstream` only when Anthropic itself answered with an error
+ */
+export function noReplyLine({ code, status, upstream = null }) {
+  const line = `    нет ответа: ${code ?? UNKNOWN}, HTTP ${status ?? UNKNOWN}`;
+  if (!upstream) return line;
+  const details = upstream.type || upstream.message ? ` ${upstream.type ?? UNKNOWN}: ${upstream.message ?? UNKNOWN}` : "";
+  return `${line}; Anthropic: ${upstream.status}${details}`;
+}
+
+/** @param {Totals} totals */
+export const totalsLine = ({ requests, failed, cut, thinking, cached }) =>
+  `Итого: запросов ${requests}, без ответа ${failed}, обрезано лимитом ${cut}, с размышлением ${thinking}, чтение из кэша в ${cached} из ${requests}.`;
+
+// ---- the end of a run -------------------------------------------------------------
+
+/** @param {string} path the absolute path of the report file */
+export const reportLine = (path) => `Отчёт: ${path}`;
+export const NO_SECRETS_IN_REPORT = "Секретов в отчёте нет: только статусы, счётчики, время и тексты ответов.";
+
+// ---- usage errors of --variants ---------------------------------------------------
+
+/**
+ * @param {string} name
+ * @param {string[]} known
+ */
+export const unknownVariant = (name, known) => `Неизвестный вариант «${name}». Есть: ${known.join(", ")}.`;
+
+/** @param {string[]} known */
+export const emptyVariantName = (known) => `Пустое имя варианта. Есть: ${known.join(", ")}.`;

@@ -1,0 +1,108 @@
+import { describe, expect, test } from "vitest";
+import * as texts from "../scripts/measure/texts.js";
+
+// The console texts are the owner's and are fixed word for word. These tests
+// keep them from drifting; the table and the lines of a variant are covered in
+// tests/measure-report.test.js.
+
+describe("console texts: fixed lines", () => {
+  test.each([
+    ["BANNER_LOCAL", "Замер Ustoz. Режим: локальный. Код Worker работает на этом компьютере, запросы идут в Anthropic с вашим ключом."],
+    ["BANNER_REHEARSAL", "Репетиция замера. Сеть не используется, ключ не нужен: вместо Anthropic отвечает заготовка. Цифры ниже ненастоящие."],
+    ["PROMPT_API_KEY", "Ключ Anthropic (ввод скрыт; вставьте ключ и нажмите Enter): "],
+    ["PROMPT_ACCESS_CODE", "Код доступа ученицы (ввод скрыт; вставьте код и нажмите Enter): "],
+    ["PROMPT_REHEARSAL", "Проверка скрытого ввода: наберите любое слово и нажмите Enter (на экране оно не появится): "],
+    ["SECRET_EMPTY", "Пустое значение. Замер остановлен."],
+    ["NOT_A_TERMINAL", "Скрытый ввод работает только в окне терминала. Запустите команду в PowerShell, без перенаправления ввода."],
+    ["PASTE_HINT", "Ctrl+V здесь не сработал. Вставьте правой кнопкой мыши или сочетанием Ctrl+Shift+V."],
+    ["CANCELLED", "Отменено."],
+    ["PROBES_HEADER", "Проверки без расхода лимита:"],
+    ["NOT_A_WORKER", "Адрес не отвечает как Worker репетитора. Замер остановлен."],
+    ["NO_SECRETS_IN_REPORT", "Секретов в отчёте нет: только статусы, счётчики, время и тексты ответов."],
+    ["TABLE_HEADER", " №  ход                     HTTP  до текста   всего   вход  кэш зап/чт  выход  размышл.  конец        формат"],
+  ])("%s", (name, text) => {
+    expect(texts[name]).toBe(text);
+  });
+});
+
+describe("console texts: lines with values", () => {
+  test("the banner of a deployed Worker", () => {
+    expect(texts.bannerWorker("https://tutor.example.workers.dev")).toBe("Замер Ustoz. Режим: развёрнутый Worker https://tutor.example.workers.dev.");
+  });
+
+  test("the number of requests", () => {
+    expect(texts.requestsNotice(22, 66)).toBe("Запросов к модели: 22. При сбоях возможны повторы, не больше 66.");
+  });
+
+  test("the receipt of a hidden value gives its length only", () => {
+    expect(texts.secretAccepted(108)).toBe("Принято, длина: 108. Значение нигде не печатается и не сохраняется.");
+  });
+
+  test("the four probes", () => {
+    expect(texts.probeLine({ name: "health", ok: true, status: 200 })).toBe("  /health: ок (HTTP 200)");
+    expect(texts.probeLine({ name: "preflight-site", ok: true, status: 204 })).toBe("  preflight с адреса сайта: ок (HTTP 204)");
+    expect(texts.probeLine({ name: "preflight-foreign", ok: false, status: 204 })).toBe("  preflight с чужого адреса: не прошла (HTTP 204)");
+    expect(texts.probeLine({ name: "wrong-code", ok: false, status: 500 })).toBe("  неверный код: не прошла (HTTP 500)");
+    expect(Object.keys(texts.PROBE_LABELS)).toEqual(["health", "preflight-site", "preflight-foreign", "wrong-code"]);
+  });
+
+  test("a probe that got no answer has a dash for its status", () => {
+    expect(texts.probeLine({ name: "health", ok: false, status: null })).toBe("  /health: не прошла (HTTP —)");
+  });
+
+  test("the path of the report", () => {
+    expect(texts.reportLine("C:\\work\\docs\\measurements\\tutor-20261225-090507-local.json")).toBe(
+      "Отчёт: C:\\work\\docs\\measurements\\tutor-20261225-090507-local.json",
+    );
+  });
+
+  test("the totals line", () => {
+    expect(texts.totalsLine({ requests: 22, failed: 1, cut: 2, thinking: 11, cached: 19 })).toBe(
+      "Итого: запросов 22, без ответа 1, обрезано лимитом 2, с размышлением 11, чтение из кэша в 19 из 22.",
+    );
+  });
+
+  test("an unknown variant is named, with the names that exist", () => {
+    expect(texts.unknownVariant("fast", ["as-is", "no-thinking"])).toBe("Неизвестный вариант «fast». Есть: as-is, no-thinking.");
+    expect(texts.emptyVariantName(["as-is", "no-thinking"])).toBe("Пустое имя варианта. Есть: as-is, no-thinking.");
+  });
+});
+
+describe("console texts: small pieces of the table", () => {
+  test("turn names", () => {
+    expect(texts.turnName({ kind: "scene-open", index: 1, attempt: 1 })).toBe("сцена: начало");
+    expect(texts.turnName({ kind: "scene-reply", index: 5, attempt: 1 })).toBe("сцена: ответ 4");
+    expect(texts.turnName({ kind: "scene-last", index: 9, attempt: 1 })).toBe("сцена: ответ 8, итог");
+    expect(texts.turnName({ kind: "ask", index: 11, attempt: 1 })).toBe("вопрос 2");
+    expect(texts.turnName({ kind: "ask", index: 10, attempt: 3 })).toBe("вопрос 1, попытка 3");
+    expect(texts.turnName({ kind: "scene-open", index: 1 })).toBe("сцена: начало");
+  });
+
+  test("a kind nobody knows is shown as it is", () => {
+    expect(texts.turnName({ kind: "probe", index: 1, attempt: 1 })).toBe("probe");
+  });
+
+  test("the words for the format problems", () => {
+    expect(texts.FORMAT_LABELS).toEqual({
+      empty: "пустой ответ",
+      preamble: "текст до RU:",
+      no_uz: "нет UZ",
+      no_fix: "нет FIX",
+      no_summary: "нет SUMMARY",
+      extra_summary: "лишний SUMMARY",
+      markdown: "есть Markdown",
+    });
+    expect(texts.formatCell({ ok: true, problems: [] })).toBe("ок");
+    expect(texts.formatCell({ ok: false, problems: ["no_uz", "markdown"] })).toBe("нет UZ, есть Markdown");
+    expect(texts.formatCell({ ok: false, problems: ["something_new"] })).toBe("something_new");
+    expect(texts.formatCell(null)).toBe("—");
+  });
+
+  test("seconds with one decimal, a dash when unknown", () => {
+    expect(texts.seconds(4100)).toBe("4.1 с");
+    expect(texts.seconds(0)).toBe("0.0 с");
+    expect(texts.seconds(119949)).toBe("119.9 с");
+    expect(texts.seconds(null)).toBe("—");
+    expect(texts.seconds(undefined)).toBe("—");
+  });
+});
