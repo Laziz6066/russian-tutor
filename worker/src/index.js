@@ -3,6 +3,12 @@
 // reaches the browser. Secrets come only from `env` (ANTHROPIC_API_KEY,
 // ACCESS_CODE) and are never logged or put into a response.
 //
+// Logs: a refused upstream call logs one line with its status, Anthropic's
+// error type, the request id, the colo and the redacted error message
+// (upstream-log.js); a thrown fetch logs only the error's name. The other
+// lines are fixed texts (a missing secret, a broken quota counter). Nothing is
+// logged on success, and what the learner writes is never logged.
+//
 //   POST /chat    {code, mode, levelId, knownWords, messages} -> SSE stream
 //   OPTIONS /chat CORS preflight
 //   GET /health   {ok: true}
@@ -14,6 +20,7 @@
 
 import { tashkentDay } from "./limits.js";
 import { buildSystemPrompt, SUMMARY_NOTICE } from "./prompt.js";
+import { logFetchFailure, logUpstreamError } from "./upstream-log.js";
 
 // The counter class has to be exported from the main module for Cloudflare to find it.
 export { QuotaCounter } from "./quota.js";
@@ -222,9 +229,10 @@ function buildSystem({ mode, levelId, knownWords, messages }) {
 
 /**
  * Asks Anthropic for a streamed answer. Returns the upstream Response, or null
- * on any failure. Only the status is logged: the upstream body is never shown.
+ * on any failure. A failure logs one line (upstream-log.js: a refused call says
+ * why, a thrown fetch gives only the error's name). Nothing is logged on success.
  */
-async function callAnthropic(env, chat) {
+async function callAnthropic(env, chat, colo) {
   let upstream;
   try {
     upstream = await fetch(ANTHROPIC_URL, {
@@ -242,13 +250,12 @@ async function callAnthropic(env, chat) {
         messages: chat.messages,
       }),
     });
-  } catch {
-    console.error("upstream fetch failed");
+  } catch (error) {
+    logFetchFailure(error);
     return null;
   }
   if (!upstream.ok) {
-    console.error(`upstream status ${upstream.status}`);
-    upstream.body?.cancel().catch(() => {});
+    await logUpstreamError(upstream, env, colo);
     return null;
   }
   return upstream;
@@ -296,7 +303,7 @@ async function handleChat(request, env) {
   if (quota === "error") return fail(502, "upstream");
   if (quota === "limit") return fail(429, "limit");
 
-  const upstream = await callAnthropic(env, chat);
+  const upstream = await callAnthropic(env, chat, request.cf?.colo);
   if (!upstream) return fail(502, "upstream");
   return new Response(upstream.body, {
     status: 200,

@@ -46,15 +46,20 @@ function sseResponse(text = SSE) {
   );
 }
 
-/** Calls the Worker the way a browser does. `origin: null` sends none. */
-function call(path, { method = "POST", body, raw, origin = ORIGIN, env = makeEnv(), headers = {} } = {}) {
+/**
+ * Calls the Worker the way a browser does. `origin: null` sends none. `cf` is
+ * the object Cloudflare attaches to an incoming request (e.g. {colo: "FRA"}).
+ */
+function call(path, { method = "POST", body, raw, origin = ORIGIN, env = makeEnv(), headers = {}, cf } = {}) {
   const init = { method, headers: { ...headers } };
   if (origin !== null) init.headers.origin = origin;
   if (method === "POST") {
     init.headers["content-type"] = "application/json";
     init.body = raw ?? JSON.stringify(body ?? validBody());
   }
-  return worker.fetch(new Request(`https://tutor.example.workers.dev${path}`, init), env, {});
+  const request = new Request(`https://tutor.example.workers.dev${path}`, init);
+  if (cf) Object.defineProperty(request, "cf", { value: cf });
+  return worker.fetch(request, env, {});
 }
 
 const chat = (body, options = {}) => call("/chat", { ...options, body });
@@ -75,6 +80,9 @@ afterEach(() => {
 });
 
 const loggedText = () => consoleSpies.flatMap((spy) => spy.mock.calls.flat()).map(String).join("\n");
+/** Every console.error call, its arguments joined; and the count of all other console calls. */
+const errorLines = () => consoleSpies[0].mock.calls.map((args) => args.map(String).join(" "));
+const otherLogCalls = () => consoleSpies.slice(1).reduce((sum, spy) => sum + spy.mock.calls.length, 0);
 
 describe("tashkentDay", () => {
   test("turns UTC evening into the next Tashkent day", () => {
@@ -695,19 +703,164 @@ describe("daily quota", () => {
 });
 
 describe("upstream failures", () => {
-  test.each([500, 429, 529, 401, 400])("Anthropic %s becomes 502 upstream without the key or its body", async (status) => {
-    fetchMock.mockImplementation(
-      async () => new Response(JSON.stringify({ error: { message: `secret detail ${API_KEY}` } }), { status }),
+  const LEARNER_TEXT = "Nima uchun?";
+  /** An Anthropic error answer: {"type":"error","error":{...}} with the given status and headers. */
+  const anthropicError = (error, status = 529, headers = { "request-id": "req_123" }) =>
+    new Response(JSON.stringify({ type: "error", error }), { status, headers });
+  /** Runs one failing chat with the given upstream answer; checks the browser side; returns the log lines. */
+  const failWith = async (upstream, { cf = { colo: "FRA" } } = {}) => {
+    fetchMock.mockImplementation(async () => (typeof upstream === "function" ? upstream() : upstream));
+    const res = await chat(validBody(), { cf });
+    expect(res.status).toBe(502);
+    expect(await res.text()).toBe('{"error":"upstream"}');
+    expect(otherLogCalls()).toBe(0);
+    expect(loggedText()).not.toContain(LEARNER_TEXT);
+    return errorLines();
+  };
+
+  test.each([
+    [500, "api_error"],
+    [429, "rate_limit_error"],
+    [529, "overloaded_error"],
+    [401, "authentication_error"],
+    [400, "invalid_request_error"],
+  ])("Anthropic %s becomes 502 upstream; one line logs status, type and message, never the key", async (status, type) => {
+    fetchMock.mockImplementation(async () =>
+      anthropicError({ type, message: `secret detail ${API_KEY}` }, status, { "request-id": "req_011CTest" }),
     );
-    const res = await chat(validBody());
+    const res = await chat(validBody(), { cf: { colo: "FRA" } });
     expect(res.status).toBe(502);
     const text = await res.text();
     expect(JSON.parse(text)).toEqual({ error: "upstream" });
     expect(text).not.toContain(API_KEY);
     expect(text).not.toContain("secret detail");
     expect(res.headers.get("access-control-allow-origin")).toBe(ORIGIN);
-    expect(loggedText()).toContain(String(status));
+    expect(errorLines()).toEqual([`upstream status ${status} ${type} request-id=req_011CTest colo=FRA: secret detail [redacted]`]);
+    expect(otherLogCalls()).toBe(0);
     expect(loggedText()).not.toContain(API_KEY);
+  });
+
+  test("the request id and the colo are logged, and are - when absent", async () => {
+    const overloaded = { type: "overloaded_error", message: "Overloaded" };
+    expect(await failWith(anthropicError(overloaded))).toEqual([
+      "upstream status 529 overloaded_error request-id=req_123 colo=FRA: Overloaded",
+    ]);
+    consoleSpies[0].mockClear();
+    expect(await failWith(anthropicError(overloaded, 529, {}), { cf: null })).toEqual([
+      "upstream status 529 overloaded_error request-id=- colo=-: Overloaded",
+    ]);
+  });
+
+  test("a body that is not JSON ends the line with (no JSON error body)", async () => {
+    const lines = await failWith(new Response("<html>bad gateway</html>", { status: 502, headers: { "request-id": "req_9" } }));
+    expect(lines).toEqual(["upstream status 502 - request-id=req_9 colo=FRA (no JSON error body)"]);
+  });
+
+  test.each([
+    ["without error", { type: "error" }],
+    ["with an error that is a string", { error: "Overloaded" }],
+    ["that is an array", [1, 2]],
+    ["that is null", null],
+  ])("a JSON body %s is logged as having no JSON error body", async (_name, body) => {
+    const lines = await failWith(new Response(JSON.stringify(body), { status: 500, headers: { "request-id": "req_1" } }));
+    expect(lines).toEqual(["upstream status 500 - request-id=req_1 colo=FRA (no JSON error body)"]);
+  });
+
+  test("an error without a type or a message logs - for each", async () => {
+    expect(await failWith(anthropicError({}, 400))).toEqual(["upstream status 400 - request-id=req_123 colo=FRA: -"]);
+  });
+
+  test("a message of 1000 characters is cut to 200", async () => {
+    const [line] = await failWith(anthropicError({ type: "api_error", message: "x".repeat(1000) }, 500));
+    expect(line).toBe(`upstream status 500 api_error request-id=req_123 colo=FRA: ${"x".repeat(200)}`);
+  });
+
+  test("newlines in the message become spaces, so the log stays one line", async () => {
+    const [line] = await failWith(anthropicError({ type: "api_error", message: "first\nsecond\r\nthird\rfourth" }, 500));
+    expect(line).toBe("upstream status 500 api_error request-id=req_123 colo=FRA: first second third fourth");
+  });
+
+  test.each([
+    ["a space and a newline", "bad type\nINJECTED"],
+    ["angle brackets", "<script>"],
+    ["81 characters", "a".repeat(81)],
+    ["a number instead of a string", 42],
+  ])("a type with %s is logged as -", async (_name, type) => {
+    const [line] = await failWith(anthropicError({ type, message: "m" }, 400));
+    expect(line).toBe("upstream status 400 - request-id=req_123 colo=FRA: m");
+  });
+
+  test("a request id with odd characters is logged as -; an 80-character type is kept", async () => {
+    const type = "a".repeat(80);
+    const [line] = await failWith(anthropicError({ type, message: "m" }, 400, { "request-id": "req 1; rm -rf" }));
+    expect(line).toBe(`upstream status 400 ${type} request-id=- colo=FRA: m`);
+  });
+
+  test("the access code and any sk-ant- string in the message are redacted", async () => {
+    const message = `code ${CODE} and sk-ant-api03-AbC_d-9xyz leaked, ${API_KEY} too`;
+    const [line] = await failWith(anthropicError({ type: "invalid_request_error", message }, 400));
+    expect(line).toBe(
+      "upstream status 400 invalid_request_error request-id=req_123 colo=FRA: code [redacted] and [redacted] leaked, [redacted] too",
+    );
+    expect(loggedText()).not.toContain(CODE);
+    expect(loggedText()).not.toContain("sk-ant-");
+  });
+
+  test("the key is redacted before the message is cut, so no part of it is logged at the cut", async () => {
+    const message = `${"y".repeat(190)}${API_KEY}`;
+    const [line] = await failWith(anthropicError({ type: "api_error", message }, 500));
+    expect(line).toBe(`upstream status 500 api_error request-id=req_123 colo=FRA: ${"y".repeat(190)}[redacted]`);
+    expect(line).not.toContain(API_KEY.slice(0, 10));
+  });
+
+  test("a body of exactly 4096 bytes is still read and parsed", async () => {
+    const shell = JSON.stringify({ type: "error", error: { type: "api_error", message: "" } });
+    const body = JSON.stringify({ type: "error", error: { type: "api_error", message: "z".repeat(4096 - shell.length) } });
+    expect(new TextEncoder().encode(body).length).toBe(4096);
+    const [line] = await failWith(new Response(body, { status: 500, headers: { "request-id": "req_123" } }));
+    expect(line).toBe(`upstream status 500 api_error request-id=req_123 colo=FRA: ${"z".repeat(200)}`);
+  });
+
+  test("a body larger than 4096 bytes is not read whole and is cancelled", async () => {
+    const cancelled = vi.fn();
+    let pulled = 0;
+    const endless = () =>
+      new Response(
+        new ReadableStream({
+          pull(controller) {
+            pulled += 1;
+            controller.enqueue(new Uint8Array(1000).fill(97));
+          },
+          cancel: cancelled,
+        }),
+        { status: 500, headers: { "request-id": "req_123" } },
+      );
+    const lines = await failWith(endless);
+    expect(pulled).toBeLessThan(10);
+    expect(cancelled).toHaveBeenCalledTimes(1);
+    expect(lines).toEqual(["upstream status 500 - request-id=req_123 colo=FRA (no JSON error body)"]);
+  });
+
+  test("an error body that breaks while it is read is logged as not JSON", async () => {
+    const broken = () =>
+      new Response(
+        new ReadableStream({
+          pull(controller) {
+            controller.error(new Error(`stream broke ${API_KEY}`));
+          },
+        }),
+        { status: 500, headers: { "request-id": "req_123" } },
+      );
+    expect(await failWith(broken)).toEqual(["upstream status 500 - request-id=req_123 colo=FRA (no JSON error body)"]);
+    expect(loggedText()).not.toContain(API_KEY);
+  });
+
+  test("a successful call logs nothing at all", async () => {
+    const res = await chat(validBody(), { cf: { colo: "FRA" } });
+    expect(res.status).toBe(200);
+    await res.text();
+    expect(errorLines()).toEqual([]);
+    expect(otherLogCalls()).toBe(0);
   });
 
   test("the body of a non-2xx upstream answer is cancelled, not left open", async () => {
@@ -727,6 +880,7 @@ describe("upstream failures", () => {
     const res = await chat(validBody());
     expect(res.status).toBe(502);
     expect(cancelled).toHaveBeenCalledTimes(1);
+    expect(errorLines()).toEqual(["upstream status 529 - request-id=- colo=- (no JSON error body)"]);
   });
 
   test("a thrown fetch becomes 502 upstream", async () => {
@@ -736,6 +890,21 @@ describe("upstream failures", () => {
     const text = await res.text();
     expect(JSON.parse(text)).toEqual({ error: "upstream" });
     expect(text).not.toContain(API_KEY);
+    expect(loggedText()).not.toContain(API_KEY);
+    expect(errorLines()).toEqual(["upstream fetch failed: Error"]);
+    expect(otherLogCalls()).toBe(0);
+  });
+
+  test.each([
+    ["a TypeError", new TypeError(`fetch failed ${API_KEY}`), "TypeError"],
+    ["a DOMException", new DOMException("aborted", "AbortError"), "AbortError"],
+    ["a value that is not an error", `plain string ${API_KEY}`, "-"],
+    ["an error with an odd name", Object.assign(new Error("x"), { name: `bad name ${API_KEY}` }), "-"],
+  ])("a fetch that throws %s logs only its name", async (_name, thrown, logged) => {
+    fetchMock.mockRejectedValue(thrown);
+    const res = await chat(validBody());
+    expect(await res.json()).toEqual({ error: "upstream" });
+    expect(errorLines()).toEqual([`upstream fetch failed: ${logged}`]);
     expect(loggedText()).not.toContain(API_KEY);
   });
 
