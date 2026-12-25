@@ -105,4 +105,54 @@ describe("console texts: small pieces of the table", () => {
     expect(texts.seconds(null)).toBe("—");
     expect(texts.seconds(undefined)).toBe("—");
   });
+
+  test("an upstream that never answered has a dash for its status", () => {
+    expect(texts.noReplyLine({ code: "upstream", status: 502, upstream: { status: null, type: "fetch_failed", message: "fetch failed" } })).toBe(
+      "    нет ответа: upstream, HTTP 502; Anthropic: — fetch_failed: fetch failed",
+    );
+  });
+});
+
+describe("console texts: the command line", () => {
+  test("the usage text lists the three commands, the options and the variant names", () => {
+    const usage = texts.usageText(["as-is", "no-thinking"]);
+    expect(usage.split("\n")[0]).toBe("Использование:");
+    expect(usage).toContain("node scripts/measure-tutor.js --worker <адрес>");
+    expect(usage).toContain("node scripts/measure-tutor.js --rehearsal");
+    for (const option of ["--level N", "--variants a,b", "--help"]) expect(usage).toContain(option);
+    expect(usage).toContain("as-is, no-thinking");
+  });
+
+  test("usage errors name what is wrong in one line", () => {
+    const lines = [
+      texts.unknownOption("--fast"),
+      texts.missingValue("--level"),
+      texts.repeatedOption("--level"),
+      texts.badLevel("11"),
+      texts.extraArgument("now"),
+      texts.WORKER_AND_REHEARSAL,
+      texts.VARIANTS_WITH_WORKER,
+    ];
+    expect(lines).toEqual([
+      "Неизвестный параметр «--fast».",
+      "После --level нужно значение.",
+      "Параметр --level указан дважды.",
+      "Уровень сцены — целое число от 2 до 10, а не «11».",
+      "Лишний аргумент «now».",
+      "--worker и --rehearsal вместе не указываются.",
+      "--variants работает только в локальном режиме, без --worker.",
+    ]);
+    expect(lines.every((line) => !line.includes("\n"))).toBe(true);
+  });
+
+  test("the address problems do not repeat the address", () => {
+    const problems = [texts.ADDRESS_NOT_URL, texts.ADDRESS_NOT_HTTPS, texts.ADDRESS_NOT_WORKERS_DEV, texts.ADDRESS_HAS_CREDENTIALS, texts.ADDRESS_HAS_EXTRA];
+    expect(new Set(problems).size).toBe(5);
+    for (const problem of problems) expect(problem).toMatch(/^(Адрес|В адресе) Worker/);
+  });
+
+  test("a failure of the run or of the report file", () => {
+    expect(texts.reportFailed("EACCES")).toBe("Отчёт не записан: EACCES");
+    expect(texts.runFailed("boom")).toBe("Замер прерван из-за ошибки: boom");
+  });
 });

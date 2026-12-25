@@ -143,7 +143,7 @@ export function noReplyLine({ code, status, upstream = null }) {
   const line = `    нет ответа: ${code ?? UNKNOWN}, HTTP ${status ?? UNKNOWN}`;
   if (!upstream) return line;
   const details = upstream.type || upstream.message ? ` ${upstream.type ?? UNKNOWN}: ${upstream.message ?? UNKNOWN}` : "";
-  return `${line}; Anthropic: ${upstream.status}${details}`;
+  return `${line}; Anthropic: ${upstream.status ?? UNKNOWN}${details}`;
 }
 
 /** @param {Totals} totals */
@@ -166,3 +166,46 @@ export const unknownVariant = (name, known) => `Неизвестный вари�
 
 /** @param {string[]} known */
 export const emptyVariantName = (known) => `Пустое имя варианта. Есть: ${known.join(", ")}.`;
+
+// ---- the command line -------------------------------------------------------------
+
+/**
+ * What --help prints, and what follows a usage error.
+ * @param {string[]} variantNames the variants of local mode, in their order
+ */
+export const usageText = (variantNames) =>
+  [
+    "Использование:",
+    "  node scripts/measure-tutor.js                      локальный режим, варианты по очереди",
+    "  node scripts/measure-tutor.js --worker <адрес>     развёрнутый Worker (https://<имя>.<поддомен>.workers.dev)",
+    "  node scripts/measure-tutor.js --rehearsal          репетиция: без сети и без настоящего секрета, отвечает заготовка",
+    "Параметры:",
+    "  --level N        уровень сцены, 2..10 (по умолчанию 2)",
+    `  --variants a,b   только локальный режим: какие варианты запустить (по умолчанию все по порядку: ${variantNames.join(", ")})`,
+    "  --help           эта справка",
+  ].join("\n");
+
+/** @param {string} option */
+export const unknownOption = (option) => `Неизвестный параметр «${option}».`;
+/** @param {string} option */
+export const missingValue = (option) => `После ${option} нужно значение.`;
+/** @param {string} option */
+export const repeatedOption = (option) => `Параметр ${option} указан дважды.`;
+/** @param {string} text the value given to --level */
+export const badLevel = (text) => `Уровень сцены — целое число от 2 до 10, а не «${text}».`;
+/** @param {string} argument */
+export const extraArgument = (argument) => `Лишний аргумент «${argument}».`;
+export const WORKER_AND_REHEARSAL = "--worker и --rehearsal вместе не указываются.";
+export const VARIANTS_WITH_WORKER = "--variants работает только в локальном режиме, без --worker.";
+
+// The problems of a --worker address. They do not repeat the address.
+export const ADDRESS_NOT_URL = "Адрес Worker не читается как адрес.";
+export const ADDRESS_NOT_HTTPS = "Адрес Worker должен начинаться с https://.";
+export const ADDRESS_NOT_WORKERS_DEV = "Адрес Worker должен оканчиваться на .workers.dev.";
+export const ADDRESS_HAS_CREDENTIALS = "В адресе Worker не должно быть имени пользователя или пароля.";
+export const ADDRESS_HAS_EXTRA = "Адрес Worker нужен без пути, параметров и порта: https://<имя>.<поддомен>.workers.dev";
+
+/** @param {string} message why the report file could not be written */
+export const reportFailed = (message) => `Отчёт не записан: ${message}`;
+/** @param {string} message what broke the run */
+export const runFailed = (message) => `Замер прерван из-за ошибки: ${message}`;
