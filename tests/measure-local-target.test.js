@@ -235,7 +235,7 @@ describe("local target: what is recorded", () => {
     };
     const { facts } = await chatThrough(target(failing), AS_IS);
     expect(facts.upstream).toMatchObject({ status: null, error: null, failure: { type: "fetch_failed", message: "fetch failed" } });
-    expect(facts.workerLog).toEqual(["upstream fetch failed"]);
+    expect(facts.workerLog).toEqual(["upstream fetch failed: TypeError"]);
   });
 
   test("a key with a letter that no header can carry does not break the record of the request", async () => {
@@ -250,7 +250,7 @@ describe("local target: what is recorded", () => {
   test("the Worker's console.error lines are collected and not printed", async () => {
     const printed = vi.spyOn(console, "error").mockImplementation(() => {});
     const { facts } = await chatThrough(target(recordingFetch(refusal).fn), AS_IS);
-    expect(facts.workerLog).toEqual(["upstream status 401"]);
+    expect(facts.workerLog).toEqual(["upstream status 401 authentication_error request-id=req_test_2 colo=-: invalid x-api-key"]);
     expect(printed).not.toHaveBeenCalled();
   });
 
