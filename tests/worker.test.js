@@ -796,6 +796,17 @@ describe("upstream failures", () => {
     expect(line).toBe(`upstream status 400 ${type} request-id=- colo=FRA: m`);
   });
 
+  test("a secret in the error type or the request id is logged as -, not as itself", async () => {
+    const keyLike = "sk-ant-api03-AbC_d-9xyz";
+    const [line] = await failWith(anthropicError({ type: API_KEY, message: "m" }, 400, { "request-id": keyLike }));
+    expect(line).toBe("upstream status 400 - request-id=- colo=FRA: m");
+    const lines = await failWith(anthropicError({ type: CODE, message: "m" }, 400), { cf: { colo: API_KEY } });
+    expect(lines.at(-1)).toBe("upstream status 400 - request-id=req_123 colo=-: m");
+    expect(loggedText()).not.toContain(API_KEY);
+    expect(loggedText()).not.toContain(CODE);
+    expect(loggedText()).not.toContain("sk-ant-");
+  });
+
   test("the access code and any sk-ant- string in the message are redacted", async () => {
     const message = `code ${CODE} and sk-ant-api03-AbC_d-9xyz leaked, ${API_KEY} too`;
     const [line] = await failWith(anthropicError({ type: "invalid_request_error", message }, 400));

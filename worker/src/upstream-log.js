@@ -7,7 +7,7 @@
 //   upstream fetch failed: TypeError
 //
 // The error type, the request id, the colo and the error name are logged only
-// when they are plain tokens, else "-". The message is redacted, put on one line
+// when they are plain tokens and not a secret or anything key-shaped, else "-". The message is redacted, put on one line
 // and cut to 200 characters.
 
 const MAX_ERROR_BODY = 4096; // bytes of an upstream error body that are read
@@ -18,7 +18,12 @@ const ANTHROPIC_KEY_PATTERN = /sk-ant-[A-Za-z0-9_-]+/g;
 const LINE_BREAK_PATTERN = /\r\n|[\r\n\u2028\u2029]/g;
 const REDACTED = "[redacted]";
 
-const logToken = (value) => (typeof value === "string" && LOG_TOKEN_PATTERN.test(value) ? value : "-");
+/** True for a secret of this Worker or anything shaped like an Anthropic key: such a value is never a log token. */
+const isSecretLike = (value, env) =>
+  value === env.ANTHROPIC_API_KEY || value === env.ACCESS_CODE || /^sk-ant-/.test(value);
+
+const logToken = (value, env = {}) =>
+  typeof value === "string" && LOG_TOKEN_PATTERN.test(value) && !isSecretLike(value, env) ? value : "-";
 
 function decodeBytes(chunks, size) {
   const bytes = new Uint8Array(size);
@@ -96,9 +101,9 @@ export async function logUpstreamError(upstream, env, colo) {
   const error = parseErrorBody(await readErrorBody(upstream.body));
   const head = [
     `upstream status ${upstream.status}`,
-    logToken(error?.type),
-    `request-id=${logToken(upstream.headers.get("request-id"))}`,
-    `colo=${logToken(colo)}`,
+    logToken(error?.type, env),
+    `request-id=${logToken(upstream.headers.get("request-id"), env)}`,
+    `colo=${logToken(colo, env)}`,
   ].join(" ");
   console.error(error ? `${head}: ${logMessage(error.message, env)}` : `${head} (no JSON error body)`);
 }
