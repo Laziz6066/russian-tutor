@@ -16,6 +16,9 @@
 # is the production GitHub Pages origin. For local `wrangler dev`, .dev.vars sets
 # ALLOWED_ORIGINS=http://localhost:8080, which overrides [vars] locally (Cloudflare:
 # .dev.vars overrides the config's `vars` during local development).
+#
+# LOGS: [observability] below turns on Workers Logs, so the owner can read in the
+# dashboard (or live with `npx wrangler tail`) why a call to Anthropic failed.
 
 name = "russian-tutor"
 main = "src/index.js"
@@ -24,6 +27,11 @@ compatibility_date = "2026-12-01"
 [vars]
 ALLOWED_ORIGINS = "https://laziz6066.github.io"
 DAILY_LIMIT = "150"
+
+# Workers Logs: keeps the Worker's console lines so a refused Anthropic call can be read later.
+# Only status, error type, request id, colo and a redacted message are written; never learner text or secrets.
+[observability]
+enabled = true
 
 [[durable_objects.bindings]]
 name = "QUOTA"
