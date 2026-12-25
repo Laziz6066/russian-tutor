@@ -36,7 +36,9 @@ describe("meterStream: chunk boundaries", () => {
   test.each([1, 2, 3, 5, 7, 16, 61])("reads the same when lines end with \\r\\n, from pieces of %i bytes", async (size) => {
     const facts = await meter(cutBytes(CRLF, size));
     expect(content(facts)).toEqual(FULL_FACTS);
-    expect(facts.raw).toBe(CRLF);
+    // Reading ends at message_stop: a cut between the last \r and \n leaves that \n unread.
+    expect(CRLF.startsWith(facts.raw)).toBe(true);
+    expect(CRLF.length - facts.raw.length).toBeLessThanOrEqual(1);
   });
 
   test("a cut between \\r and \\n does not end an event early", async () => {
@@ -95,7 +97,7 @@ describe("meterStream: chunk boundaries", () => {
 // ---- time -------------------------------------------------------------------------
 
 describe("meterStream: timing marks", () => {
-  test("marks the first byte, the first thinking, the first text and the end", async () => {
+  test("marks the first byte, the first thinking, the first text and the end (message_stop)", async () => {
     const time = { now: 1000 };
     const stream = scriptedStream(time, [
       { at: 1100, text: MESSAGE_START },
@@ -111,7 +113,7 @@ describe("meterStream: timing marks", () => {
     expect(facts.firstByteMs).toBe(100);
     expect(facts.firstThinkingMs).toBe(400);
     expect(facts.firstTextMs).toBe(4100);
-    expect(facts.endMs).toBe(6100);
+    expect(facts.endMs).toBe(6000);
   });
 
   test("a reply without thinking has no thinking mark", async () => {
@@ -138,6 +140,26 @@ describe("meterStream: timing marks", () => {
     const facts = await meterStream(stream, { clock: () => time.now });
     expect(facts.firstByteMs).toBe(300);
     expect(facts.endMs).toBe(500);
+  });
+});
+
+// ---- a stream that stays open -----------------------------------------------------
+
+describe("meterStream: a stream that stays open after message_stop", () => {
+  test("stops reading at message_stop: not aborted, and the body is cancelled", async () => {
+    let cancelled = false;
+    const stream = new ReadableStream({
+      start(controller) {
+        controller.enqueue(encoder.encode(FULL));
+      },
+      cancel() {
+        cancelled = true;
+      },
+    });
+    const facts = await meterStream(stream, { clock: fixedClock, startedAt: 0 });
+    expect(content(facts)).toEqual(FULL_FACTS);
+    expect(facts.raw).toBe(FULL);
+    expect(cancelled).toBe(true);
   });
 });
 

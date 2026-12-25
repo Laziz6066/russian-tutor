@@ -4,16 +4,17 @@ import * as texts from "../scripts/measure/texts.js";
 import { DEPLOYED_VARIANT, VARIANTS } from "../scripts/measure/variants.js";
 
 const ORIGIN = "https://russian-tutor.example.workers.dev";
-const [AS_IS, NO_THINKING] = VARIANTS;
+const [AS_IS, , , NO_THINKING] = VARIANTS;
 const NAMES = VARIANTS.map((variant) => variant.name);
 
 describe("parseArgs: what to run", () => {
   test("no option: local mode, level 2, every variant in order", () => {
-    expect(parseArgs([])).toEqual({ kind: "run", options: { mode: "local", level: 2, variants: [AS_IS, NO_THINKING], origin: null } });
+    expect(parseArgs([])).toEqual({ kind: "run", options: { mode: "local", level: 2, variants: [...VARIANTS], origin: null } });
+    expect(VARIANTS.map((variant) => variant.name)).toEqual(["as-is", "effort-low", "effort-medium", "no-thinking"]);
   });
 
   test("--rehearsal runs local mode's variants without the network", () => {
-    expect(parseArgs(["--rehearsal"]).options).toMatchObject({ mode: "rehearsal", variants: [AS_IS, NO_THINKING], origin: null });
+    expect(parseArgs(["--rehearsal"]).options).toMatchObject({ mode: "rehearsal", variants: [...VARIANTS], origin: null });
     expect(parseArgs(["--rehearsal", "--variants", "no-thinking"]).options.variants).toEqual([NO_THINKING]);
   });
 

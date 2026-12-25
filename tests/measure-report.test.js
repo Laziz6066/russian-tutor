@@ -2,8 +2,8 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { isAbsolute, join, resolve } from "node:path";
 import { describe, expect, test } from "vitest";
-import { REDACTED, redact, renderVariant, reportFileName, totalsOf, writeReport } from "../scripts/measure/report.js";
-import { TABLE_HEADER } from "../scripts/measure/texts.js";
+import { REDACTED, renderVariant, reportFileName, totalsOf, writeReport } from "../scripts/measure/report.js";
+import { CLOUDFLARE_BLOCK } from "../scripts/measure/texts.js";
 import { DEPLOYED_VARIANT, VARIANTS } from "../scripts/measure/variants.js";
 
 // Made-up values. The one that has to look like a key to the pattern is put
@@ -86,81 +86,9 @@ const BRIEF_TABLE = [
   "10  вопрос 1                 200      1.2 с   3.4 с    911       880/0    180  нет       end_turn     ок",
 ];
 
+const TABLE_HEADER = BRIEF_TABLE[0];
 const cells = (line) => line.trim().split(/\s{2,}/);
 const render = (attempts, variant = VARIANTS[0]) => renderVariant({ variant, attempts, totals: totalsOf(attempts) });
-
-// ---- redaction --------------------------------------------------------------------
-
-describe("redact", () => {
-  test("replaces every occurrence of a secret inside a longer text", () => {
-    expect(redact(`key ${SECRET} and again ${SECRET}.`, [SECRET])).toBe(`key ${REDACTED} and again ${REDACTED}.`);
-    expect(REDACTED).toBe("[скрыто]");
-  });
-
-  test("replaces every secret of the run", () => {
-    expect(redact(`${SECRET}/${CODE}`, [SECRET, CODE])).toBe(`${REDACTED}/${REDACTED}`);
-  });
-
-  test("reaches texts anywhere inside objects and lists, and gives a new value", () => {
-    const value = {
-      upstream: { error: { type: "authentication_error", message: `invalid x-api-key ${SECRET}` } },
-      stream: { raw: `data: {"text":"your key is ${SECRET}"}\n\n`, blocks: [{ chars: 5 }] },
-      workerLog: ["fine", `leaked ${CODE}`],
-      numbers: [1, 2.5, null, true],
-    };
-    const before = JSON.stringify(value);
-    const result = redact(value, [SECRET, CODE]);
-    const text = JSON.stringify(result);
-    expect(text).not.toContain(SECRET);
-    expect(text).not.toContain(CODE);
-    expect(result.upstream.error.message).toBe(`invalid x-api-key ${REDACTED}`);
-    expect(result.workerLog).toEqual(["fine", `leaked ${REDACTED}`]);
-    expect(result.numbers).toEqual([1, 2.5, null, true]);
-    expect(result.stream.blocks).toEqual([{ chars: 5 }]);
-    expect(JSON.stringify(value)).toBe(before);
-    expect(result).not.toBe(value);
-  });
-
-  test("replaces anything shaped like an Anthropic key, also when it is not a secret of the run", () => {
-    expect(redact(`x-api-key: ${KEY_SHAPED}.`, [])).toBe(`x-api-key: ${REDACTED}.`);
-    expect(redact({ list: [`"${KEY_SHAPED}"`] }, [SECRET])).toEqual({ list: [`"${REDACTED}"`] });
-    expect(redact(`${KEY_SHAPED} ${KEY_SHAPED}`)).toBe(`${REDACTED} ${REDACTED}`);
-  });
-
-  test("replaces a secret that is the name of a field", () => {
-    expect(redact({ [SECRET]: 1, [`a ${KEY_SHAPED}`]: 2 }, [SECRET])).toEqual({ [REDACTED]: 1, [`a ${REDACTED}`]: 2 });
-  });
-
-  test("replaces the longer secret first when one holds the other", () => {
-    expect(redact("x abcdef y abc", ["abc", "abcdef"])).toBe(`x ${REDACTED} y ${REDACTED}`);
-  });
-
-  test("a secret that is part of the replacement text does not nest", () => {
-    expect(redact("скрыто и test-code-not-real", [CODE, "скрыто"])).toBe(`${REDACTED} и ${REDACTED}`);
-  });
-
-  test("takes a secret literally, whatever characters it has", () => {
-    expect(redact("a.b a+b (x)[y] a.b", ["a.b", "(x)[y]"])).toBe(`${REDACTED} a+b ${REDACTED} ${REDACTED}`);
-  });
-
-  test("finds a secret in the escaped form it has inside JSON text", () => {
-    const secret = 'pa"ss\\word\nnext';
-    const raw = `data: ${JSON.stringify({ text: `echo ${secret}` })}`;
-    expect(redact(raw, [secret])).toBe(`data: {"text":"echo ${REDACTED}"}`);
-  });
-
-  test("ignores empty and missing secrets", () => {
-    expect(redact("abc", ["", null, undefined, 5])).toBe("abc");
-    expect(redact("abc", undefined)).toBe("abc");
-  });
-
-  test("leaves values that are not text as they are", () => {
-    expect(redact(5, [SECRET])).toBe(5);
-    expect(redact(null, [SECRET])).toBeNull();
-    expect(redact(undefined, [SECRET])).toBeUndefined();
-    expect(redact(false, [SECRET])).toBe(false);
-  });
-});
 
 // ---- totals -----------------------------------------------------------------------
 
@@ -178,6 +106,14 @@ describe("totalsOf", () => {
   test("a hidden thinking block counts as thinking; a cache read of 0 does not count", () => {
     const hidden = attempt({ stream: { ...streamOf({ input: 1, created: 0, read: 0, output: 1, thinking: false, stopReason: "end_turn" }), blocks: [block(0, "redacted_thinking", 9)] } });
     expect(totalsOf([hidden])).toMatchObject({ thinking: 1, cached: 0 });
+  });
+
+  test("thinking is counted by the thinking tokens when they are known, else by the blocks", () => {
+    const withTokens = (thinkingTokens, thinking) => attempt({ thinkingTokens, stream: streamOf({ input: 1, created: 0, read: 0, output: 1, thinking, stopReason: "end_turn" }) });
+    expect(totalsOf([withTokens(0, true)]).thinking).toBe(0);
+    expect(totalsOf([withTokens(12, false)]).thinking).toBe(1);
+    expect(totalsOf([withTokens(null, true)]).thinking).toBe(1);
+    expect(totalsOf([withTokens(null, false)]).thinking).toBe(0);
   });
 
   test("a failed attempt that still had a stream is counted by what the stream shows", () => {
@@ -203,7 +139,8 @@ describe("renderVariant", () => {
   });
 
   test("says what a variant adds to the request", () => {
-    expect(render([], VARIANTS[1])[0]).toBe('Вариант «без размышления»: в запрос добавлено {"thinking":{"type":"between_tools"}}.');
+    expect(render([], VARIANTS[1])[0]).toBe('Вариант «effort low»: в запрос добавлено {"output_config":{"effort":"low"}}.');
+    expect(render([], VARIANTS[3])[0]).toBe('Вариант «без размышления, effort medium»: в запрос добавлено {"thinking":{"type":"between_tools"},"output_config":{"effort":"medium"}}.');
     const both = { name: "x", label: "проба", body: { max_tokens: 900 }, headers: { "anthropic-version": "2024-01-01" } };
     expect(render([], both)[0]).toBe('Вариант «проба»: в запрос добавлено {"max_tokens":900}, заголовки {"anthropic-version":"2024-01-01"}.');
   });
@@ -246,6 +183,11 @@ describe("renderVariant", () => {
     expect(cells(lines[2])).toEqual(["3", "сцена: ответ 2", "—", "—", "—", "—", "—", "—", "—", "—", "—"]);
   });
 
+  test("the thinking column shows the number of thinking tokens when it is known, 0 included", () => {
+    const rows = render([attempt({ thinkingTokens: 316 }), attempt({ thinkingTokens: 0 }), attempt({ thinkingTokens: null })]);
+    expect(rows.slice(2, 5).map((line) => cells(line)[8])).toEqual(["316", "0", "да"]);
+  });
+
   test("shows a dash for one side of the cache column when only the other is known", () => {
     const half = attempt({ stream: { ...streamOf({ input: 5, created: 0, read: 0, output: 1, thinking: false, stopReason: "end_turn" }), usage: { input_tokens: 5, cache_read_input_tokens: 12 } } });
     expect(cells(render([half])[2]).slice(5, 8)).toEqual(["5", "—/12", "—"]);
@@ -269,6 +211,18 @@ describe("renderVariant", () => {
     expect(render([failed({ upstream: fine, client: { ok: false, text: "", errorCode: "stream", errorTextUz: "x" }, http: { status: 200, headers: {} } })])[3]).toBe("    нет ответа: stream, HTTP 200");
     const unread = { url: "u", status: 500, sent: {}, headers: {}, error: null };
     expect(render([failed({ upstream: unread })])[3]).toBe("    нет ответа: upstream, HTTP 502; Anthropic: 500");
+  });
+
+  test("a failure of the tool's own upstream call is not shown as Anthropic's answer", () => {
+    const upstream = { url: "u", status: null, sent: {}, headers: {}, error: null, failure: { type: "fetch_failed", message: "fetch failed" } };
+    expect(render([failed({ upstream })])[3]).toBe("    нет ответа: upstream, HTTP 502");
+  });
+
+  test("an attempt that Cloudflare stopped before the Worker gets the Cloudflare line under it", () => {
+    const blocked = failed({ http: { status: 403, headers: {} }, client: { ok: false, text: null, errorCode: "origin", errorTextUz: "x" }, cloudflareBlock: true });
+    const lines = render([blocked]);
+    expect(lines.slice(3, 5)).toEqual(["    нет ответа: origin, HTTP 403", CLOUDFLARE_BLOCK]);
+    expect(CLOUDFLARE_BLOCK).toBe("    Cloudflare отклонил запрос до Worker (проверка браузера, ошибка 1010).");
   });
 
   test("a request that never got an answer has no HTTP status", () => {

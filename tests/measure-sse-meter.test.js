@@ -45,6 +45,22 @@ describe("meterStream: the content of a stream", () => {
     });
   });
 
+  test("merges nested usage objects one level deep, so the thinking tokens of the final message_delta are kept", async () => {
+    const facts = await meter([
+      sse("message_start", { type: "message_start", message: { usage: { input_tokens: 5, output_tokens: 1, output_tokens_details: { other: 5, thinking_tokens: 1 } } } }),
+      messageDelta("end_turn", { output_tokens: 412, output_tokens_details: { thinking_tokens: 300 } }),
+    ]);
+    expect(facts.usage).toEqual({ input_tokens: 5, output_tokens: 412, output_tokens_details: { other: 5, thinking_tokens: 300 } });
+  });
+
+  test("a nested usage value that is not an object replaces the earlier one", async () => {
+    const facts = await meter([
+      sse("message_start", { type: "message_start", message: { usage: { output_tokens_details: { thinking_tokens: 1 }, cache_creation: 3 } } }),
+      messageDelta("end_turn", { output_tokens_details: null, cache_creation: { ephemeral_5m_input_tokens: 7 } }),
+    ]);
+    expect(facts.usage).toEqual({ output_tokens_details: null, cache_creation: { ephemeral_5m_input_tokens: 7 } });
+  });
+
   test("reads the stop reason, the model and the message id", async () => {
     const facts = await meter([FULL]);
     expect(facts.stopReason).toBe("end_turn");

@@ -91,13 +91,37 @@ function splitFacts(facts, totalMs) {
   return { timing: { firstByteMs, firstThinkingMs, firstTextMs, totalMs }, stream };
 }
 
-function checkFormat(kind, client) {
-  if (!client.ok) return null;
+const STREAM_CODE = "stream";
+
+/** The stream ended with its message_stop, without an error and without a character of text. */
+const endedWithoutText = (stream) =>
+  Boolean(stream) &&
+  !stream.aborted &&
+  (stream.events.message_stop ?? 0) > 0 &&
+  stream.errors.length === 0 &&
+  !stream.blocks.some((block) => block.type === "text" && block.chars > 0);
+
+/**
+ * The format of the reply. The app's client refuses a reply without text as a
+ * stream error; when the stream really ended without text, that is an empty reply.
+ */
+function checkFormat(kind, client, stream) {
+  if (!client.ok) return client.errorCode === STREAM_CODE && endedWithoutText(stream) ? { ok: false, problems: ["empty"] } : null;
   const problems = formatProblems({ kind, text: client.text });
   return { ok: problems.length === 0, problems };
 }
 
-/** The record of one attempt, in the order of the brief. */
+/** `output_tokens_details.thinking_tokens` of the stream's usage when it is a number, else null. */
+function thinkingTokensOf(stream) {
+  const tokens = stream?.usage?.output_tokens_details?.thinking_tokens;
+  return typeof tokens === "number" ? tokens : null;
+}
+
+/**
+ * The record of one attempt, in the order of the brief, with the addendum's
+ * `thinkingTokens` after `stream`, and `cloudflareBlock: true` at the end when
+ * Cloudflare answered in the Worker's place.
+ */
 function recordOf({ turn, attempt, messages, knownWords, http, legFacts, split, client }) {
   return {
     index: turn.index,
@@ -108,10 +132,12 @@ function recordOf({ turn, attempt, messages, knownWords, http, legFacts, split, 
     upstream: legFacts.upstream,
     timing: split.timing,
     stream: split.stream,
+    thinkingTokens: thinkingTokensOf(split.stream),
     client,
     parsed: client.ok && turn.mode === "scene" ? parseTutorReply(client.text) : null,
-    format: checkFormat(turn.kind, client),
+    format: checkFormat(turn.kind, client, split.stream),
     workerLog: legFacts.workerLog,
+    ...(legFacts.cloudflareBlock === true ? { cloudflareBlock: true } : {}),
   };
 }
 

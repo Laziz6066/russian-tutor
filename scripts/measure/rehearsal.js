@@ -5,13 +5,19 @@
 //
 //   createRehearsalFetch({ chunkDelay }) -> (url, init) => Promise<Response>
 //
-// It never reads the request headers, so whatever was typed at the prompt is
-// never part of its answer. Its numbers are made up, and the console and the
-// report say so.
+// It never reads the request headers. The word typed at the rehearsal's prompt
+// is not given to it at all: the in-process Worker gets REHEARSAL_KEY. Its
+// numbers are made up, and the console and the report say so. A request that
+// turns thinking off (a variant's patch) gets no thinking block, so a
+// rehearsal shows that the patch reached the upstream.
 
-const MESSAGES_URL = "https://api.anthropic.com/v1/messages";
+import { ANTHROPIC_MESSAGES_URL } from "./local-target.js";
+
+/** The made-up key of the in-process Worker in a rehearsal. */
+export const REHEARSAL_KEY = "rehearsal-key-not-real";
 const DEFAULT_MODEL = "claude-sonnet-5-5";
 const SUMMARY_SYSTEM_BLOCKS = 2;
+const THINKING_OFF = "between_tools";
 
 /** Made-up sizes: the cached system prompt, the rest of the input, the thinking. */
 const CACHED_TOKENS = 1400;
@@ -39,9 +45,20 @@ function readBody(init) {
   }
 }
 
+/** The thinking block of an answer: its start, its text, its signature, its stop. */
+const thinkingEvents = () => [
+  sse("content_block_start", { index: 0, content_block: { type: "thinking", thinking: "", signature: "" } }),
+  sse("content_block_delta", { index: 0, delta: { type: "thinking_delta", thinking: THOUGHT } }),
+  sse("content_block_delta", { index: 0, delta: { type: "signature_delta", signature: SIGNATURE } }),
+  sse("content_block_stop", { index: 0 }),
+];
+
 /** The events of one answer, each a separate chunk. */
-function answerEvents({ number, model, text, input, cached }) {
+function answerEvents({ number, model, text, input, cached, thinking }) {
   const lines = text.split(/(?<=\n)/);
+  const textIndex = thinking ? 1 : 0;
+  const thinkingTokens = thinking ? Math.ceil(THOUGHT.length / CHARS_PER_TOKEN) : 0;
+  const outputTokens = thinkingTokens + Math.ceil(text.length / CHARS_PER_TOKEN);
   return [
     sse("message_start", {
       message: {
@@ -49,14 +66,14 @@ function answerEvents({ number, model, text, input, cached }) {
         usage: { input_tokens: input, cache_creation_input_tokens: cached ? 0 : CACHED_TOKENS, cache_read_input_tokens: cached ? CACHED_TOKENS : 0, output_tokens: 1 },
       },
     }),
-    sse("content_block_start", { index: 0, content_block: { type: "thinking", thinking: "", signature: "" } }),
-    sse("content_block_delta", { index: 0, delta: { type: "thinking_delta", thinking: THOUGHT } }),
-    sse("content_block_delta", { index: 0, delta: { type: "signature_delta", signature: SIGNATURE } }),
-    sse("content_block_stop", { index: 0 }),
-    sse("content_block_start", { index: 1, content_block: { type: "text", text: "" } }),
-    ...lines.map((line) => sse("content_block_delta", { index: 1, delta: { type: "text_delta", text: line } })),
-    sse("content_block_stop", { index: 1 }),
-    sse("message_delta", { delta: { stop_reason: "end_turn", stop_sequence: null }, usage: { output_tokens: Math.ceil((THOUGHT.length + text.length) / CHARS_PER_TOKEN) } }),
+    ...(thinking ? thinkingEvents() : []),
+    sse("content_block_start", { index: textIndex, content_block: { type: "text", text: "" } }),
+    ...lines.map((line) => sse("content_block_delta", { index: textIndex, delta: { type: "text_delta", text: line } })),
+    sse("content_block_stop", { index: textIndex }),
+    sse("message_delta", {
+      delta: { stop_reason: "end_turn", stop_sequence: null },
+      usage: { output_tokens: outputTokens, output_tokens_details: { thinking_tokens: thinkingTokens } },
+    }),
     sse("message_stop", {}),
   ];
 }
@@ -81,7 +98,7 @@ function eventStream(events, { signal, chunkDelay }) {
 /**
  * The rehearsal's fetch. The first call "writes the cache", every later one
  * "reads" it; the last scene turn (the Worker sends two system blocks then)
- * gets the SUMMARY block.
+ * gets the SUMMARY block; a body with thinking {type: "between_tools"} gets no thinking block.
  * @param {{chunkDelay?: () => unknown}} [options] `chunkDelay`: awaited before each chunk (default none; tests hold the stream open)
  * @returns {(url: string, init?: RequestInit) => Promise<Response>}
  * @throws {TypeError} (as a rejection) for an address other than the Messages API
@@ -90,7 +107,7 @@ function eventStream(events, { signal, chunkDelay }) {
 export function createRehearsalFetch({ chunkDelay = () => undefined } = {}) {
   let calls = 0;
   return async (url, init) => {
-    if (String(url) !== MESSAGES_URL) throw new TypeError("the rehearsal answers only the Messages API address");
+    if (String(url) !== ANTHROPIC_MESSAGES_URL) throw new TypeError("the rehearsal answers only the Messages API address");
     if (init?.signal?.aborted) throw abortError();
     calls += 1;
     const body = readBody(init);
@@ -102,6 +119,7 @@ export function createRehearsalFetch({ chunkDelay = () => undefined } = {}) {
       text: summary ? `${REHEARSAL_REPLY}\n${REHEARSAL_SUMMARY}` : REHEARSAL_REPLY,
       input: BASE_INPUT_TOKENS + TOKENS_PER_MESSAGE * messages,
       cached: calls > 1,
+      thinking: body.thinking?.type !== THINKING_OFF,
     });
     const headers = { "content-type": "text/event-stream", "request-id": `req_rehearsal_${calls}` };
     return new Response(eventStream(events, { signal: init?.signal, chunkDelay }), { status: 200, headers });

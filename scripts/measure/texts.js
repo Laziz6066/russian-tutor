@@ -21,6 +21,9 @@ export const bannerWorker = (origin) => `Замер Ustoz. Режим: разв�
  */
 export const requestsNotice = (n, max) => `Запросов к модели: ${n}. При сбоях возможны повторы, не больше ${max}.`;
 
+/** @param {string} limit DAILY_LIMIT of worker/wrangler.toml */
+export const quotaNotice = (limit) => `Каждый запрос через Worker расходует одно из ${limit} сообщений ученицы на сегодня (день по Ташкенту).`;
+
 export const PROMPT_API_KEY = "Ключ Anthropic (ввод скрыт; вставьте ключ и нажмите Enter): ";
 export const PROMPT_ACCESS_CODE = "Код доступа ученицы (ввод скрыт; вставьте код и нажмите Enter): ";
 export const PROMPT_REHEARSAL = "Проверка скрытого ввода: наберите любое слово и нажмите Enter (на экране оно не появится): ";
@@ -29,6 +32,10 @@ export const PROMPT_REHEARSAL = "Проверка скрытого ввода: �
 export const secretAccepted = (n) => `Принято, длина: ${n}. Значение нигде не печатается и не сохраняется.`;
 
 export const SECRET_EMPTY = "Пустое значение. Замер остановлен.";
+/** @param {number} min the least length of a secret that redaction can hide without giving it away */
+export const secretTooShort = (min) => `Значение короче ${min} символов: такое нельзя надёжно скрыть в выводе и в отчёте. Замер остановлен.`;
+export const KEY_BAD_CHARACTERS =
+  "В ключе есть пробел или знак не из латиницы, а ключ Anthropic состоит из латинских букв, цифр, «-» и «_». Замер остановлен.";
 export const NOT_A_TERMINAL = "Скрытый ввод работает только в окне терминала. Запустите команду в PowerShell, без перенаправления ввода.";
 export const PASTE_HINT = "Ctrl+V здесь не сработал. Вставьте правой кнопкой мыши или сочетанием Ctrl+Shift+V.";
 export const CANCELLED = "Отменено.";
@@ -37,6 +44,8 @@ export const CANCELLED = "Отменено.";
 
 export const PROBES_HEADER = "Проверки без расхода лимита:";
 export const NOT_A_WORKER = "Адрес не отвечает как Worker репетитора. Замер остановлен.";
+/** Under a probe line or a table row whose answer came from Cloudflare, not from the Worker (the brief's addendum). */
+export const CLOUDFLARE_BLOCK = "    Cloudflare отклонил запрос до Worker (проверка браузера, ошибка 1010).";
 
 /** The names of the four probes (as the report stores them) and how the console calls them. */
 export const PROBE_LABELS = Object.freeze({
@@ -77,9 +86,6 @@ export function variantHead({ name, label, body, headers }) {
 
 /** The column titles of the table, in order. */
 export const TABLE_TITLES = Object.freeze(["№", "ход", "HTTP", "до текста", "всего", "вход", "кэш зап/чт", "выход", "размышл.", "конец", "формат"]);
-
-/** The header line of the table when no cell is wider than its column. */
-export const TABLE_HEADER = " №  ход                     HTTP  до текста   всего   вход  кэш зап/чт  выход  размышл.  конец        формат";
 
 export const YES = "да";
 export const NO = "нет";
@@ -146,6 +152,15 @@ export function noReplyLine({ code, status, upstream = null }) {
   return `${line}; Anthropic: ${upstream.status ?? UNKNOWN}${details}`;
 }
 
+/**
+ * The line printed as soon as an attempt is done, while its variant still runs.
+ * @param {{kind: TurnKind, index: number, attempt: number, ok: boolean, code?: string|null, totalMs: number|null}} attempt
+ */
+export function progressLine({ kind, index, attempt, ok, code = null, totalMs }) {
+  const outcome = ok ? "ответ" : `нет ответа (${code ?? UNKNOWN})`;
+  return `  ${turnName({ kind, index, attempt })}: ${outcome} за ${seconds(totalMs)}`;
+}
+
 /** @param {Totals} totals */
 export const totalsLine = ({ requests, failed, cut, thinking, cached }) =>
   `Итого: запросов ${requests}, без ответа ${failed}, обрезано лимитом ${cut}, с размышлением ${thinking}, чтение из кэша в ${cached} из ${requests}.`;
@@ -171,18 +186,21 @@ export const emptyVariantName = (known) => `Пустое имя варианта
 
 /**
  * What --help prints, and what follows a usage error.
- * @param {string[]} variantNames the variants of local mode, in their order
+ * @param {readonly {name: string, label: string}[]} variants the variants of local mode, in their order
  */
-export const usageText = (variantNames) =>
+export const usageText = (variants) =>
   [
     "Использование:",
-    "  node scripts/measure-tutor.js                      локальный режим, варианты по очереди",
-    "  node scripts/measure-tutor.js --worker <адрес>     развёрнутый Worker (https://<имя>.<поддомен>.workers.dev)",
+    "  node scripts/measure-tutor.js                      локальный режим: Worker работает здесь, запросы идут в Anthropic с вашим ключом (платно)",
+    "  node scripts/measure-tutor.js --worker <адрес>     развёрнутый Worker (https://<имя>.<поддомен>.workers.dev); каждый запрос расходует сообщение ученицы на сегодня",
     "  node scripts/measure-tutor.js --rehearsal          репетиция: без сети и без настоящего секрета, отвечает заготовка",
     "Параметры:",
     "  --level N        уровень сцены, 2..10 (по умолчанию 2)",
-    `  --variants a,b   только локальный режим: какие варианты запустить (по умолчанию все по порядку: ${variantNames.join(", ")})`,
+    "  --variants a,b   только локальный режим: какие варианты запустить (по умолчанию все по порядку)",
     "  --help           эта справка",
+    "Варианты локального режима:",
+    ...variants.map(({ name, label }) => `  ${name.padEnd(13)}  ${label}`),
+    "Число запросов печатается до ввода секрета. Отчёт пишется в docs/measurements/ в папке репозитория.",
   ].join("\n");
 
 /** @param {string} option */

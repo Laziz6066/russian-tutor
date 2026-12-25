@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import worker from "../worker/src/index.js";
 import { ANTHROPIC_MESSAGES_URL, LOCAL_ORIGIN, createLocalTarget, localEnv, memoryQuota } from "../scripts/measure/local-target.js";
 import { VARIANTS } from "../scripts/measure/variants.js";
@@ -8,7 +8,7 @@ import { FULL, REPLY, streamOf } from "./measure-sse-fixtures.js";
 
 const API_KEY = "test-key-not-real";
 const CODE = "test-code-not-real";
-const [AS_IS, NO_THINKING] = VARIANTS;
+const [AS_IS, , , NO_THINKING] = VARIANTS;
 const CHAT = Object.freeze({ mode: "scene", levelId: 2, knownWords: ["привет", "спасибо"], messages: [{ role: "user", content: "START" }] });
 
 const sseAnswer = () => new Response(streamOf([FULL]), { status: 200, headers: { "content-type": "text/event-stream", "request-id": "req_test_1" } });
@@ -23,7 +23,12 @@ function recordingFetch(answer = sseAnswer) {
   return { fn, calls };
 }
 
-const target = (realFetch, extra = {}) => createLocalTarget({ worker, realFetch, apiKey: API_KEY, accessCode: CODE, ...extra });
+const target = (realFetch, extra = {}) => createLocalTarget({ worker, realFetch, apiKey: API_KEY, accessCode: CODE, dailyLimit: "150", ...extra });
+
+/** Stands in for the global fetch in every test: a replacement that failed would throw here instead of reaching the network. */
+const NETWORK_GUARD = () => {
+  throw new Error("network in a test");
+};
 
 /** One chat through the app's client, the way run.js sends it. */
 async function chatThrough(local, variant, { signal, code = local.code } = {}) {
@@ -34,6 +39,10 @@ async function chatThrough(local, variant, { signal, code = local.code } = {}) {
   );
   return { outcome, facts: await leg.end() };
 }
+
+beforeEach(() => {
+  vi.stubGlobal("fetch", NETWORK_GUARD);
+});
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -51,7 +60,7 @@ describe("local target: the request the Worker sends", () => {
       body: JSON.stringify({ code: CODE, ...CHAT }),
     });
     expect((await worker.fetch(request, env, {})).status).toBe(200);
-    vi.unstubAllGlobals();
+    vi.stubGlobal("fetch", NETWORK_GUARD);
 
     const measured = recordingFetch();
     const { outcome } = await chatThrough(target(measured.fn), AS_IS);
@@ -61,6 +70,7 @@ describe("local target: the request the Worker sends", () => {
     expect(measured.calls[0].init.body).toBe(direct.calls[0].init.body);
     expect(measured.calls[0].init.headers).toEqual(direct.calls[0].init.headers);
     expect(Object.keys(measured.calls[0].init.headers).sort()).toEqual(["anthropic-version", "content-type", "x-api-key"]);
+    expect(measured.calls[0].init.redirect).toBe("manual");
   });
 
   test("a variant's body patch is merged into the top level of the body, and the rest stays", async () => {
@@ -69,13 +79,13 @@ describe("local target: the request the Worker sends", () => {
     const patched = recordingFetch();
     const { facts } = await chatThrough(target(patched.fn), NO_THINKING);
     const before = JSON.parse(plain.calls[0].init.body);
-    expect(JSON.parse(patched.calls[0].init.body)).toEqual({ ...before, thinking: { type: "between_tools" } });
+    expect(JSON.parse(patched.calls[0].init.body)).toEqual({ ...before, thinking: { type: "between_tools" }, output_config: { effort: "medium" } });
     expect(facts.upstream.sent).toEqual({
       model: "claude-sonnet-5-5",
       max_tokens: 600,
       anthropicVersion: "2023-06-01",
-      bodyKeys: [...Object.keys(before), "thinking"],
-      patched: ["thinking"],
+      bodyKeys: [...Object.keys(before), "thinking", "output_config"],
+      patched: ["thinking", "output_config"],
     });
   });
 
@@ -113,7 +123,7 @@ describe("local target: the replaced fetch", () => {
       const answer = await leg.fetchFn(`${local.url}/chat`, { method: "POST", body: "{}" });
       expect(answer.status).toBe(502);
       expect(real.fn).not.toHaveBeenCalled();
-      expect((await leg.end()).upstream).toMatchObject({ url: address, status: null, error: { type: "refused" } });
+      expect((await leg.end()).upstream).toMatchObject({ url: address, status: null, error: null, failure: { type: "refused" } });
     },
   );
 
@@ -129,6 +139,61 @@ describe("local target: the replaced fetch", () => {
     await expect(leg.fetchFn("https://x.invalid/chat", { method: "POST", body: "{}" })).rejects.toThrow("worker broke");
     expect(globalThis.fetch).toBe(savedFetch);
     expect(console.error).toBe(savedError);
+  });
+
+  test("a redirect is not followed: the real fetch is asked not to, and a 3xx is an upstream answer like any other", async () => {
+    const moved = recordingFetch(() => new Response(null, { status: 307, headers: { location: "https://elsewhere.invalid/v1/messages" } }));
+    const { outcome, facts } = await chatThrough(target(moved.fn), AS_IS);
+    expect(moved.calls).toHaveLength(1);
+    expect(moved.calls[0].init.redirect).toBe("manual");
+    expect(outcome.error.code).toBe("upstream");
+    expect(facts.upstream).toMatchObject({ status: 307, failure: null });
+  });
+
+  test("an attempt that ends while the Worker is still waiting puts the globals back, and its fetch then refuses", async () => {
+    const savedFetch = globalThis.fetch;
+    const savedError = console.error;
+    let lateFetch = null;
+    const waiting = { fetch: () => ((lateFetch = globalThis.fetch), new Promise(() => {})) };
+    const real = recordingFetch();
+    const local = target(real.fn, { worker: waiting });
+    const first = local.begin(AS_IS);
+    void first.fetchFn("https://x.invalid/chat", { method: "POST", body: "{}" });
+    expect(globalThis.fetch).not.toBe(savedFetch);
+    await first.end();
+    expect(globalThis.fetch).toBe(savedFetch);
+    expect(console.error).toBe(savedError);
+    await expect(lateFetch(ANTHROPIC_MESSAGES_URL, { method: "POST", body: "{}" })).rejects.toThrow(TypeError);
+    expect(real.fn).not.toHaveBeenCalled();
+
+    const second = local.begin(AS_IS);
+    void second.fetchFn("https://x.invalid/chat", { method: "POST", body: "{}" });
+    await second.end();
+    expect(globalThis.fetch).toBe(savedFetch);
+    expect(console.error).toBe(savedError);
+  });
+
+  test("a late end of an earlier call does not undo the replacement of a later one", async () => {
+    const savedFetch = globalThis.fetch;
+    let release = null;
+    const slow = { fetch: () => new Promise((resolve) => (release = () => resolve(new Response("late")))) };
+    const first = target(recordingFetch().fn, { worker: slow }).begin(AS_IS);
+    const firstCall = first.fetchFn("https://x.invalid/chat", { method: "POST", body: "{}" });
+    await first.end();
+    let seenDuringSecond = null;
+    const second = target(recordingFetch().fn, {
+      worker: {
+        fetch: async () => {
+          release();
+          await firstCall;
+          seenDuringSecond = globalThis.fetch;
+          return new Response("ok");
+        },
+      },
+    }).begin(AS_IS);
+    await second.fetchFn("https://x.invalid/chat", { method: "POST", body: "{}" });
+    expect(seenDuringSecond).not.toBe(savedFetch);
+    expect(globalThis.fetch).toBe(savedFetch);
   });
 
   test("the abort signal of the client reaches the upstream call", async () => {
@@ -169,8 +234,17 @@ describe("local target: what is recorded", () => {
       throw new TypeError("fetch failed");
     };
     const { facts } = await chatThrough(target(failing), AS_IS);
-    expect(facts.upstream).toMatchObject({ status: null, error: { type: "fetch_failed", message: "fetch failed" } });
+    expect(facts.upstream).toMatchObject({ status: null, error: null, failure: { type: "fetch_failed", message: "fetch failed" } });
     expect(facts.workerLog).toEqual(["upstream fetch failed"]);
+  });
+
+  test("a key with a letter that no header can carry does not break the record of the request", async () => {
+    const real = recordingFetch(() => {
+      throw new TypeError("invalid header value");
+    });
+    const { facts } = await chatThrough(target(real.fn, { apiKey: "ключ-not-real" }), AS_IS);
+    expect(facts.upstream.sent).toMatchObject({ model: "claude-sonnet-5-5", anthropicVersion: "2023-06-01" });
+    expect(facts.upstream.failure).toMatchObject({ type: "fetch_failed" });
   });
 
   test("the Worker's console.error lines are collected and not printed", async () => {
@@ -190,10 +264,10 @@ describe("local target: what is recorded", () => {
 });
 
 describe("local target: the env of the in-process Worker", () => {
-  test("holds the key, the run's code, the measurement origin and the real counter, nothing else", () => {
-    const env = localEnv({ apiKey: API_KEY, accessCode: CODE });
+  test("holds the key, the run's code, the measurement origin, the daily limit given and the real counter, nothing else", () => {
+    const env = localEnv({ apiKey: API_KEY, accessCode: CODE, dailyLimit: "77" });
     expect(Object.keys(env).sort()).toEqual(["ACCESS_CODE", "ALLOWED_ORIGINS", "ANTHROPIC_API_KEY", "DAILY_LIMIT", "QUOTA"]);
-    expect(env).toMatchObject({ ANTHROPIC_API_KEY: API_KEY, ACCESS_CODE: CODE, ALLOWED_ORIGINS: "https://measure.invalid" });
+    expect(env).toMatchObject({ ANTHROPIC_API_KEY: API_KEY, ACCESS_CODE: CODE, ALLOWED_ORIGINS: "https://measure.invalid", DAILY_LIMIT: "77" });
   });
 
   test("the daily counter is the real QuotaCounter over memory", async () => {

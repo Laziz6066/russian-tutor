@@ -9,13 +9,15 @@
 
 import * as nodeFs from "node:fs";
 import { basename, resolve } from "node:path";
-import { TABLE_TITLES, UNKNOWN, YES, NO, formatCell, noReplyLine, seconds, totalsLine, turnName, variantHead } from "./texts.js";
+import { THINKING_BLOCKS } from "./sse-meter.js";
+import { CLOUDFLARE_BLOCK, TABLE_TITLES, UNKNOWN, YES, NO, formatCell, noReplyLine, seconds, totalsLine, turnName, variantHead } from "./texts.js";
 
 /**
  * @typedef {{requests: number, failed: number, cut: number, thinking: number, cached: number}} Totals
  * @typedef {object} Attempt one attempt as the brief records it; read here:
  *   `index`, `kind`, `attempt`, `http.status`, `upstream.status`, `upstream.error`, `timing.firstTextMs`,
- *   `timing.totalMs`, `stream.blocks`, `stream.stopReason`, `stream.usage`, `client.ok`, `client.errorCode`, `format`
+ *   `timing.totalMs`, `stream.blocks`, `stream.stopReason`, `stream.usage`, `thinkingTokens`, `client.ok`,
+ *   `client.errorCode`, `format`, `cloudflareBlock`
  */
 
 // ---- redaction --------------------------------------------------------------------
@@ -37,8 +39,40 @@ function secretPattern(secrets) {
   return new RegExp([...forms.map(escapeRegExp), KEY_SHAPE].join("|"), "g");
 }
 
+const DATA_LINE = /^data:[ ]?(.*)$/gm;
+const DELTA_FIELDS = ["text", "thinking", "partial_json"];
+
+/** The texts the deltas of an SSE text carry, one piece per delta; empty for any other text. */
+function deltaPieces(text) {
+  if (!text.includes("data:")) return [];
+  const pieces = [];
+  for (const [, data] of text.matchAll(DATA_LINE)) {
+    let delta = null;
+    try {
+      delta = JSON.parse(data)?.delta;
+    } catch {
+      continue;
+    }
+    for (const field of DELTA_FIELDS) if (typeof delta?.[field] === "string") pieces.push(delta[field]);
+  }
+  return pieces;
+}
+
+/** Does a secret (or a key shape) run across two deltas, where no in-place replacement can reach it? */
+function crossesDeltas(text, pattern) {
+  const pieces = deltaPieces(text);
+  if (pieces.length < 2) return false;
+  const ends = [];
+  pieces.reduce((end, piece) => (ends.push(end + piece.length), end + piece.length), 0);
+  const pieceAt = (offset) => ends.findIndex((end) => offset < end);
+  for (const match of pieces.join("").matchAll(pattern)) {
+    if (match[0] !== "" && pieceAt(match.index) !== pieceAt(match.index + match[0].length - 1)) return true;
+  }
+  return false;
+}
+
 function redactWith(value, pattern) {
-  if (typeof value === "string") return value.replace(pattern, REDACTED);
+  if (typeof value === "string") return crossesDeltas(value, pattern) ? REDACTED : value.replace(pattern, REDACTED);
   if (Array.isArray(value)) return value.map((item) => redactWith(item, pattern));
   if (typeof value !== "object" || value === null) return value;
   return Object.fromEntries(Object.entries(value).map(([key, item]) => [key.replace(pattern, REDACTED), redactWith(item, pattern)]));
@@ -46,9 +80,13 @@ function redactWith(value, pattern) {
 
 /**
  * A copy of `value` without secrets: in every text, anywhere inside objects
- * and lists (field names too), each occurrence of each secret, however short,
- * and anything shaped like an Anthropic key becomes REDACTED. The value given
- * is not changed. Empty and non-text entries of `secrets` are ignored.
+ * and lists (field names too), each occurrence of each secret and anything
+ * shaped like an Anthropic key becomes REDACTED. A text of server-sent events
+ * in which a secret runs across two deltas (so no single occurrence can be
+ * replaced) becomes REDACTED as a whole. The value given is not changed. Empty
+ * and non-text entries of `secrets` are ignored. A short secret would be
+ * found inside ordinary text too and its place would give it away: the
+ * command line refuses those (texts.secretTooShort).
  * @template T
  * @param {T} value a text, or JSON-like data
  * @param {(string|null|undefined)[]} [secrets] the secrets of this run
@@ -61,16 +99,19 @@ export function redact(value, secrets = []) {
 // ---- totals -----------------------------------------------------------------------
 
 const CUT_REASON = "max_tokens";
-const THINKING_BLOCKS = new Set(["thinking", "redacted_thinking"]);
 
-const hasThinking = (attempt) => (attempt.stream?.blocks ?? []).some((block) => THINKING_BLOCKS.has(block.type));
+const hasThinkingBlock = (attempt) => (attempt.stream?.blocks ?? []).some((block) => THINKING_BLOCKS.has(block.type));
+const knownThinkingTokens = (attempt) => typeof attempt.thinkingTokens === "number";
+/** Thinking tokens above 0 when their number is known, else a thinking block (the brief's addendum). */
+const hasThinking = (attempt) => (knownThinkingTokens(attempt) ? attempt.thinkingTokens > 0 : hasThinkingBlock(attempt));
 const count = (attempts, test) => attempts.filter(test).length;
 
 /**
  * The totals of one variant.
  * @param {Attempt[]} attempts
  * @returns {Totals} `requests`: all attempts; `failed`: without a reply (`client.ok` is not true);
- *   `cut`: stop reason "max_tokens"; `thinking`: at least one thinking block; `cached`: cache_read_input_tokens above 0
+ *   `cut`: stop reason "max_tokens"; `thinking`: thinking tokens above 0, or a thinking block when their
+ *   number is unknown; `cached`: cache_read_input_tokens above 0
  */
 export function totalsOf(attempts) {
   return {
@@ -108,6 +149,13 @@ function cacheCell(usage) {
   return written === undefined && read === undefined ? UNKNOWN : `${numberCell(written)}/${numberCell(read)}`;
 }
 
+/** The thinking column: the number of thinking tokens when it is known, else whether a thinking block was seen. */
+function thinkingCell(attempt) {
+  if (knownThinkingTokens(attempt)) return String(attempt.thinkingTokens);
+  if (!attempt.stream) return UNKNOWN;
+  return hasThinkingBlock(attempt) ? YES : NO;
+}
+
 /** The cells of one attempt, in the order of TABLE_TITLES. */
 function rowCells(attempt) {
   const { stream, timing } = attempt;
@@ -120,7 +168,7 @@ function rowCells(attempt) {
     numberCell(stream?.usage?.input_tokens),
     cacheCell(stream?.usage),
     numberCell(stream?.usage?.output_tokens),
-    stream ? (hasThinking(attempt) ? YES : NO) : UNKNOWN,
+    thinkingCell(attempt),
     stream?.stopReason ?? UNKNOWN,
     formatCell(attempt.format),
   ];
@@ -135,10 +183,10 @@ function alignRows(rows) {
 
 const isSuccess = (status) => status >= 200 && status < 300;
 
-/** The line under the row of an attempt without a reply; what Anthropic answered only when it refused. */
+/** The line under the row of an attempt without a reply; what Anthropic answered only when it answered and refused. */
 function failureLine(attempt) {
   const { upstream } = attempt;
-  const refused = upstream && (upstream.error || !isSuccess(upstream.status));
+  const refused = typeof upstream?.status === "number" && (upstream.error || !isSuccess(upstream.status));
   return noReplyLine({
     code: attempt.client?.errorCode ?? null,
     status: attempt.http?.status ?? null,
@@ -149,14 +197,20 @@ function failureLine(attempt) {
 /**
  * The console block of one variant: the head line, the table header, one row
  * per attempt (an attempt without a reply has a "нет ответа" line under its
- * row) and the totals line. Not redacted: pass the lines through redact().
+ * row, and one that Cloudflare stopped the Cloudflare line) and the totals
+ * line. Not redacted: pass the lines through redact().
  * @param {{variant: {name: string, label: string, body: object, headers: object}, attempts: Attempt[], totals?: Totals}} run
  *   `totals` default: totalsOf(attempts)
  * @returns {string[]} the lines, without line ends
  */
 export function renderVariant({ variant, attempts, totals = totalsOf(attempts) }) {
   const [header, ...rows] = alignRows([[...TABLE_TITLES], ...attempts.map(rowCells)]);
-  const body = attempts.flatMap((attempt, at) => (attempt.client?.ok === true ? [rows[at]] : [rows[at], failureLine(attempt)]));
+  const linesOf = (attempt, row) => [
+    row,
+    ...(attempt.client?.ok === true ? [] : [failureLine(attempt)]),
+    ...(attempt.cloudflareBlock === true ? [CLOUDFLARE_BLOCK] : []),
+  ];
+  const body = attempts.flatMap((attempt, at) => linesOf(attempt, rows[at]));
   return [variantHead(variant), header, ...body, totalsLine(totals)];
 }
 

@@ -4,14 +4,14 @@ import { FORMAT_CODES, formatProblems } from "../scripts/measure/format-check.js
 const CLEAN = "RU: Привет! Как вас зовут?\nUZ: Salom! Ismingiz nima?\nFIX: -";
 const CLEAN_LAST = `${CLEAN}\nSUMMARY: Yaxshi suhbat bo'ldi.\nXato: «в Ташкент» emas, «в Ташкенте».`;
 
-const scene = (text, extra = {}) => formatProblems({ kind: "scene-reply", text, expectSummary: false, ...extra });
-const last = (text) => formatProblems({ kind: "scene-last", text, expectSummary: true });
-const ask = (text) => formatProblems({ kind: "ask", text, expectSummary: false });
+const scene = (text) => formatProblems({ kind: "scene-reply", text });
+const last = (text) => formatProblems({ kind: "scene-last", text });
+const ask = (text) => formatProblems({ kind: "ask", text });
 
 describe("formatProblems: a scene turn", () => {
   test("a clean reply has no problems", () => {
     expect(scene(CLEAN)).toEqual([]);
-    expect(formatProblems({ kind: "scene-open", text: CLEAN, expectSummary: false })).toEqual([]);
+    expect(formatProblems({ kind: "scene-open", text: CLEAN })).toEqual([]);
   });
 
   test("a clean last reply with its summary has no problems", () => {
@@ -66,7 +66,7 @@ describe("formatProblems: a scene turn", () => {
 
   test("extra_summary: another turn has a SUMMARY: text", () => {
     expect(scene(CLEAN_LAST)).toEqual(["extra_summary"]);
-    expect(formatProblems({ kind: "scene-open", text: CLEAN_LAST, expectSummary: false })).toEqual(["extra_summary"]);
+    expect(formatProblems({ kind: "scene-open", text: CLEAN_LAST })).toEqual(["extra_summary"]);
   });
 
   test("the summary is expected on the last scene turn when the caller does not say", () => {

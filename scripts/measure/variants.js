@@ -1,9 +1,10 @@
 // The variants of the upstream request that local mode can compare. Data only.
 //
 // `body` is merged into the JSON body the Worker sends to Anthropic (top-level
-// keys). `headers` may hold nothing but "anthropic-version": the header that
-// carries the key must be impossible to touch from here, so any other header
-// name is refused when a variant is checked.
+// keys, so a patch replaces a whole top-level value). `headers` may hold
+// nothing but "anthropic-version": the header that carries the key must be
+// impossible to touch from here, so any other header name is refused when a
+// variant is checked.
 
 import { emptyVariantName, unknownVariant } from "./texts.js";
 
@@ -19,10 +20,21 @@ function deepFreeze(value) {
   return Object.freeze(value);
 }
 
-/** @type {readonly Variant[]} The variants of local mode, in the order they run. */
+/**
+ * @type {readonly Variant[]} The variants of local mode, in the order they run (the brief's addendum):
+ * the request as the Worker sends it today, effort low and medium (`output_config.effort`; the API's
+ * default is high), and thinking turned off at effort medium.
+ */
 export const VARIANTS = deepFreeze([
   { name: "as-is", label: "как сейчас", body: {}, headers: {} },
-  { name: "no-thinking", label: "без размышления", body: { thinking: { type: "between_tools" } }, headers: {} },
+  { name: "effort-low", label: "effort low", body: { output_config: { effort: "low" } }, headers: {} },
+  { name: "effort-medium", label: "effort medium", body: { output_config: { effort: "medium" } }, headers: {} },
+  {
+    name: "no-thinking",
+    label: "без размышления, effort medium",
+    body: { thinking: { type: "between_tools" }, output_config: { effort: "medium" } },
+    headers: {},
+  },
 ]);
 
 /** @type {Variant} The one run of worker mode: the deployed Worker answers, nothing is patched. */
@@ -64,7 +76,7 @@ export function assertVariant(variant) {
 
 /**
  * The variants to run, each one checked with assertVariant.
- * @param {string} [csv] the value of --variants, e.g. "no-thinking,as-is"; undefined means every variant
+ * @param {string} [csv] the value of --variants, e.g. "effort-low,as-is"; undefined means every variant
  * @param {readonly Variant[]} [list] the known variants (default VARIANTS)
  * @returns {Variant[]} all of `list` in its order, or the named ones in the order asked (a repeated name once)
  * @throws {Error} with a Russian message for the console: an unknown name (the message names it and

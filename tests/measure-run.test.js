@@ -6,7 +6,7 @@ import { LEARNER_LINES, QUESTIONS, START, buildScenario, loadCourse } from "../s
 import { VARIANTS } from "../scripts/measure/variants.js";
 import { TUTOR_ERRORS_UZ } from "../site/js/tutor-client.js";
 import { MADE_UP_CODE, fakeTarget, hangingBody, neverAnswers, replyResponse, statusResponse, threeLines } from "./measure-fakes.js";
-import { sse } from "./measure-sse-fixtures.js";
+import { MESSAGE_START, MESSAGE_STOP, blockDelta, blockStart, blockStop, messageDelta, sse, streamOf } from "./measure-sse-fixtures.js";
 
 const [AS_IS] = VARIANTS;
 let scenario;
@@ -156,6 +156,23 @@ describe("the time limit", () => {
     expect(result.attempts.map((record) => record.index)).toEqual([1, 1, 1, 10, 11]);
   });
 
+  test("a call that ignores the abort is given up 5 s after the limit, recorded as timeout, and the next attempt runs", async () => {
+    vi.useFakeTimers();
+    const { fake, done } = run((call) => (call.n === 1 ? new Promise(() => {}) : goodAnswer(call)));
+    let finished = false;
+    done.finally(() => (finished = true));
+    await vi.advanceTimersByTimeAsync(TIME_LIMIT_MS + 4_999);
+    expect(fake.bodies).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(fake.bodies.length).toBeGreaterThan(1);
+    while (!finished) await vi.advanceTimersByTimeAsync(TIME_LIMIT_MS);
+    const { attempts } = await done;
+    expect(attempts.slice(0, 2).map((record) => [record.index, record.attempt, record.client.errorCode])).toEqual([
+      [1, 1, "timeout"],
+      [1, 2, null],
+    ]);
+  });
+
   test("a stream that stops in the middle is aborted too, and the meter says so", async () => {
     const { result } = await runWithFakeTime((call) => (call.n === 1 ? hangingBody(call.init.signal, sse("ping", { type: "ping" })) : goodAnswer(call)));
     const [first, second] = result.attempts;
@@ -182,7 +199,8 @@ describe("one attempt", () => {
     expect(record.stream).toMatchObject({ stopReason: "end_turn", aborted: false, usage: { cache_creation_input_tokens: 1401, output_tokens: 120 } });
     expect(record.stream.blocks.map((block) => block.type)).toEqual(["thinking", "text"]);
     expect(record.stream.raw).toContain("RU: ");
-    expect(Object.keys(record)).toEqual(["index", "kind", "attempt", "sent", "http", "upstream", "timing", "stream", "client", "parsed", "format", "workerLog"]);
+    expect(Object.keys(record)).toEqual(["index", "kind", "attempt", "sent", "http", "upstream", "timing", "stream", "thinkingTokens", "client", "parsed", "format", "workerLog"]);
+    expect(record.thinkingTokens).toBeNull();
   });
 
   test("the timing marks come from the injected clock", async () => {
@@ -207,6 +225,42 @@ describe("one attempt", () => {
     expect(record.client.ok).toBe(true);
     expect(record.stream.stopReason).toBe("max_tokens");
     expect(record.format).toEqual({ ok: false, problems: ["no_uz", "no_fix"] });
+  });
+
+  test("the thinking tokens of the final message_delta are recorded, 0 included", async () => {
+    const withTokens = (thinkingTokens) => () => replyResponse(threeLines(), { usage: { output_tokens_details: { thinking_tokens: thinkingTokens } } });
+    expect((await attemptWith(withTokens(316))).thinkingTokens).toBe(316);
+    expect((await attemptWith(withTokens(0))).thinkingTokens).toBe(0);
+    expect((await attemptWith(withTokens("many"))).thinkingTokens).toBeNull();
+  });
+
+  test("a stream that ends properly without any text is a stream failure of the client and an empty reply", async () => {
+    const thoughtOnly = [
+      MESSAGE_START,
+      blockStart(0, { type: "thinking", thinking: "" }),
+      blockDelta(0, { type: "thinking_delta", thinking: "хм" }),
+      blockStop(0),
+      messageDelta("max_tokens", { output_tokens: 600 }),
+      MESSAGE_STOP,
+    ].join("");
+    const record = await attemptWith(() => new Response(streamOf([thoughtOnly]), { status: 200, headers: { "content-type": "text/event-stream" } }));
+    expect(record.client.errorCode).toBe("stream");
+    expect(record.format).toEqual({ ok: false, problems: ["empty"] });
+    expect(record.stream.stopReason).toBe("max_tokens");
+  });
+
+  test("a stream that broke or held an error event is not called empty", async () => {
+    const broken = await attemptWith(() => new Response(streamOf([MESSAGE_START], { failAfter: true }), { status: 200 }));
+    expect([broken.client.errorCode, broken.format]).toEqual(["stream", null]);
+    const errorEvent = await attemptWith(() => new Response(streamOf([MESSAGE_START, sse("error", { type: "error", error: { type: "overloaded_error" } }), MESSAGE_STOP]), { status: 200 }));
+    expect([errorEvent.client.errorCode, errorEvent.format]).toEqual(["stream", null]);
+  });
+
+  test("a block by Cloudflare that the target saw is recorded", async () => {
+    const legFacts = () => ({ upstream: null, workerLog: null, cloudflareBlock: true });
+    const record = await attemptWith(() => new Response("error code: 1010", { status: 403, headers: { "content-type": "text/plain" } }), { legFacts });
+    expect(record.cloudflareBlock).toBe(true);
+    expect((await attemptWith(() => replyResponse(threeLines()))).cloudflareBlock).toBeUndefined();
   });
 
   test("a question has no parsed lines and is checked as a question", async () => {

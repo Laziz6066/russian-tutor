@@ -7,12 +7,12 @@ const URL_MESSAGES = "https://api.anthropic.com/v1/messages";
 const MADE_UP_KEY = "test-key-not-real";
 
 /** A request body the way the Worker builds it. */
-function upstreamInit({ systemBlocks = 1, signal } = {}) {
+function upstreamInit({ systemBlocks = 1, signal, patch = {} } = {}) {
   const system = [{ type: "text", text: "prompt", cache_control: { type: "ephemeral" } }, { type: "text", text: "summary please" }].slice(0, systemBlocks);
   return {
     method: "POST",
     headers: { "x-api-key": MADE_UP_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-    body: JSON.stringify({ model: "claude-sonnet-5-5", max_tokens: 600, stream: true, system, messages: [{ role: "user", content: "START" }] }),
+    body: JSON.stringify({ model: "claude-sonnet-5-5", max_tokens: 600, stream: true, system, messages: [{ role: "user", content: "START" }], ...patch }),
     signal,
   };
 }
@@ -44,6 +44,20 @@ describe("the rehearsal stand-in for Anthropic", () => {
     expect(seen.usage.input_tokens).toBeGreaterThan(0);
     expect(seen.usage.output_tokens).toBeGreaterThan(0);
     expect(seen.aborted).toBe(false);
+  });
+
+  test("its final message_delta tells the thinking tokens, as the real stream does", async () => {
+    const seen = await facts(await createRehearsalFetch()(URL_MESSAGES, upstreamInit()));
+    expect(seen.usage.output_tokens_details.thinking_tokens).toBeGreaterThan(0);
+    expect(seen.usage.output_tokens_details.thinking_tokens).toBeLessThan(seen.usage.output_tokens);
+  });
+
+  test("a request with thinking turned off gets no thinking block and 0 thinking tokens", async () => {
+    const patch = { thinking: { type: "between_tools" }, output_config: { effort: "medium" } };
+    const seen = await facts(await createRehearsalFetch()(URL_MESSAGES, upstreamInit({ patch })));
+    expect(seen.blocks.map((block) => block.type)).toEqual(["text"]);
+    expect(seen.usage.output_tokens_details).toEqual({ thinking_tokens: 0 });
+    expect(seen.firstThinkingMs).toBeNull();
   });
 
   test("the text keeps the three-line format, and has a SUMMARY only when the system has two blocks", async () => {

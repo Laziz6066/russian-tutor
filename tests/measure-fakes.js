@@ -14,8 +14,8 @@ export const KEY_SHAPED = ["sk", "ant", "made-up-not-real_000"].join("-");
 export const threeLines = (ru = "Привет!", { summary = false } = {}) =>
   `RU: ${ru}\nUZ: Salom!\nFIX: -${summary ? "\n\nSUMMARY: Yaxshi.\n- Maslahat." : ""}`;
 
-/** The SSE text of one answer: optional thinking, the text in two deltas, a stop reason and usage. */
-export function sseText(text, { stopReason = "end_turn", thinking = true, read = 0, created = 1401, output = 120, split = true } = {}) {
+/** The SSE text of one answer: optional thinking, the text in two deltas, a stop reason and usage (`usage` adds to message_delta's). */
+export function sseText(text, { stopReason = "end_turn", thinking = true, read = 0, created = 1401, output = 120, split = true, usage = {} } = {}) {
   const start = sse("message_start", {
     type: "message_start",
     message: { id: "msg_fake", model: "claude-sonnet-5-5", usage: { input_tokens: 40, cache_creation_input_tokens: created, cache_read_input_tokens: read, output_tokens: 1 } },
@@ -29,7 +29,7 @@ export function sseText(text, { stopReason = "end_turn", thinking = true, read =
     blockStart(offset, { type: "text", text: "" }),
     ...parts.map((part) => textDelta(offset, part)),
     blockStop(offset),
-    messageDelta(stopReason, { output_tokens: output }),
+    messageDelta(stopReason, { output_tokens: output, ...usage }),
     MESSAGE_STOP,
   ].join("");
 }

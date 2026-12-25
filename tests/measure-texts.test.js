@@ -19,7 +19,8 @@ describe("console texts: fixed lines", () => {
     ["PROBES_HEADER", "Проверки без расхода лимита:"],
     ["NOT_A_WORKER", "Адрес не отвечает как Worker репетитора. Замер остановлен."],
     ["NO_SECRETS_IN_REPORT", "Секретов в отчёте нет: только статусы, счётчики, время и тексты ответов."],
-    ["TABLE_HEADER", " №  ход                     HTTP  до текста   всего   вход  кэш зап/чт  выход  размышл.  конец        формат"],
+    ["CLOUDFLARE_BLOCK", "    Cloudflare отклонил запрос до Worker (проверка браузера, ошибка 1010)."],
+    ["KEY_BAD_CHARACTERS", "В ключе есть пробел или знак не из латиницы, а ключ Anthropic состоит из латинских букв, цифр, «-» и «_». Замер остановлен."],
   ])("%s", (name, text) => {
     expect(texts[name]).toBe(text);
   });
@@ -32,6 +33,19 @@ describe("console texts: lines with values", () => {
 
   test("the number of requests", () => {
     expect(texts.requestsNotice(22, 66)).toBe("Запросов к модели: 22. При сбоях возможны повторы, не больше 66.");
+  });
+
+  test("the learner's quota in worker mode, with the daily limit given", () => {
+    expect(texts.quotaNotice("150")).toBe("Каждый запрос через Worker расходует одно из 150 сообщений ученицы на сегодня (день по Ташкенту).");
+  });
+
+  test("a hidden value too short to be hidden safely in the output", () => {
+    expect(texts.secretTooShort(12)).toBe("Значение короче 12 символов: такое нельзя надёжно скрыть в выводе и в отчёте. Замер остановлен.");
+  });
+
+  test("the progress line of an attempt", () => {
+    expect(texts.progressLine({ kind: "scene-open", index: 1, attempt: 1, ok: true, totalMs: 6000 })).toBe("  сцена: начало: ответ за 6.0 с");
+    expect(texts.progressLine({ kind: "ask", index: 10, attempt: 2, ok: false, code: "upstream", totalMs: 800 })).toBe("  вопрос 1, попытка 2: нет ответа (upstream) за 0.8 с");
   });
 
   test("the receipt of a hidden value gives its length only", () => {
@@ -114,13 +128,21 @@ describe("console texts: small pieces of the table", () => {
 });
 
 describe("console texts: the command line", () => {
-  test("the usage text lists the three commands, the options and the variant names", () => {
-    const usage = texts.usageText(["as-is", "no-thinking"]);
-    expect(usage.split("\n")[0]).toBe("Использование:");
+  test("the usage text lists the three commands with what each costs, the options, the variants with their labels and the report folder", () => {
+    const usage = texts.usageText([
+      { name: "as-is", label: "как сейчас" },
+      { name: "no-thinking", label: "без размышления" },
+    ]);
+    const lines = usage.split("\n");
+    expect(lines[0]).toBe("Использование:");
     expect(usage).toContain("node scripts/measure-tutor.js --worker <адрес>");
     expect(usage).toContain("node scripts/measure-tutor.js --rehearsal");
     for (const option of ["--level N", "--variants a,b", "--help"]) expect(usage).toContain(option);
-    expect(usage).toContain("as-is, no-thinking");
+    expect(lines).toContain("  as-is          как сейчас");
+    expect(lines).toContain("  no-thinking    без размышления");
+    expect(usage).toMatch(/вашим ключом.*платн/);
+    expect(usage).toMatch(/сообщени.* ученицы/);
+    expect(usage).toContain("docs/measurements/");
   });
 
   test("usage errors name what is wrong in one line", () => {

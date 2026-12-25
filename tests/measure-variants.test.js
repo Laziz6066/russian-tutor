@@ -4,15 +4,22 @@ import { DEPLOYED_VARIANT, VARIANTS, assertVariant, selectVariants } from "../sc
 const variant = (extra = {}) => ({ name: "x", label: "проба", body: {}, headers: {}, ...extra });
 
 describe("VARIANTS", () => {
-  test("is exactly the list of the brief", () => {
+  test("is exactly the list of the brief's addendum, in its order", () => {
     expect(VARIANTS).toEqual([
       { name: "as-is", label: "как сейчас", body: {}, headers: {} },
-      { name: "no-thinking", label: "без размышления", body: { thinking: { type: "between_tools" } }, headers: {} },
+      { name: "effort-low", label: "effort low", body: { output_config: { effort: "low" } }, headers: {} },
+      { name: "effort-medium", label: "effort medium", body: { output_config: { effort: "medium" } }, headers: {} },
+      {
+        name: "no-thinking",
+        label: "без размышления, effort medium",
+        body: { thinking: { type: "between_tools" }, output_config: { effort: "medium" } },
+        headers: {},
+      },
     ]);
   });
 
   test("every listed variant is valid and no header is patched", () => {
-    expect(VARIANTS).toHaveLength(2);
+    expect(VARIANTS).toHaveLength(4);
     for (const listed of VARIANTS) {
       expect(() => assertVariant(listed)).not.toThrow();
       expect(Object.keys(listed.headers)).toEqual([]);
@@ -21,7 +28,7 @@ describe("VARIANTS", () => {
 
   test("the names are unique", () => {
     const names = VARIANTS.map((listed) => listed.name);
-    expect(names).toHaveLength(2);
+    expect(names).toHaveLength(4);
     expect(new Set(names).size).toBe(names.length);
   });
 
@@ -29,7 +36,8 @@ describe("VARIANTS", () => {
     expect(Object.isFrozen(VARIANTS)).toBe(true);
     expect(Object.isFrozen(VARIANTS[1])).toBe(true);
     expect(Object.isFrozen(VARIANTS[1].body)).toBe(true);
-    expect(Object.isFrozen(VARIANTS[1].body.thinking)).toBe(true);
+    expect(Object.isFrozen(VARIANTS[1].body.output_config)).toBe(true);
+    expect(Object.isFrozen(VARIANTS[3].body.thinking)).toBe(true);
     expect(Object.isFrozen(VARIANTS[0].headers)).toBe(true);
   });
 
@@ -43,7 +51,7 @@ describe("VARIANTS", () => {
 describe("selectVariants", () => {
   test("without a list gives every variant in the listed order", () => {
     expect(selectVariants()).toEqual([...VARIANTS]);
-    expect(selectVariants(undefined).map((chosen) => chosen.name)).toEqual(["as-is", "no-thinking"]);
+    expect(selectVariants(undefined).map((chosen) => chosen.name)).toEqual(["as-is", "effort-low", "effort-medium", "no-thinking"]);
   });
 
   test("gives the named variants in the order they were asked for", () => {
@@ -63,7 +71,7 @@ describe("selectVariants", () => {
   });
 
   test("the error says which names exist", () => {
-    expect(() => selectVariants("fast")).toThrow(/as-is, no-thinking/);
+    expect(() => selectVariants("fast")).toThrow(/as-is, effort-low, effort-medium, no-thinking/);
   });
 
   test.each([[""], ["  "], [","], ["as-is,,no-thinking"], ["as-is,"]])("an empty name is refused: %j", (csv) => {

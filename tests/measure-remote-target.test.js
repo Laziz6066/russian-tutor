@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import worker from "../worker/src/index.js";
-import { FOREIGN_ORIGIN, checkWorkerAddress, createRemoteTarget, runProbes, siteOriginOf } from "../scripts/measure/remote-target.js";
+import { FOREIGN_ORIGIN, USER_AGENT, checkWorkerAddress, createRemoteTarget, dailyLimitOf, runProbes, siteOriginOf } from "../scripts/measure/remote-target.js";
 import * as texts from "../scripts/measure/texts.js";
 import { DEPLOYED_VARIANT } from "../scripts/measure/variants.js";
 import { streamChat } from "../site/js/tutor-client.js";
@@ -26,10 +26,20 @@ function deployedWorker({ allowed = SITE } = {}) {
   return { fetchFn, seen };
 }
 
+beforeEach(() => {
+  // The real Worker module answers in these tests; if it ever reached for the network, this would throw.
+  vi.stubGlobal("fetch", () => {
+    throw new Error("network in a test");
+  });
+});
+
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
+
+const cloudflarePage = (status = 403, type = "text/html; charset=UTF-8", body = "<html><title>Access denied | error code: 1010</title></html>") =>
+  new Response(body, { status, headers: { "content-type": type } });
 
 describe("checkWorkerAddress", () => {
   test.each([
@@ -83,6 +93,22 @@ describe("siteOriginOf", () => {
   });
 });
 
+describe("dailyLimitOf", () => {
+  test("is the DAILY_LIMIT of [vars], as a whole number in text", () => {
+    expect(dailyLimitOf('[vars]\nALLOWED_ORIGINS = "https://a.example"\nDAILY_LIMIT = "150"\n')).toBe("150");
+  });
+
+  test("the real wrangler.toml has one", () => {
+    const toml = readFileSync(resolve(import.meta.dirname, "..", "worker", "wrangler.toml"), "utf8");
+    expect(dailyLimitOf(toml)).toMatch(/^\d+$/);
+  });
+
+  test("a file without it, or with a value that is not a whole number, fails loudly", () => {
+    expect(() => dailyLimitOf('name = "x"\n')).toThrow(/DAILY_LIMIT/);
+    expect(() => dailyLimitOf('DAILY_LIMIT = "many"\n')).toThrow(/DAILY_LIMIT/);
+  });
+});
+
 describe("runProbes", () => {
   const probe = (fetchFn) => runProbes({ origin: ORIGIN, siteOrigin: SITE, fetchFn, wrongCode: WRONG });
 
@@ -113,6 +139,40 @@ describe("runProbes", () => {
     expect(body).toMatchObject({ mode: "ask", levelId: 1, knownWords: [] });
     expect(body.messages).toEqual([{ role: "user", content: expect.any(String) }]);
     expect(JSON.stringify(deployed.seen.map(({ signal, ...rest }) => rest))).not.toContain(CODE);
+  });
+
+  test("every probe names the tool in its user-agent and does not follow a redirect", async () => {
+    const fetchFn = vi.fn(async () => Response.json({ ok: true }));
+    await probe(fetchFn);
+    expect(fetchFn).toHaveBeenCalledTimes(4);
+    for (const [, init] of fetchFn.mock.calls) {
+      expect(new Headers(init.headers).get("user-agent")).toBe("tutor-measure/1 (owner test)");
+      expect(init.redirect).toBe("manual");
+    }
+    expect(USER_AGENT).toBe("tutor-measure/1 (owner test)");
+  });
+
+  test.each([
+    ["no access-control-allow-origin", {}],
+    ["another origin allowed", { "access-control-allow-origin": "https://other.example" }],
+  ])("a 204 site preflight with %s does not pass", async (_name, headers) => {
+    const answers = [Response.json({ ok: true }), new Response(null, { status: 204, headers }), new Response("{}", { status: 403 }), Response.json({ error: "code" }, { status: 401 })];
+    const results = await probe(async () => answers.shift());
+    expect(results[1]).toEqual({ name: "preflight-site", ok: false, status: 204 });
+  });
+
+  test.each([
+    ["a 403 HTML page", cloudflarePage()],
+    ["a text page that names error 1010", cloudflarePage(403, "text/plain", "error code: 1010")],
+  ])("Cloudflare's block at /health (%s) is recorded as such and stops the probes", async (_name, answer) => {
+    const results = await probe(async () => answer);
+    expect(results).toEqual([{ name: "health", ok: false, status: 403, cloudflareBlock: true }]);
+  });
+
+  test("a JSON answer is never taken for Cloudflare's block, even when it holds 1010", async () => {
+    const answers = [Response.json({ ok: true, n: 1010 }), new Response(null, { status: 204, headers: { "access-control-allow-origin": SITE } }), Response.json({ error: "origin" }, { status: 403 }), Response.json({ error: "code" }, { status: 401 })];
+    const results = await probe(async () => answers.shift());
+    expect(results.every((result) => !("cloudflareBlock" in result))).toBe(true);
   });
 
   test("a Worker that lets any origin in fails the foreign preflight", async () => {
@@ -172,7 +232,27 @@ describe("createRemoteTarget", () => {
     expect([sent.url, sent.method, sent.headers.origin]).toEqual([`${ORIGIN}/chat`, "POST", SITE]);
     expect(JSON.parse(sent.body).code).toBe(CODE);
     expect(sent.url).not.toContain(CODE);
-    expect(await leg.end()).toEqual({ upstream: null, workerLog: null });
+    expect(JSON.stringify(sent.headers)).not.toContain(CODE);
+    expect(sent.headers["user-agent"]).toBe(USER_AGENT);
+    expect(deployed.fetchFn.mock.calls[0][1].redirect).toBe("manual");
+    expect(await leg.end()).toEqual({ upstream: null, workerLog: null, cloudflareBlock: false });
+  });
+
+  test("an answer by Cloudflare instead of the Worker is told to the record, and the client still gets it", async () => {
+    const leg = remote(async () => cloudflarePage()).begin(DEPLOYED_VARIANT);
+    const answer = await leg.fetchFn(`${ORIGIN}/chat`, { method: "POST", body: "{}" });
+    expect(answer.status).toBe(403);
+    expect(await answer.text()).toContain("1010");
+    expect(await leg.end()).toMatchObject({ cloudflareBlock: true });
+  });
+
+  test("an SSE or JSON answer of the Worker is not read for the check", async () => {
+    for (const answer of [() => new Response(streamOf([FULL]), { status: 200, headers: { "content-type": "text/event-stream" } }), () => Response.json({ error: "origin" }, { status: 403 })]) {
+      const leg = remote(async () => answer()).begin(DEPLOYED_VARIANT);
+      const response = await leg.fetchFn(`${ORIGIN}/chat`, { method: "POST", body: "{}" });
+      expect(response.bodyUsed).toBe(false);
+      expect(await leg.end()).toMatchObject({ cloudflareBlock: false });
+    }
   });
 
   test("any other address is refused and nothing is sent", async () => {

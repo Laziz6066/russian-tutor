@@ -2,9 +2,11 @@
 // level L, then two free questions) through the app's own client, and a report
 // without secrets in docs/measurements/ for the assistant to read afterwards.
 //
-//   node scripts/measure-tutor.js                      local mode: the Worker code runs here, with your key;
-//                                                      variants as-is and no-thinking
-//   node scripts/measure-tutor.js --worker <address>   the deployed Worker, with the learner's access code
+//   node scripts/measure-tutor.js                      local mode: the Worker code runs here and calls Anthropic
+//                                                      with your key (billed); variants as-is, effort-low,
+//                                                      effort-medium and no-thinking (44 requests)
+//   node scripts/measure-tutor.js --worker <address>   the deployed Worker, with the learner's access code; every
+//                                                      request takes one of her messages of the day
 //   node scripts/measure-tutor.js --rehearsal          no network and no real secret: a stand-in answers
 //   options:  --level N        the level of the scene, 2..10 (default 2)
 //             --variants a,b   local mode only: which variants to run (default: all, in the listed order)
@@ -12,9 +14,11 @@
 //
 // The secret (the Anthropic key, or the access code) is typed into a hidden
 // prompt in a terminal and nowhere else: no option, environment variable or
-// file carries one. Everything printed or written is redacted first. Run it
-// from PowerShell without redirecting its input. Exit code 0 when every turn
-// got a reply, 1 otherwise.
+// file carries one; one shorter than 12 characters is refused, because its
+// place in redacted text would give it away. Everything printed or written is
+// redacted first. The report goes to docs/measurements/, also after Ctrl+C
+// once requests were sent. Run it from PowerShell without redirecting its
+// input. Exit code 0 when every turn got a reply, 1 otherwise.
 
 import { randomBytes } from "node:crypto";
 import * as nodeFs from "node:fs";
@@ -23,8 +27,8 @@ import { fileURLToPath } from "node:url";
 import worker from "../worker/src/index.js";
 import { parseArgs } from "./measure/args.js";
 import { ANTHROPIC_MESSAGES_URL, LOCAL_ORIGIN, createLocalTarget } from "./measure/local-target.js";
-import { createRehearsalFetch } from "./measure/rehearsal.js";
-import { createRemoteTarget, runProbes, siteOriginOf } from "./measure/remote-target.js";
+import { REHEARSAL_KEY, createRehearsalFetch } from "./measure/rehearsal.js";
+import { createRemoteTarget, dailyLimitOf, runProbes, siteOriginOf } from "./measure/remote-target.js";
 import { redact, renderVariant, reportFileName, totalsOf, writeReport } from "./measure/report.js";
 import { MAX_ATTEMPTS, runConversation } from "./measure/run.js";
 import { buildScenario, loadCourse } from "./measure/scenario.js";
@@ -44,17 +48,27 @@ import { VARIANTS } from "./measure/variants.js";
  *   randomCode: () => string,
  *   nodeVersion?: string,
  *   timeLimitMs?: number,
+ *   onInterrupt?: (handler: () => void) => () => void,
+ *   exit?: (code: number) => void,
  * }} Deps
  *   `stdin`/`stdout` like process.stdin/stdout; `clock` milliseconds for durations, `now` the wall clock for
- *   the report; `fetch` the real fetch; `worker` the default export of worker/src/index.js; `root` the repository
+ *   the report; `fetch` the real fetch; `worker` the default export of worker/src/index.js; `root` the repository;
+ *   `onInterrupt` calls the handler on Ctrl+C and returns how to stop listening; `exit` ends the process
  */
 
 const ROOT = resolve(fileURLToPath(import.meta.url), "..", "..");
 const REPORT_FOLDER = ["docs", "measurements"];
 const RANDOM_CODE_BYTES = 24;
 const PROMPTS = Object.freeze({ local: texts.PROMPT_API_KEY, rehearsal: texts.PROMPT_REHEARSAL, worker: texts.PROMPT_ACCESS_CODE });
+/** Shorter secrets would be found inside ordinary text, and the place of [скрыто] would give them away. */
+const MIN_SECRET_LENGTH = 12;
+/** What an Anthropic key can hold: printable ASCII, no space. A header cannot carry anything else. */
+const KEY_CHARACTERS = /^[\x21-\x7e]+$/;
 
-const usage = () => texts.usageText(VARIANTS.map((variant) => variant.name));
+const usage = () => texts.usageText(VARIANTS);
+
+/** The access code of a local run: random, made for the run, in base64url. */
+export const makeRunCode = () => randomBytes(RANDOM_CODE_BYTES).toString("base64url");
 
 /** The tool's one way to print: every line passes redaction with the secrets known so far. */
 function createConsole(stdout) {
@@ -71,22 +85,40 @@ function bannerOf(options) {
   return options.mode === "rehearsal" ? texts.BANNER_REHEARSAL : texts.BANNER_LOCAL;
 }
 
-/** The hidden prompt. Returns the value, or null after saying why there is none. */
+/** Why a typed value cannot be used, or null. The rehearsal's word is never used, so anything goes there. */
+function secretProblem(mode, value) {
+  if (mode === "rehearsal") return null;
+  if (value.length < MIN_SECRET_LENGTH) return texts.secretTooShort(MIN_SECRET_LENGTH);
+  if (mode === "local" && !KEY_CHARACTERS.test(value)) return texts.KEY_BAD_CHARACTERS;
+  return null;
+}
+
+/**
+ * The hidden prompt. Returns the value, or null after saying why there is none.
+ * A secret is kept for redaction; the rehearsal's word is not a secret: it goes nowhere.
+ */
 async function askSecret(mode, deps, out) {
+  let value;
   try {
-    const value = await readSecret({ stdin: deps.stdin, stdout: deps.stdout, prompt: PROMPTS[mode] });
-    out.keep(value);
-    out.line(texts.secretAccepted(value.length));
-    return value;
+    value = await readSecret({ stdin: deps.stdin, stdout: deps.stdout, prompt: PROMPTS[mode] });
   } catch (error) {
     if (!(error instanceof SecretInputError)) throw error;
     out.line(error.message);
     return null;
   }
+  const problem = secretProblem(mode, value);
+  if (problem) {
+    out.line(problem);
+    return null;
+  }
+  if (mode !== "rehearsal") out.keep(value);
+  out.line(texts.secretAccepted(value.length));
+  return value;
 }
 
 /** The target of the run and what the report says about it. */
-function targetOf({ options, secret, siteOrigin, deps, out }) {
+function targetOf({ options, secret, prepared, deps, out }) {
+  const { siteOrigin, dailyLimit } = prepared;
   if (options.mode === "worker") {
     const target = createRemoteTarget({ origin: options.origin, siteOrigin, accessCode: secret, fetchFn: deps.fetch });
     return { target, info: { kind: "deployed", origin: options.origin, siteOrigin } };
@@ -95,7 +127,8 @@ function targetOf({ options, secret, siteOrigin, deps, out }) {
   out.keep(accessCode);
   const rehearsal = options.mode === "rehearsal";
   const realFetch = rehearsal ? createRehearsalFetch() : deps.fetch;
-  const target = createLocalTarget({ worker: deps.worker, realFetch, apiKey: secret, accessCode });
+  const apiKey = rehearsal ? REHEARSAL_KEY : secret;
+  const target = createLocalTarget({ worker: deps.worker, realFetch, apiKey, accessCode, dailyLimit });
   const upstream = rehearsal ? "rehearsal stand-in, no network" : ANTHROPIC_MESSAGES_URL;
   return { target, info: { kind: "in-process", worker: "worker/src/index.js", origin: LOCAL_ORIGIN, upstream } };
 }
@@ -105,22 +138,38 @@ async function probe({ options, siteOrigin, deps, out }) {
   const probes = await runProbes({ origin: options.origin, siteOrigin, fetchFn: deps.fetch, wrongCode: deps.randomCode() });
   out.line();
   out.line(texts.PROBES_HEADER);
-  probes.forEach((result) => out.line(texts.probeLine(result)));
+  for (const result of probes) {
+    out.line(texts.probeLine(result));
+    if (result.cloudflareBlock) out.line(texts.CLOUDFLARE_BLOCK);
+  }
   const isWorker = probes[0]?.ok === true;
   if (!isWorker) out.line(texts.NOT_A_WORKER);
   return { probes, isWorker };
 }
 
-/** Every variant in turn; each one's block is printed when it is done. */
-async function runVariants({ options, scenario, target, deps, out }) {
-  const runs = [];
+const progressOf = (record) =>
+  texts.progressLine({ kind: record.kind, index: record.index, attempt: record.attempt, ok: record.client.ok, code: record.client.errorCode, totalMs: record.timing.totalMs });
+
+/**
+ * Every variant in turn: its head line when it starts, a line per attempt as
+ * it ends, its table and totals when it is done. `live.runs` holds what was
+ * measured so far, for a report after Ctrl+C.
+ */
+async function runVariants({ options, scenario, target, deps, out, live }) {
   for (const variant of options.variants) {
-    const { attempts, complete } = await runConversation({ scenario, target, variant, clock: deps.clock, timeLimitMs: deps.timeLimitMs });
+    const run = { variant, attempts: [], complete: false };
+    live.runs = [...live.runs, run];
     out.line();
-    renderVariant({ variant, attempts }).forEach((line) => out.line(line));
-    runs.push({ variant, attempts, complete });
+    out.line(texts.variantHead(variant));
+    const onAttempt = (record) => {
+      run.attempts = [...run.attempts, record];
+      out.line(progressOf(record));
+    };
+    const { attempts, complete } = await runConversation({ scenario, target, variant, clock: deps.clock, timeLimitMs: deps.timeLimitMs, onAttempt });
+    Object.assign(run, { attempts, complete });
+    out.line();
+    renderVariant({ variant, attempts }).slice(1).forEach((line) => out.line(line));
   }
-  return runs;
 }
 
 /** The report's data, in the order of the brief. */
@@ -144,7 +193,7 @@ function reportData({ options, scenario, info, probes, runs, startedAt, deps }) 
 function saveReport({ data, options, startedAt, deps, out }) {
   try {
     const name = reportFileName(startedAt, options.mode);
-    const path = writeReport({ dir: join(deps.root, ...REPORT_FOLDER), name, data: redact(data, out.secrets), fs: deps.fs, secrets: out.secrets });
+    const path = writeReport({ dir: join(deps.root, ...REPORT_FOLDER), name, data, fs: deps.fs, secrets: out.secrets });
     out.line();
     out.line(texts.reportLine(path));
     out.line(texts.NO_SECRETS_IN_REPORT);
@@ -155,29 +204,60 @@ function saveReport({ data, options, startedAt, deps, out }) {
   }
 }
 
-/** The course and the scenario, and in worker mode the site origin, read before anything is asked. */
+/** The course, the scenario, the daily limit, and in worker mode the site origin, read before anything is asked. */
 async function prepare(options, deps) {
   const readText = (path) => deps.fs.readFileSync(path, "utf8");
   const scenario = buildScenario(await loadCourse({ siteDir: join(deps.root, "site"), readText }), options.level);
-  const siteOrigin = options.mode === "worker" ? siteOriginOf(readText(join(deps.root, "worker", "wrangler.toml"))) : null;
-  return { scenario, siteOrigin };
+  const wrangler = readText(join(deps.root, "worker", "wrangler.toml"));
+  const siteOrigin = options.mode === "worker" ? siteOriginOf(wrangler) : null;
+  return { scenario, siteOrigin, dailyLimit: dailyLimitOf(wrangler) };
+}
+
+/** The banner, what the run costs in requests, and in worker mode what it costs the learner. */
+function printBanner(options, prepared, out) {
+  const requests = prepared.scenario.turns.length * options.variants.length;
+  out.line(bannerOf(options));
+  out.line(texts.requestsNotice(requests, requests * MAX_ATTEMPTS));
+  if (options.mode === "worker") out.line(texts.quotaNotice(prepared.dailyLimit));
+}
+
+/** Listens for Ctrl+C while requests may be sent; the handler runs once. Returns how to stop listening. */
+function onInterruptOnce(deps, handler) {
+  let done = false;
+  const once = () => {
+    if (done) return;
+    done = true;
+    handler();
+  };
+  return deps.onInterrupt ? deps.onInterrupt(once) : () => {};
 }
 
 /** One run after the options were accepted. Returns the exit code. */
 async function measure(options, deps, out) {
   const startedAt = deps.now();
-  const { scenario, siteOrigin } = await prepare(options, deps);
-  const requests = scenario.turns.length * options.variants.length;
-  out.line(bannerOf(options));
-  out.line(texts.requestsNotice(requests, requests * MAX_ATTEMPTS));
+  const prepared = await prepare(options, deps);
+  printBanner(options, prepared, out);
   const secret = await askSecret(options.mode, deps, out);
   if (secret === null) return 1;
-  const { target, info } = targetOf({ options, secret, siteOrigin, deps, out });
-  const checked = options.mode === "worker" ? await probe({ options, siteOrigin, deps, out }) : { probes: null, isWorker: true };
-  const runs = checked.isWorker ? await runVariants({ options, scenario, target, deps, out }) : [];
-  const data = reportData({ options, scenario, info, probes: checked.probes, runs, startedAt, deps });
-  const saved = saveReport({ data, options, startedAt, deps, out });
-  return saved && checked.isWorker && runs.every((run) => run.complete) ? 0 : 1;
+  const { target, info } = targetOf({ options, secret, prepared, deps, out });
+  const { scenario } = prepared;
+  const live = { probes: null, runs: [] };
+  const save = () => saveReport({ data: reportData({ options, scenario, info, probes: live.probes, runs: live.runs, startedAt, deps }), options, startedAt, deps, out });
+  const stopListening = onInterruptOnce(deps, () => {
+    out.line();
+    out.line(texts.CANCELLED);
+    save();
+    deps.exit?.(1);
+  });
+  try {
+    const checked = options.mode === "worker" ? await probe({ options, siteOrigin: prepared.siteOrigin, deps, out }) : { probes: null, isWorker: true };
+    live.probes = checked.probes;
+    if (checked.isWorker) await runVariants({ options, scenario, target, deps, out, live });
+    const saved = save();
+    return saved && checked.isWorker && live.runs.every((run) => run.complete) ? 0 : 1;
+  } finally {
+    stopListening();
+  }
 }
 
 /**
@@ -218,8 +298,17 @@ function realDeps() {
     worker,
     fs: nodeFs,
     root: ROOT,
-    randomCode: () => randomBytes(RANDOM_CODE_BYTES).toString("base64url"),
+    randomCode: makeRunCode,
     nodeVersion: process.version,
+    onInterrupt: (handler) => {
+      process.once("SIGINT", handler);
+      return () => process.off("SIGINT", handler);
+    },
+    // Exit once what was written has reached the console (on Windows a terminal is written asynchronously).
+    exit: (code) => {
+      process.exitCode = code;
+      process.stdout.write("", () => process.exit(code));
+    },
   };
 }
 

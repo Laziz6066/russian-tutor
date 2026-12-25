@@ -8,7 +8,8 @@
 // unknown event types are counted, unknown fields are kept or passed over, and
 // nothing in the data can make the meter fail. It has its own small SSE parser
 // (the one of the client is not exported), which survives a chunk that ends
-// anywhere: inside a multi-byte character, between \r and \n.
+// anywhere: inside a multi-byte character, between \r and \n. It stops
+// reading at message_stop, the end of an answer, even if the body stays open.
 
 /**
  * @typedef {{index: number|null, type: string, chars: number, signature: boolean}} BlockFacts
@@ -29,17 +30,21 @@
  *   endMs: number
  * }} StreamFacts
  *   `events`: how many events of each type. `usage`: message_start's usage with
- *   message_delta's on top. `errors`: the error events. `aborted`: the stream
- *   broke (or could not be read) before its end. `raw`: the whole text of the
- *   stream. The marks are milliseconds after `startedAt`, null for what did not
- *   happen: the first byte, the first thinking block or thinking delta, the
- *   first non-empty text; `endMs` is when the stream ended or broke.
+ *   message_delta's on top, merged one level deep (so the final
+ *   `output_tokens_details.thinking_tokens` joins the earlier details). `errors`: the
+ *   error events. `aborted`: the stream broke (or could not be read) before its
+ *   end. `raw`: the whole text read. The marks are milliseconds after
+ *   `startedAt`, null for what did not happen: the first byte, the first thinking
+ *   block or thinking delta, the first non-empty text; `endMs` is when the stream
+ *   ended, broke, or gave its message_stop.
  */
 
 const DEFAULT_EVENT = "message";
 const ERROR_EVENT = "error";
 const UNKNOWN_BLOCK = "unknown";
-const THINKING_BLOCKS = new Set(["thinking", "redacted_thinking"]);
+const STOP_EVENT = "message_stop";
+/** The block types that are the model's thinking. */
+export const THINKING_BLOCKS = new Set(["thinking", "redacted_thinking"]);
 /** The fields of a block or of a delta whose length counts as the block's characters. */
 const CHAR_FIELDS = ["text", "thinking", "partial_json", "data"];
 
@@ -126,10 +131,19 @@ function createBlockTable(facts, now) {
   };
 }
 
+/** `later` on top of `earlier`, one level deep: a field that is an object on both sides is merged too. */
+function mergeOneLevel(earlier, later) {
+  const merged = { ...earlier };
+  for (const [key, value] of Object.entries(later)) {
+    merged[key] = isObject(value) && isObject(earlier[key]) ? { ...earlier[key], ...value } : value;
+  }
+  return merged;
+}
+
 /** What each known event type adds to `facts`. Every payload is an object; its fields may be anything. */
 function eventHandlers(facts, blocks) {
   const mergeUsage = (usage) => {
-    if (isObject(usage)) facts.usage = { ...facts.usage, ...usage };
+    if (isObject(usage)) facts.usage = mergeOneLevel(facts.usage, usage);
   };
   return {
     message_start(payload) {
@@ -185,13 +199,18 @@ function createCollector(now) {
         handlers[type](payload);
       }
     },
+    /** A message_stop was read: the answer is complete. */
+    stopped: () => events.has(STOP_EVENT),
     /** What was collected so far. */
     result: () => ({ ...facts, events: Object.fromEntries(events), blocks: blocks.list() }),
   };
 }
 
-/** Reads the body to its end, chunk by chunk. Resolves false when it broke on the way. */
-async function readAll(stream, onChunk) {
+/**
+ * Reads the body chunk by chunk, to its end or until `isComplete()` says the
+ * answer is whole (the rest is cancelled, not awaited). Resolves false when it broke on the way.
+ */
+async function readAll(stream, onChunk, isComplete) {
   let reader = null;
   try {
     reader = stream.getReader();
@@ -199,6 +218,11 @@ async function readAll(stream, onChunk) {
       const { done, value } = await reader.read();
       if (done) return true;
       onChunk(value);
+      if (isComplete()) {
+        // A tee branch settles its cancel only when the other branch cancels too: do not wait for it.
+        reader.cancel().catch(() => {});
+        return true;
+      }
     }
   } catch {
     // Broken, cancelled by the time limit, or already taken by another reader:
@@ -239,7 +263,7 @@ export async function meterStream(stream, { clock, startedAt = clock() }) {
     take(isText ? value : decoder.decode(value, { stream: true }));
   };
 
-  const finished = stream ? await readAll(stream, onChunk) : true;
+  const finished = stream ? await readAll(stream, onChunk, collector.stopped) : true;
   const endMs = since();
   chunkAt = endMs;
   take(decoder.decode());

@@ -4,23 +4,36 @@
 //
 //   checkWorkerAddress(text)                                   -> {origin, problem}
 //   siteOriginOf(wranglerToml)                                 -> the site origin
+//   dailyLimitOf(wranglerToml)                                 -> DAILY_LIMIT, as text
 //   runProbes({ origin, siteOrigin, fetchFn, wrongCode })      -> four checks that cost no quota
 //   createRemoteTarget({ origin, siteOrigin, accessCode, fetchFn }) -> Target
 //
 // A browser sets the Origin header itself; Node's fetch sends the one the
 // caller gives, so every request here carries the site's origin (the first
 // entry of ALLOWED_ORIGINS in worker/wrangler.toml), except the probe that
-// checks that a foreign origin is refused.
+// checks that a foreign origin is refused. Every request names the tool in its
+// User-Agent: Cloudflare answers some default library User-Agents with error
+// 1010 before the Worker runs (the brief's addendum). Such an answer is told
+// apart (cloudflareBlock). A redirect is never followed: the access code would
+// go with the body to wherever it points.
 
-import { withHeaders } from "./http.js";
+import { isCloudflareBlock, isWorkerContentType, withHeaders } from "./http.js";
+import { LOCAL_ORIGIN } from "./local-target.js";
 import { ADDRESS_HAS_CREDENTIALS, ADDRESS_HAS_EXTRA, ADDRESS_NOT_HTTPS, ADDRESS_NOT_URL, ADDRESS_NOT_WORKERS_DEV } from "./texts.js";
 
 /** @typedef {import("./local-target.js").Target} Target */
-/** @typedef {{name: "health"|"preflight-site"|"preflight-foreign"|"wrong-code", ok: boolean, status: number|null}} Probe */
+/**
+ * @typedef {{name: "health"|"preflight-site"|"preflight-foreign"|"wrong-code", ok: boolean, status: number|null, cloudflareBlock?: true}} Probe
+ *   `cloudflareBlock` only when Cloudflare, not the Worker, answered
+ */
 
 const WORKERS_DEV = ".workers.dev";
-/** An origin no Worker of the tutor allows. */
-export const FOREIGN_ORIGIN = "https://measure.invalid";
+/** An origin no Worker of the tutor allows: the one local mode's in-process Worker allows instead. */
+export const FOREIGN_ORIGIN = LOCAL_ORIGIN;
+/** The User-Agent of every request of worker mode. */
+export const USER_AGENT = "tutor-measure/1 (owner test)";
+/** What every request of worker mode adds to its init. */
+const SENT_WITH_EVERY_REQUEST = Object.freeze({ redirect: "manual" });
 const PROBE_TIME_LIMIT_MS = 30_000;
 const CHAT_PATH = "/chat";
 
@@ -57,12 +70,28 @@ export function siteOriginOf(wranglerToml) {
   return new URL(first).origin;
 }
 
+/**
+ * The DAILY_LIMIT of worker/wrangler.toml: the learner's messages a day.
+ * @param {string} wranglerToml the text of the file
+ * @returns {string} a whole number, as the file writes it
+ * @throws {Error} when the file has no DAILY_LIMIT that is a whole number
+ */
+export function dailyLimitOf(wranglerToml) {
+  const limit = /^\s*DAILY_LIMIT\s*=\s*"(\d+)"/m.exec(String(wranglerToml))?.[1];
+  if (limit === undefined) throw new Error("worker/wrangler.toml: DAILY_LIMIT is not a whole number");
+  return limit;
+}
+
+/** An init with the tool's User-Agent, any other headers given, and no redirect following. */
+const initOf = (init, headers = {}) => ({ ...withHeaders(init, { ...headers, "user-agent": USER_AGENT }), ...SENT_WITH_EVERY_REQUEST });
+
 /** Sends one probe; a failure to connect gives status null. Bodies are read and thrown away. */
 async function send(fetchFn, url, init, judge) {
   try {
-    const response = await fetchFn(url, { ...init, signal: AbortSignal.timeout(PROBE_TIME_LIMIT_MS) });
+    const response = await fetchFn(url, initOf({ ...init, signal: AbortSignal.timeout(PROBE_TIME_LIMIT_MS) }));
     const text = await response.text().catch(() => "");
-    return { ok: judge(response, text), status: response.status };
+    const blocked = isCloudflareBlock({ status: response.status, contentType: response.headers.get("content-type"), text });
+    return { ok: judge(response, text), status: response.status, ...(blocked ? { cloudflareBlock: true } : {}) };
   } catch {
     return { ok: false, status: null };
   }
@@ -112,19 +141,33 @@ export async function runProbes({ origin, siteOrigin, fetchFn, wrongCode }) {
   return results;
 }
 
+/** Is this chat answer Cloudflare's block? Only an answer that is neither JSON nor SSE is read, from a copy. */
+async function isBlockedAnswer(response) {
+  const contentType = response.headers.get("content-type");
+  if (isWorkerContentType(contentType)) return false;
+  const text = await response.clone().text().catch(() => "");
+  return isCloudflareBlock({ status: response.status, contentType, text });
+}
+
 /**
  * @param {{origin: string, siteOrigin: string, accessCode: string, fetchFn: typeof fetch}} options
  *   `origin`: from checkWorkerAddress; `fetchFn`: the real fetch
- * @returns {Target} its legs send only to <origin>/chat, with the site origin; they record no upstream facts and no Worker log
+ * @returns {Target} its legs send only to <origin>/chat, with the site origin and the tool's User-Agent; they record no
+ *   upstream facts and no Worker log, only whether Cloudflare answered in the Worker's place
  */
 export function createRemoteTarget({ origin, siteOrigin, accessCode, fetchFn }) {
   const endpoint = `${origin}${CHAT_PATH}`;
-  const begin = () => ({
-    fetchFn: async (url, init) => {
-      if (String(url) !== endpoint) throw new TypeError("measure-tutor: this address is not the Worker's chat");
-      return fetchFn(endpoint, withHeaders(init, { origin: siteOrigin }));
-    },
-    end: async () => ({ upstream: null, workerLog: null }),
-  });
+  const begin = () => {
+    let cloudflareBlock = false;
+    return {
+      fetchFn: async (url, init) => {
+        if (String(url) !== endpoint) throw new TypeError("measure-tutor: this address is not the Worker's chat");
+        const response = await fetchFn(endpoint, initOf(init, { origin: siteOrigin }));
+        cloudflareBlock = await isBlockedAnswer(response);
+        return response;
+      },
+      end: async () => ({ upstream: null, workerLog: null, cloudflareBlock }),
+    };
+  };
   return { mode: "worker", url: origin, code: accessCode, begin };
 }
